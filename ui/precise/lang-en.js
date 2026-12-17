@@ -526,7 +526,7 @@ const EN = {
   'ממוקד ורך — ההגדרות בטור סמלים, שטח כתיבה מורחב': 'Focused and soft — settings in the icon rail, an expanded writing area',
   'ממצאים': 'Findings',
   'ממשק נייבי-פחם שמבליט את עמודי הספר הלבנים': 'A navy-charcoal interface that makes the white book pages pop',
-  'מנגנון הצבת הערות (גוף תחילה / ישן)': 'Notes placement mechanism (body-first / legacy)',
+  'היכן נפתחת הערה': 'Where a note starts',
   'מנוע: עמל…': 'Engine: working…',
   'מנוע: פנוי': 'Engine: idle',
   'מנוע: שגיאה': 'Engine: error',

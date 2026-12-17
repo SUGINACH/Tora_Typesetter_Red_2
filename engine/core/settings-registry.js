@@ -239,7 +239,7 @@ const registry = [
   // עד תקרה יחסית 50% (או fn-bar-max-height-px חיובי); רצפת התחלות
   // בעמוד הסמן; המשכים זורמים במקביל למילוי הגוף.
   // legacy — שער תקציב-הערות של S74 (נתיב קפוא, ללא שינוי).
-  K('fn-placement-mode', 'enum', 'body-first', P.NOTES, 'sel-fn-placement', ['core/pipeline', 'layout/dp-planner'], 'fx:fn-placement', { enum: ['body-first', 'legacy'], note: 'S75 (בקשה 1 — 12.11, הכרעת משתמש) · פורט המנוע המאוחד 29.11: body-first (ברירת המחדל) — הגוף ממלא את אזור הטקסט תמיד, המרזב בחלל שמתחת עד תקרה יחסית 50% (fn-bar-max-height-px חיובי גובר), רצפת התחלות בעמוד הסמן, המשכים זורמים במקביל למילוי הגוף. legacy — שער תקציב-הערות של S74 (נתיב קפוא). pipeline מתעד את המנגנון הפעיל באירוע מפורש בכל ריצה.' }),
+  K('fn-placement-mode', 'enum', 'same-page', P.NOTES, 'sel-fn-placement', ['core/pipeline', 'layout/dp-planner'], 'fx:fn-placement', { enum: ['same-page', 'body-first', 'legacy'], note: 'same-page (ברירת המחדל, הכרעת משתמש 17.12.2026) — כמו body-first, וכל הערה נפתחת בעמוד של הסמן שלה. body-first (ברירת המחדל של RED; S75, 29.11) — הגוף ממלא את אזור הטקסט תמיד, המרזב בחלל שמתחת עד תקרה יחסית 50% (fn-bar-max-height-px חיובי גובר), רצפת התחלות בעמוד הסמן, המשכים זורמים במקביל למילוי הגוף. legacy — שער תקציב-הערות של S74 (נתיב קפוא). pipeline מתעד את המנגנון הפעיל באירוע מפורש בכל ריצה.' }),
   // **D-127 (T73-F1, הכרעת משתמש 01.12): הסרת השורה לגמרי** — הפקד chk-endnotes
   // נמחק מקטלוג הפקדים והקישורים (control=null ⇒ אין שורה בלוח, אין רישום ב-bindings);
   // ההגדרה היא **ערך פנימי של המנוע בלבד** — נגזרת תמיד מ-note-placement-mode

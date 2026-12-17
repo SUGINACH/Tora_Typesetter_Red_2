@@ -186,7 +186,7 @@ const EN_LABELS = {
   'pdf-note-links': 'Marker ↔ note links in PDF',
   'fn-layout-mode': 'Notes layout mode (block / continuous)',
   'footnote-run-on': 'Run-on notes — next note continues the previous',
-  'fn-placement-mode': 'Notes placement mechanism (body-first / legacy)',
+  'fn-placement-mode': 'Where a note starts',
   'endnote-title-text': 'Endnote pages title',
   'endnote-columns': 'Endnote columns',
   'f-note-body-font': 'Footnote body font',
@@ -553,8 +553,9 @@ const OPT_HELP = {
   'block': { he: 'בלוק — סרגל ההערות בלוק אחיד מתחת לטקסט.', en: 'Block — the note bar is one uniform block under the text.' },
   'continuous': { he: 'רציף — הערות זורמות ברצף בתחתית העמוד.', en: 'Continuous — notes flow one after another at the bottom.' },
   // fn-placement-mode
-  'body-first': { he: 'גוף תחילה — המנוע מציב את גוף העמוד ואז את סרגל ההערות (מדויק יותר).', en: 'Body-first — the engine places the body, then the note bar (more accurate).' },
-  'legacy': { he: 'מנגנון ישן — סדר ההצבה של המקור (לתאימות לאחור).', en: 'Legacy — the source placement order (for backward compatibility).' },
+  'same-page': { he: 'בעמוד של הסמן — כל הערה נפתחת בעמוד שבו הסמן שלה. הערה ארוכה ממשיכה לעמוד הבא.', en: 'On the marker’s page — every note starts on the page of its marker. A long note continues on the next page.' },
+  'body-first': { he: 'טקסט תחילה — ברירת המחדל של RED. כשאין מקום, הערה נפתחת בעמוד שאחרי הסמן.', en: 'Text first — the RED default. When there is no room, a note starts on the page after its marker.' },
+  'legacy': { he: 'הערות שלמות — הערה לא נחתכת בין עמודים. הספר מתארך, ובתחתית עמודים נשאר מקום ריק.', en: 'Whole notes — a note is not split between pages. The book gets longer and some pages end with empty space.' },
   // long-footnote-policy
   'split': { he: 'פיצול — הערה ארוכה נחצית בין עמודים.', en: 'Split — a long note is divided across pages.' },
   'move-whole': { he: 'העברה שלמה — הערה ארוכה עוברת כולה לעמוד הבא.', en: 'Move whole — a long note moves entirely to the next page.' },
@@ -901,8 +902,8 @@ const ID_HELP = {
     en: { what: 'Run-on notes — the next note continues the previous on the same line.', body: 'Saves bar height with many short notes (old-edition style). Disabled — each note opens its own line, more readable for long notes.' }
   },
   'fn-placement-mode': {
-    he: { what: 'סדר החישוב הפנימי של העמוד עם הערות.', body: '«גוף תחילה» (ברירת המחדל) — המנוע מודד קודם את גוף העמוד ואז מציב את סרגל ההערות, מדויק יותר במקרי גבול; «מנגנון ישן» — סדר המקור, לשחזור תוצאות היסטוריות.' },
-    en: { what: 'The internal page computation order with notes.', body: '“Body-first” (the default) — the engine measures the body then places the note bar, more accurate at boundaries; “Legacy” — the source order, for reproducing historical results.' }
+    he: { what: 'קובע באיזה עמוד נפתחת הערה שאין לה מקום מלא.', body: '«בעמוד של הסמן» (ברירת המחדל) — שורות הטקסט מסתדרות מחדש כך שההערה תמיד נפתחת ליד הסמן שלה. «טקסט תחילה» — הטקסט ממלא את העמוד, והערה עשויה לעבור לעמוד הבא. «הערות שלמות» — הערה לא נחתכת, ולכן נשאר מקום ריק והספר ארוך יותר.' },
+    en: { what: 'Decides on which page a note starts when there is no room for all of it.', body: '“On the marker’s page” (the default) — the text lines are rearranged so the note always starts with its marker. “Text first” — the text fills the page and a note may move to the next page. “Whole notes” — a note is never split, so some space stays empty and the book is longer.' }
   },
   'fn-bar-max-height-px': {
     he: { what: 'תקרת גובה סרגל ההערות בעמוד (0 = ללא הגבלה).', body: 'מגביל כמה מהעמוד רשאיות ההערות לתפוס, כדי שגוף הטקסט לא ייעלם בעמוד עמוס. הערה שחורגת מהתקרה מטופלת לפי מדיניות «הערה ארוכה».' },
