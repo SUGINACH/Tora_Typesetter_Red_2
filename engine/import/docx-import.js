@@ -35,6 +35,9 @@ const EMBEDDABLE_IMAGE_EXTS = new Set(['png', 'jpg', 'jpeg']);
 /** סיומות מדיה מוכרות ב-OOXML שאינן ניתנות להטמעה — מדווחות בשם הפורמט. */
 const KNOWN_UNEMBEDDABLE_EXTS = new Set(['gif', 'bmp', 'webp', 'svg', 'tif', 'tiff', 'emf', 'wmf', 'pcz', 'cdr', 'eps']);
 
+/** שורה מודגשת ארוכה מזה היא משפט מודגש, ולא כותרת. */
+const BOLD_HEADING_MAX = 80;
+
 const EMU_PER_PX = 9525;        // 914400 EMU/אינץ' ÷ 96 px/אינץ'
 const TWIPS_PER_PX = 15;        // 1440 twips/אינץ' ÷ 96 px/אינץ'
 
@@ -319,7 +322,7 @@ function imageMarkerOf(img, ctx) {
 
 /** תגי document.xml שרק להם נדרשים מאפיינים בזרם הייבוא (חיסכון בקבצים ענקיים). */
 const DOCX_STREAM_ATTR_TAGS = new Set([
-  'w:pStyle', 'w:outlineLvl', 'w:footnoteReference', 'w:footnote',
+  'w:pStyle', 'w:outlineLvl', 'w:footnoteReference', 'w:footnote', 'w:endnoteReference', 'w:endnote', 'w:b', 'w:bCs', 'w:br',
   'w:sectPr', 'w:pgSz', 'w:pgMar',
   'w:drawing', 'w:pict', 'w:object',
   'a:blip', 'wp:extent', 'a:ext', 'wp:anchor', 'wp:inline', 'wp:align',
@@ -353,6 +356,79 @@ function usableWidthPxOfXml(docXml) {
   return usableWidthPxOf(res);
 }
 
+/** נוסח שהוסר או הועבר במעקב שינויים: Word שומר אותו בקובץ, אבל הוא אינו חלק מהמסמך. */
+const SKIP_TAGS = new Set(['w:del', 'w:moveFrom']);
+
+/**
+ * פסקה בלי מה שהוסר במעקב שינויים, ובלי עותק התאימות (mc:Fallback) ש-Word שומר ליד תיבת טקסט או
+ * ציור. העותק נשמר רק אם בגרסה הראשית אין טקסט ואין תמונה.
+ */
+function liveEvents(evs) {
+  if (!evs.some((e) => SKIP_TAGS.has(e.tag) || e.tag === 'mc:Fallback')) return evs;
+  const out = [];
+  let choice = false;
+  for (let i = 0; i < evs.length; i++) {
+    const e = evs[i];
+    if (e.type === 'start') {
+      if (e.tag === 'mc:Choice') choice = evs.slice(i, endIndexOf(evs, i, e.tag, e.depth)).some((x) => x.type === 'start' && (x.tag === 'w:t' || x.tag === 'a:blip' || x.tag === 'v:imagedata'));
+      if (SKIP_TAGS.has(e.tag) || (e.tag === 'mc:Fallback' && choice)) { i = endIndexOf(evs, i, e.tag, e.depth); continue; }
+    }
+    out.push(e);
+  }
+  return out;
+}
+
+/** תווים ש-Word שומר כתג ולא כטקסט. */
+const CHAR_TAGS = { 'w:tab': ' ', 'w:ptab': ' ', 'w:cr': ' ', 'w:noBreakHyphen': '-' };
+
+/** סוגר או פותח בודד בתוך הערה היה סוגר אותה באמצע, או בולע את המשך הספר: הבודדים נעשים עגולים. */
+function safeNote(text) {
+  const open = [], odd = new Set();
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '[') open.push(i);
+    else if (text[i] === ']' && open.pop() === undefined) odd.add(i);
+  }
+  for (const i of open) odd.add(i);
+  if (!odd.size) return { text, fixed: 0 };
+  return { text: text.split('').map((c, i) => (odd.has(i) ? (c === '[' ? '(' : ')') : c)).join(''), fixed: odd.size };
+}
+
+/**
+ * קובץ הערות (שוליים או סיום) ⇐ מספר הערה → טקסט. בזרם, בלי תקרת גודל.
+ * @param {'w:footnote'|'w:endnote'} tag
+ */
+function readNotes(xml, tag) {
+  const map = new Map();
+  let id = null, text = '', inR = false, inT = false, skip = 0, images = 0, hasImage = false, fixed = 0;
+  const space = () => { if (text && !/\s$/.test(text)) text += ' '; };
+  const res = parseXmlStream(xml, (type, t, attrs, depth, chunk) => {
+    if (type === 'text') { if (id != null && inR && inT && !skip) text += chunk; return true; }
+    const start = type === 'start';
+    if (t === tag) {
+      if (start) {
+        const v = attrs && attrs['w:id'] != null ? String(attrs['w:id']) : null;
+        const kind = attrs && attrs['w:type']; // קו המפריד של Word שמור כהערה
+        id = v === '0' || v === '-1' || (kind && kind !== 'normal') ? null : v;
+        text = ''; hasImage = false;
+      } else if (id != null) {
+        const n = safeNote(text.replace(/\u00A0/g, ' ').trim());
+        fixed += n.fixed; map.set(id, n.text); if (hasImage) images++;
+        id = null;
+      }
+      return true;
+    }
+    if (SKIP_TAGS.has(t) || t === 'mc:Fallback') { skip += start ? 1 : -1; return true; }
+    if (id == null) return true;
+    if (t === 'w:r') inR = start;
+    else if (t === 'w:t') inT = start && inR;
+    else if (t === 'w:p' && start) space(); // כמה פסקאות בהערה אחת
+    else if (start && inR && (t === 'w:br' || CHAR_TAGS[t])) { if (CHAR_TAGS[t] === '-') text += '-'; else space(); }
+    else if (start && (t === 'w:drawing' || t === 'w:pict' || t === 'w:object')) hasImage = true;
+    return true;
+  }, { attrTags: DOCX_STREAM_ATTR_TAGS });
+  return { map, images, fixed, error: res.error };
+}
+
 /**
  * המרה מלאה של document.xml + footnotes.xml לטקסט מנוע.
  * **M1.1 (13.12 — ייבוא DOCX גדול):** document.xml מפוענח בזרם (parseXmlStream)
@@ -384,40 +460,25 @@ function convert(docXml, fnXml, opts) {
     }
     : null;
 
-  // 1) מפתח הערות: id → טקסט (footnotes.xml קטן — פענוח מערך רגיל)
-  const fnMap = new Map(); // id → text
-  let fnStats = 0;
-  if (fnXml) {
-    const fnRes = parseXml(fnXml);
-    if (fnRes.error && fnRes.error !== 'truncated') return { ok: false, text: '', stats: {}, assets: [], error: `footnotes:${fnRes.error}` };
-    const fevs = fnRes.events;
-    for (let i = 0; i < fevs.length; i++) {
-      const ev = fevs[i];
-      if (ev.type === 'start' && ev.tag === 'w:footnote' && ev.attrs && ev.attrs['w:id'] != null) {
-        const id = String(ev.attrs['w:id']);
-        if (id !== '0' && id !== '-1') { // 0/-1 = separator/continuation (מוסתרים)
-          if (imgCtx) {
-            // תמונות בתוך הערות וורד — נספרות ומדווחות (אין הטמעה בגוף ההערה; לא השלכה שקטה)
-            const fnEnd = endIndexOf(fevs, i, 'w:footnote', ev.depth);
-            for (let k = i + 1; k < fnEnd; k++) {
-              if (fevs[k].type === 'start' && (fevs[k].tag === 'w:drawing' || fevs[k].tag === 'w:pict' || fevs[k].tag === 'w:object')) {
-                imgCtx.imageStats.footnoteImages++;
-                break;
-              }
-            }
-          }
-          const { text } = collectFootnoteText(fevs, i);
-          fnMap.set(id, text); fnStats++;
-        }
-      }
-    }
+  // 1) מפתח הערות: id → טקסט. להערות שוליים ולהערות סיום יש ב-Word מספור נפרד, ולכן שתי מפות
+  const noteMaps = { foot: new Map(), end: new Map() };
+  const warnings = [];
+  let fnStats = 0, fixedBrackets = 0;
+  for (const [kind, xml, tag] of [['foot', fnXml, 'w:footnote'], ['end', opts && opts.endXml, 'w:endnote']]) {
+    if (!xml) continue;
+    const r = readNotes(xml, tag);
+    if (r.error && r.error !== 'truncated') return { ok: false, text: '', stats: {}, assets: [], error: `${kind}notes:${r.error}` };
+    if (r.error) warnings.push(`${kind}notes:truncated`);
+    noteMaps[kind] = r.map; fnStats += r.map.size; fixedBrackets += r.fixed;
+    if (imgCtx) imgCtx.imageStats.footnoteImages += r.images;
   }
 
   // 2) המרת הפסקאות בזרם — הערות וורד מוכנסות **במקום ההפניה** (בסדר הופעתן):
   //    footnotes→[...]. בכל רגע מאוחסן רק תת-העץ של הפסקה העליונה הנוכחית
   //    (ופסקאות מקוננות מעובדות ממנו, כמו במערך המלא ההיסטורי).
   const lines = [];
-  let headings = 0, paragraphs = 0, footnotes = 0, skipped = 0, tooDeep = 0;
+  const boldLines = [];     // שורות שכולן מודגשות: ב-Word זו לרוב כותרת משנה
+  let headings = 0, paragraphs = 0, footnotes = 0, endnotes = 0, skipped = 0, tooDeep = 0, bodyBrackets = 0;
   const styleMap = opts && opts.styles instanceof Map ? opts.styles : new Map();
   let seenWordMl = false;
   let buffer = null;        // אירועי תת-העץ של הפסקה העליונה הפתוחה
@@ -425,7 +486,7 @@ function convert(docXml, fnXml, opts) {
 
   function processParagraphBuffer() {
     if (!buffer) return;
-    const evs = buffer;
+    const evs = liveEvents(buffer);
     buffer = null;
     for (let i = 0; i < evs.length; i++) {
       const ev = evs[i];
@@ -436,37 +497,43 @@ function convert(docXml, fnXml, opts) {
       let lvl = headingLevelForPara(styleVal, outlineLvl, styleMap);
       if (lvl === 'too-deep') { tooDeep++; lvl = null; }
       // בניית השורה: רצף מסודר של טקסט, הפניות ותמונות — ההערה/התמונה נכנסת במקומה (לא בסוף)
-      let flat = '';
-      const refIds = [];
+      let flat = '', plain = '', bold = true, refs = 0, breaks = 0;
+      const space = () => { if (flat && !/\s$/.test(flat)) flat += ' '; };
+      const flush = () => {
+        flat = flat.replace(/\u00A0/g, ' ').trim();
+        if (!flat && !refs) { skipped++; return; } // פסקה ריקה — מוסתרת (לא תוכן)
+        if (lvl != null) headings++; else paragraphs++;
+        if (lvl == null && bold && plain.trim() && plain.trim().length <= BOLD_HEADING_MAX) boldLines.push(lines.length);
+        lines.push(lvl != null ? `כותרת ${lvl} - ${flat}` : flat);
+        flat = ''; plain = ''; bold = true; refs = 0;
+      };
       for (const item of seq) {
-        if (item.kind === 'text') { flat += item.text; continue; }
+        if (item.kind === 'break') { breaks += item.hard ? 2 : 1; continue; }
+        if (breaks && (item.kind !== 'text' || item.text.trim())) {
+          // שני מעברי שורה רצופים הם שורה ריקה, כלומר פסקה חדשה. מעבר יחיד, ותמיד בכותרת: רווח
+          if (breaks > 1 && lvl == null && flat.trim()) flush(); else space();
+          breaks = 0;
+        }
+        if (item.kind === 'text') {
+          flat += item.text; plain += item.text;
+          if (item.text.trim()) { if (!item.bold) bold = false; if (item.text.includes('[')) bodyBrackets++; }
+          continue;
+        }
         if (item.kind === 'image') {
           if (!imgCtx) continue; // בלי opts — התנהגות היסטורית (טקסט בלבד)
           const { marker } = imageMarkerOf(item, imgCtx);
-          if (marker) {
-            const needsSpace = flat.length > 0 && !/\s$/.test(flat);
-            flat += `${needsSpace ? ' ' : ''}${marker}`;
-          }
+          if (marker) { space(); flat += marker; }
           continue;
         }
-        refIds.push(item.id);
-        const noteText = item.id != null && fnMap.has(item.id) ? fnMap.get(item.id) : '';
+        refs++;
+        const noteText = (item.id != null && noteMaps[item.note].get(item.id)) || '';
         if (noteText) {
-          footnotes++;
-          const needsSpace = flat.length > 0 && !/\s$/.test(flat); // רווח לפני הסוגריים אם אין
-          flat += `${needsSpace ? ' ' : ''}[${noteText}]`;
+          if (item.note === 'end') endnotes++; else footnotes++;
+          space(); // רווח לפני הסוגריים אם אין
+          flat += `[${noteText}]`;
         }
       }
-      flat = flat.replace(/\u00A0/g, ' ').trim();
-      if (!flat && !refIds.length) { skipped++; continue; } // פסקה ריקה — מוסתרת (לא תוכן)
-      let line = flat;
-      if (lvl != null) {
-        headings++;
-        line = `כותרת ${lvl} - ${flat}`;
-      } else {
-        paragraphs++;
-      }
-      lines.push(line);
+      flush();
     }
   }
 
@@ -511,14 +578,15 @@ function convert(docXml, fnXml, opts) {
   // **S6.0 (R9 — קיטוע שקט):** XML קטוע התקבל בעבר כהצלחה עם ספר קצר
   // יותר בלי אזהרה. כעת הקיטוע מדווח במפורש ב-stats.warnings (הפריטים
   // שאחרי נקודת הקיטוע אבדו).
-  const warnings = stream.error === 'truncated' ? ['docxml:truncated'] : [];
+  if (stream.error === 'truncated') warnings.push('docxml:truncated');
 
-  const stats = { headings, paragraphs, footnotes, skipped, footnoteDefs: fnStats, warnings, headingsTooDeep: tooDeep };
+  const stats = { headings, paragraphs, footnotes, endnotes, skipped, footnoteDefs: fnStats, warnings, headingsTooDeep: tooDeep, fixedBrackets, bodyBrackets };
   if (imgCtx) stats.images = imgCtx.imageStats;
   return {
     ok: true,
     text: lines.join('\n'),
     stats,
+    boldLines: boldLines.length * 3 <= paragraphs ? boldLines : [], // ספר שרובו מודגש: ההדגשה אינה כותרת
     assets: imgCtx ? imgCtx.assets : [],
     error: null
   };
@@ -541,7 +609,7 @@ function paraParts(evs, startIdx, endIdx, withImages) {
   const d0 = evs[startIdx].depth;
   void d0;
   const out = { styleVal: null, outlineLvl: null, seq: [] };
-  let inR = false, inT = false;
+  let inR = false, inT = false, bold = false;
   let i = startIdx + 1;
   while (i <= endIdx) {
     const ev = evs[i];
@@ -555,8 +623,11 @@ function paraParts(evs, startIdx, endIdx, withImages) {
         i = containerEnd + 1;
         continue;
       }
-      if (ev.tag === 'w:r') inR = true;
+      if (ev.tag === 'w:r') { inR = true; bold = false; }
+      if ((ev.tag === 'w:b' || ev.tag === 'w:bCs') && inR && !(ev.attrs && /^(?:0|false|off)$/.test(String(ev.attrs['w:val'])))) bold = true;
       if (ev.tag === 'w:t' && inR) inT = true;
+      if (inR && ev.tag === 'w:br') out.seq.push({ kind: 'break', hard: !!(ev.attrs && /^(?:page|column)$/.test(String(ev.attrs['w:type']))) });
+      else if (inR && CHAR_TAGS[ev.tag]) out.seq.push({ kind: 'text', text: CHAR_TAGS[ev.tag], bold });
       if (ev.tag === 'w:pStyle' && ev.attrs && ev.attrs['w:val'] != null) {
         out.styleVal = String(ev.attrs['w:val']);
       }
@@ -564,8 +635,8 @@ function paraParts(evs, startIdx, endIdx, withImages) {
       if (ev.tag === 'w:outlineLvl' && !inR && ev.attrs && /^\d+$/.test(String(ev.attrs['w:val']))) {
         out.outlineLvl = Number(ev.attrs['w:val']);
       }
-      if (ev.tag === 'w:footnoteReference' && inR) {
-        out.seq.push({ kind: 'ref', id: ev.attrs && ev.attrs['w:id'] != null ? String(ev.attrs['w:id']) : null });
+      if ((ev.tag === 'w:footnoteReference' || ev.tag === 'w:endnoteReference') && inR) {
+        out.seq.push({ kind: 'ref', note: ev.tag === 'w:endnoteReference' ? 'end' : 'foot', id: ev.attrs && ev.attrs['w:id'] != null ? String(ev.attrs['w:id']) : null });
       }
       i++;
       continue;
@@ -577,37 +648,26 @@ function paraParts(evs, startIdx, endIdx, withImages) {
       continue;
     }
     if (ev.type === 'text' && inR && inT) {
-      out.seq.push({ kind: 'text', text: ev.text });
+      out.seq.push({ kind: 'text', text: ev.text, bold });
     }
     i++;
   }
   return out;
 }
 
-/** איסוף טקסט הערה מתוך w:footnote.
- * **תיקון S11:** w:r יושב בתוך w:p (עומק d0+2) — בדיקת עומק נוקשה (d0+1)
- * פסלה כל הערת־מקור אמיתית והחזירה טקסט ריק, כך שההערות נשמטו בשקט.
- * הגבול העליון הוא סוף ה־w:footnote (break) — אין צורך בבדיקת עומק על w:r. */
-function collectFootnoteText(evs, startIdx) {
-  const d0 = evs[startIdx].depth;
-  let text = '';
-  let inR = false, inT = false;
-  for (let i = startIdx + 1; i < evs.length; i++) {
-    const ev = evs[i];
-    if (ev.type === 'end' && ev.tag === 'w:footnote' && ev.depth === d0) break;
-    if (ev.type === 'start') {
-      if (ev.tag === 'w:r') inR = true;
-      if (ev.tag === 'w:t' && inR) inT = true;
-      continue;
-    }
-    if (ev.type === 'end') {
-      if (ev.tag === 'w:r') inR = false;
-      if (ev.tag === 'w:t') inT = false;
-      continue;
-    }
-    if (ev.type === 'text' && inR && inT) text += ev.text;
-  }
-  return { text: text.replace(/\u00A0/g, ' ').trim() };
+/**
+ * שורות מודגשות שהמשתמש אישר ככותרות משנה ⇐ «כותרת N - …».
+ * הרמה: אחת מתחת לכותרת שלפניהן, ולא פחות מ-3 (כותרת 1 ו-2 פותחות פרק וסימן).
+ */
+function promoteBoldLines(text, boldLines) {
+  const set = new Set(boldLines);
+  let above = 2;
+  return String(text).split('\n').map((line, i) => {
+    if (set.has(i)) return `כותרת ${Math.min(6, Math.max(3, above + 1))} - ${line}`;
+    const m = /^כותרת (\d)/.exec(line);
+    if (m) above = Number(m[1]);
+    return line;
+  }).join('\n');
 }
 
 /** תקציר אזהרות התמונות להודעת המשתמש — גלוי, לעולם לא השלכה שקטה. */
@@ -651,6 +711,7 @@ function importDocx(bytes, fileName) {
     return { ok: false, text: '', stats: {}, assets: [], message: `פורמט לא נתמך: «${name}» אינו מסמך Word (חסר word/document.xml). הקובץ לא נטען.` };
   }
   const fn = zip.entries.find(e => e.name === 'word/footnotes.xml');
+  const en = zip.entries.find(e => e.name === 'word/endnotes.xml');
   // **P1 (ייבוא תמונות):** הקשר מלא — rels, מדיה ורוחב-שימוש של המקור
   const relsEntry = zip.entries.find(e => e.name === 'word/_rels/document.xml.rels');
   const rels = relsEntry ? parseRels(utf8Decode(relsEntry.data)) : null;
@@ -669,7 +730,7 @@ function importDocx(bytes, fileName) {
   // **F-01 / C-7:** מפת הסגנונות (styleId → שם/רמת מתאר) — מיפוי כותרות גם בוורד בעברית
   const stylesEntry = zip.entries.find(e => e.name === 'word/styles.xml');
   const styles = parseStyles(stylesEntry ? utf8Decode(stylesEntry.data) : null);
-  const res = convert(docXml, fn ? utf8Decode(fn.data) : null, { rels, media, usablePx, styles });
+  const res = convert(docXml, fn ? utf8Decode(fn.data) : null, { rels, media, usablePx, styles, endXml: en ? utf8Decode(en.data) : null });
   if (!res.ok) {
     if (res.error === 'not-wordml') {
       return { ok: false, text: '', stats: {}, assets: [], message: `פורמט לא נתמך: «${name}» אינו מסמך Word תקין (document.xml אינו WordML). הקובץ לא נטען.` };
@@ -684,6 +745,14 @@ function importDocx(bytes, fileName) {
   const deepWarn = res.stats.headingsTooDeep
     ? `  ⚠ ${res.stats.headingsTooDeep} כותרות ברמה 8–9 נכנסו כפסקאות רגילות (המנוע תומך ברמות 0–7).`
     : '';
+  const notes = res.stats.footnotes + res.stats.endnotes;
+  const endNote = res.stats.endnotes ? ` (${res.stats.endnotes} מהן הערות סיום)` : '';
+  const oddWarn = res.stats.fixedBrackets
+    ? `  ⚠ ${res.stats.fixedBrackets} סוגריים מרובעים בודדים בתוך הערות הוחלפו בעגולים, כדי שההערה לא תיסגר באמצע.`
+    : '';
+  const bodyWarn = notes && res.stats.bodyBrackets
+    ? `  ⚠ ב-${res.stats.bodyBrackets} מקומות בגוף המסמך יש סוגריים מרובעים. מה שבתוכם ייקרא כהערה.`
+    : '';
   const imgs = res.stats.images;
   const imgSummary = imgs
     ? (imgs.embedded ? `, ${imgs.embedded} תמונות שולבו (גודל יחסי לטור המקור)` : '')
@@ -692,9 +761,10 @@ function importDocx(bytes, fileName) {
     ok: true,
     text: res.text,
     stats: res.stats,
+    boldLines: res.boldLines,
     assets: res.assets,
-    message: `הקובץ «${name}» נטען: ${res.stats.headings} כותרות, ${res.stats.paragraphs} פסקאות, ${res.stats.footnotes} הערות Word הומרו להערות סוגריים${imgSummary}.${truncWarn}${deepWarn}${imageWarningsText(imgs)}`
+    message: `הקובץ «${name}» נטען: ${res.stats.headings} כותרות, ${res.stats.paragraphs} פסקאות, ${notes} הערות Word הומרו להערות סוגריים${endNote}${imgSummary}.${truncWarn}${deepWarn}${oddWarn}${bodyWarn}${imageWarningsText(imgs)}`
   };
 }
 
-module.exports = { importDocx, convert, headingLevelOf, headingLevelForPara, parseStyles };
+module.exports = { importDocx, convert, promoteBoldLines, headingLevelOf, headingLevelForPara, parseStyles };

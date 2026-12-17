@@ -22,7 +22,7 @@ const { diffSettings } = require('./settings-persistence'); // **פער 2 (S6.1)
 const { buildEditorTab } = require('./editor-tab');
 const { buildSettingsTab } = require('./settings-panel');
 const { buildExtensionsPanel } = require('./extensions-panel');
-const { importDocx } = require('../../engine/import/docx-import');
+const { importDocx, promoteBoldLines } = require('../../engine/import/docx-import');
 const { applyEdit } = require('../../engine/audit/text-edits'); // **S11:** מקור יחיד טהור — בלי pipeline
 const { buildPreviewTab } = require('./preview-tab');
 // **D-03 (G-3/D-124ד):** עורך תיבות השער בתצוגה — גרירה/8 ידיות/איפוס; שמירה בהגדרות
@@ -1107,6 +1107,7 @@ function createApp(doc, opts = {}) {
           }
         }
       } catch (eFr) { /* תצוגה בלבד — אין הפלה */ }
+      if (importNotice) { status.setNotice(importNotice, 30000); importNotice = null; } // סיכום הייבוא חשוב מהודעת הגופנים
       if (staleSummaries) status.setNotice(i18n.tF('{n} תקצירים בתוכן המורחב מחכים לבדיקה: הסימן שלהם השתנה. «תקצירים לתוכן» בעורך.', { n: staleSummaries }));
       const xr = result.crossRefs;
       if (xr && (xr.problems.length || xr.unsettled.length)) {
@@ -1430,6 +1431,7 @@ function createApp(doc, opts = {}) {
    * המאגרים (resolver לעימוד/ייצוא + מפת בתים לתצוגה/HTML) **לפני** פתיחת הטקסט —
    * העימוד המיידי של 'open' רואה אותם. פתיחת ייבוא חדשה מחליפה את נכסי המסמך
    * (אין השארות מהמסמך הקודם) — אותו דפוס כמו openProjectZipFile. */
+  let importNotice = null; // מוצג שוב בסוף העימוד, שהודעותיו מחליפות אותו
   function importDocxFile(bytes, fileName) {
     // **F-04:** קלט עוין שגרם לחריגה לא צפויה — הודעה עברית, והמסמך הנוכחי נשאר
     // (הפענוח קודם לכל החלה).
@@ -1446,8 +1448,18 @@ function createApp(doc, opts = {}) {
         // ייבוא ללא תמונות — ניקוי נכסי המסמך הקודם (המסמך מוחלף כולו)
         try { docAssetBytes.clear(); docAssetResolver = new AssetResolver(); } catch (e) { /* best-effort */ }
       }
-      onDocumentAction('open', res.text); // נתיב מיידי (progress מוצג)
-      status.setNotice(res.message + rejNote);
+      let docText = res.text, boldNote = '';
+      const bold = res.boldLines || [];
+      if (bold.length && typeof opts.confirmAction === 'function') {
+        const names = bold.slice(0, 3).map((i) => `«${docText.split('\n')[i]}»`).join(', ');
+        if (opts.confirmAction(i18n.tF('במסמך יש {n} שורות קצרות שכולן מודגשות, למשל: {names}.\nלהפוך אותן לכותרות משנה?', { n: bold.length, names }))) {
+          docText = promoteBoldLines(docText, bold);
+          boldNote = '  ' + i18n.tF('{n} שורות מודגשות נעשו כותרות משנה.', { n: bold.length });
+        }
+      }
+      importNotice = res.message + boldNote + rejNote;
+      onDocumentAction('open', docText); // נתיב מיידי (progress מוצג)
+      status.setNotice(res.message + boldNote + rejNote, 30000);
     } else {
       status.setNotice(res.message); // «פורמט לא נתמך» — לא נטען, לא קורס
     }
