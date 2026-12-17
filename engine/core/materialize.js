@@ -1002,7 +1002,7 @@ function projectEndnotePage(page, settings, measure, out, production) {
         rec.lines.forEach((line) => {
           out.lines.push({
             x: col.x, y: line.y, w: col.w, h: pitch,
-            words: line.words.map(wd => ({ text: wd.text, x: wd.x, w: wd.w, sizePt: wd.sizePt, fontKey: wd.fontKey })),
+            words: line.words.map(wd => ({ text: wd.text, x: wd.x, w: wd.w, sizePt: wd.sizePt, fontKey: wd.fontKey, ...(wd.color ? { color: wd.color } : {}) })),
             align: 'right', kind: 'endnote-note', level: null, isLast: true, sizePt: notePt,
             baselineY: null, tokenId: n.tokenId != null ? n.tokenId : null
           });
