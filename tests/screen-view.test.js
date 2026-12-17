@@ -38,6 +38,8 @@ const APP = path.resolve(process.argv[2] || '.'), R2 = process.argv[3];
   const c = screen({ 'note-placement-mode': 'endnotes' });
   ok(c.end.length > 5 && !c.notes.length, `הערות הסיום מוצגות פעם אחת: ${c.end.length} מילים, ועוד ${c.notes.length} כפולות`);
   ok(all(c.end.filter((w) => !w.el.closest('.endnote-title')), 'font', c.s['f-note-body-font']), 'הערות סיום בגופן ההערות');
+  const d = screen({ 'note-placement-mode': 'endnotes', 'f-note-body-color': '#aa0000' });
+  ok(all(d.end, 'color', 'rgb(170, 0, 0)') && all(c.end, 'color', ''), 'הצבע שנבחר להערות חל גם בסוף הספר: ' + [...new Set(d.end.map((w) => w.color))]);
 
   console.log(`עבר: ${n} בדיקות, ${a.notes.length} מילים בהערות`);
 })().catch((e) => { console.error(e.stack.slice(0, 600)); process.exit(1); });

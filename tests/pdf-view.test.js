@@ -49,6 +49,9 @@ const APP = path.resolve(process.argv[2] || '.'), R2 = process.argv[3];
   ok(e.model.pages.some((p) => p.type === 'endnotes'), 'יש עמודי הערות סיום');
   ok(!e.all.some((w) => /NaN|undefined/.test(w.line)), 'אין טקסט בלי מקום בעמוד: ' + e.all.filter((w) => /NaN|undefined/.test(w.line)).length);
   ok(e.all.filter((w) => w.note).length === notesOf(e.model), 'כל הערת סיום נדפסת פעם אחת');
+  const ec = printed({ 'note-placement-mode': 'endnotes', 'f-note-body-color': '#aa0000' }), red = ec.all.filter((w) => w.note);
+  ok(red.length === notesOf(ec.model) && red.every((w) => w.fill === '0.67 0 0'), `הצבע שנבחר להערות חל גם בסוף הספר: ${red.filter((w) => w.fill === '0.67 0 0').length} מתוך ${red.length}`);
+  ok(same(e.model) === same(ec.model) && ec.all.every((w) => w.note || w.fill !== '0.67 0 0'), 'רק ההערות נצבעות, ודבר אינו זז');
 
   // פרנק־ריהל לכל רכיב, ולהערות גופן אחר
   const F = 'Frank Ruhl Libre', roles = ['page-num-font', 'toc-title-font', 'toc-number-font', 'siman-font', 'heading-7-font', 'header-recto-center-font', 'heading-2-font'];
