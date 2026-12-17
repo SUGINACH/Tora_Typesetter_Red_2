@@ -59,7 +59,7 @@ const savedNames = Object.fromEntries(sets.map((n) => [n, nameOf(n)])), names = 
 let cur = items[0], history = [];
 
 const snapshot = () => JSON.stringify({ names, boxes: Object.fromEntries(items.map((i) => [i.key, i.box])) });
-function load(s) { const d = JSON.parse(s); for (const n of sets) if (d.names[n] != null) names[n] = d.names[n]; for (const i of items) if (d.boxes[i.key]) i.box = { ...d.boxes[i.key] }; }
+function load(s) { const d = JSON.parse(s); for (const n of sets) if (d.names[n] != null && !/^סט \d+$/.test(d.names[n])) names[n] = d.names[n]; for (const i of items) if (d.boxes[i.key]) i.box = { ...d.boxes[i.key] }; }
 const remember = () => { const s = snapshot(); if (history.at(-1) !== s) history.push(s); if (history.length > 200) history.shift(); };
 const dirty = () => items.filter((i) => !same(i.box, i.saved)).length + sets.filter((n) => names[n] !== savedNames[n]).length;
 function place(e, b) { Object.assign(e.style, { top: b.top / H * 100 + '%', bottom: b.bottom / H * 100 + '%', left: b.left / W * 100 + '%', right: b.right / W * 100 + '%' }); }
@@ -136,7 +136,7 @@ $('reset').onclick = () => { remember(); cur.box = { ...cur.saved }; drawBox(); 
 $('mirror').onclick = () => { const t = twinOf(), b = cur.box; remember(); t.box = { top: b.top, bottom: b.bottom, right: b.left, left: b.right }; refresh(t); status(); };
 $('undo').onclick = () => { const now = snapshot(); let s; do s = history.pop(); while (s === now && history.length); if (s) load(s); drawList(); drawEdit(); };
 $('save').onclick = async () => {
-  const out = { names: { ...names }, boxes: {} };
+  const out = { names: Object.fromEntries(sets.filter((n) => names[n] !== savedNames[n]).map((n) => [n, names[n]])), boxes: {} };
   for (const i of items) if (!same(i.box, i.saved)) (out.boxes[i.role] ||= {})[i.id] = i.box;
   if (sets.some((n) => !names[n].trim())) { status('יש סט בלי שם. לא נשמר.'); return; }
   let msg;

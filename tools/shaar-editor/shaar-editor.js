@@ -10,6 +10,7 @@ const ROLES = ['main', 'sub', 'back'];
 const read = (r) => JSON.parse(fs.readFileSync(path.join(LIB, `shaar_${r}.json`), 'utf8'));
 const setOf = (id) => Number(/^ext_(\d+)_/.exec(id)[1]);
 const variantOf = (name) => (/\(\d+\)\s*$/.exec(name) || [''])[0].trim();
+const OLD_NAME = /^סט \d+$/; // דף שנפתח לפני שניתנו שמות שולח אותם בחזרה, ואסור שידרסו את החדשים
 const SIDES = ['top', 'bottom', 'right', 'left'];
 
 function page() {
@@ -24,7 +25,7 @@ function apply({ names = {}, boxes = {} }) {
     const items = read(role);
     for (const d of items) {
       const before = JSON.stringify([d.name, d.box]), n = String(names[setOf(d.id)] || '').trim().slice(0, 60), b = (boxes[role] || {})[d.id];
-      if (n) d.name = [n, variantOf(d.name)].filter(Boolean).join(' ');
+      if (n && !OLD_NAME.test(n)) d.name = [n, variantOf(d.name)].filter(Boolean).join(' ');
       if (b) {
         if (!SIDES.every((s) => Number.isFinite(Number(b[s])) && b[s] >= 0) || +b.right + +b.left > 200 || +b.top + +b.bottom > 287) throw new Error(`תיבה לא תקינה: ${role} ${d.id}`);
         d.box = Object.fromEntries(SIDES.map((s) => [s, Number(b[s]).toFixed(1)]));
