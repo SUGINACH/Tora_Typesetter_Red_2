@@ -304,51 +304,21 @@ function buildSettingsTab(doc, opts) {
     fileInput.addEventListener('change', async () => {
       const f = fileInput.files && fileInput.files[0];
       fileInput.value = '';
-      if (f) { await opts.localFonts.addFromFile(f); renderList(); }
+      if (f) { await opts.localFonts.addFromFile(f); }
     });
     actions.appendChild(fileBtn); actions.appendChild(fileInput);
 
-    // גופני מערכת — Local Font Access API (בהרשאת המשתמש)
-    // **D-194 (04.12 — בקשת משתמש, עדכון):** «לחיצה על טעינת גופנים מקומיים
-    // תטען אוטומטית את כל הגופנים» — במקום בורר-אחד-אחד: לחיצה אחת ⇒
-    // איתור כל גופני המערכת וקליטתם אוטומטית (משפחה אחת לכל פנים —
-    // הפנים הראשון לכל משפחה), עם שורת התקדמות חיה וסיכום בסיום.
-    const sysBtn = doc.createElement('button');
-    sysBtn.type = 'button'; sysBtn.className = 'btn btn--ghost btn--icon-label';
-    sysBtn.appendChild(createUiIcon(doc, 'monitor', 14));
-    const sysBtnTxt = doc.createElement('span');
-    sysBtnTxt.textContent = i18n.t(' טען את כל גופני המערכת');
-    sysBtn.appendChild(sysBtnTxt);
-    const sysProgress = doc.createElement('div');
-    sysProgress.className = 'local-fonts-progress';
-    sysProgress.setAttribute('role', 'status');
-    sysProgress.setAttribute('aria-live', 'polite');
-    sysBtn.addEventListener('click', async () => {
-      if (sysBtn.disabled) return;
-      sysBtn.disabled = true;
-      sysBtnTxt.textContent = i18n.t(' מאתר וטוען את כל גופני המערכת…');
-      sysProgress.textContent = i18n.t('מאתר גופנים מותקנים (בהרשאת הדפדפן)…');
-      let r = null;
-      try {
-        r = await opts.localFonts.addAllSystemFonts((done, total, family) => {
-          sysProgress.textContent = i18n.tF('טוען גופנים: {done}/{total} — כעת: {family}', { done: String(done), total: String(total), family: family || '…' });
-        });
-      } catch (e) { r = null; }
-      sysBtn.disabled = false;
-      sysBtnTxt.textContent = i18n.t(' טען את כל גופני המערכת');
-      if (!r || r.ok !== true) {
-        sysProgress.textContent = (r && r.message) || i18n.t('איתור גופני המערכת נכשל.');
-        return;
-      }
-      sysProgress.textContent = i18n.tF('נטענו {added} גופני מערכת (דולגו {skipped} כפולים/קיימים, {failed} נדחו — רישוי/פורמט). הרשימה המלאה בבוררי הגופנים.',
-        { added: String(r.added), skipped: String(r.skipped), failed: String(r.failed) });
-      renderList();
-    });
+    const chooseBtn = doc.createElement('button');
+    chooseBtn.type = 'button'; chooseBtn.className = 'btn btn--icon-label';
+    chooseBtn.appendChild(createUiIcon(doc, 'monitor', 14));
+    chooseBtn.appendChild(doc.createTextNode(i18n.t(' בחירה מהמחשב או מתיקייה…')));
+    chooseBtn.addEventListener('click', () => opts.localFonts.choose());
+    actions.prepend(chooseBtn);
     if (opts.localFonts.windowsFonts) {
-      sysProgress.textContent = i18n.t('הגופנים המותקנים ב-Windows כבר זמינים בכל רשימות הגופנים.');
-      actions.appendChild(sysProgress);
-    } else if (opts.localFonts.canQuerySystem) {
-      actions.appendChild(sysBtn); actions.appendChild(sysProgress);
+      const hint = doc.createElement('div');
+      hint.className = 'field-note';
+      hint.textContent = i18n.t('הגופנים המותקנים ב-Windows כבר זמינים בכל רשימות הגופנים. עותק שנשמר כאן נשאר גם אם הגופן יוסר מהמחשב.');
+      actions.appendChild(hint);
     }
 
     // רשימת הגופנים המקומיים
@@ -368,22 +338,23 @@ function buildSettingsTab(doc, opts) {
         const row = doc.createElement('div');
         row.className = 'local-font-row';
         const name = doc.createElement('span');
-        name.textContent = `${it.family}${it.subfamily ? ' ' + it.subfamily : ''}${i18n.tF(' ({kb} ק״ב, fsType {fs})', { kb: (it.sizeBytes / 1024).toFixed(0), fs: it.fsType })}`;
+        name.textContent = `${it.family}${it.subfamily && !it.family.endsWith(it.subfamily) ? ' ' + it.subfamily : ''}${i18n.tF(' ({kb} ק״ב, fsType {fs})', { kb: (it.sizeBytes / 1024).toFixed(0), fs: it.fsType })}`;
         const del = doc.createElement('button');
         del.type = 'button'; del.className = 'btn btn--icon';
         // **D-191:** ✕ → close (הקיים) — אחידות.
         del.appendChild(createUiIcon(doc, 'close', 13));
         del.title = 'הסר את «' + it.family + '» מהרשימה המקומית';
-        del.addEventListener('click', async () => { await opts.localFonts.remove(it.family); renderList(); });
+        del.addEventListener('click', async () => { await opts.localFonts.remove(it.family); });
         row.appendChild(name); row.appendChild(del);
         listBox.appendChild(row);
       }
     }
     renderList();
+    opts.localFonts.onChange(renderList);
 
     const lfNote = doc.createElement('div');
     lfNote.className = 'field-note local-fonts-note';
-    lfNote.textContent = i18n.t('הגופנים נשמרים ב-IndexedDB של הדפדפן בלבד, שורדים רענון, ולעולם לא נשלחים לרשת. פרויקט ZIP שומר הפניה בשם המשפחה בלבד (לא את הקובץ); ייצוא HTML עצמאי אינו מטמיע גופן מקומי (מגבלה מתועדת).');
+    lfNote.textContent = i18n.t('הגופנים נשמרים בתוכנה, נטענים מעצמם בכל פתיחה, ולעולם לא נשלחים לרשת. פרויקט ZIP שומר הפניה בשם המשפחה בלבד (לא את הקובץ); ייצוא HTML עצמאי אינו מטמיע גופן מקומי (מגבלה מתועדת).');
     lfBody.appendChild(actions);
     lfBody.appendChild(listBox);
     lfBody.appendChild(lfNote);

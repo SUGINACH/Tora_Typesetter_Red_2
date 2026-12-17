@@ -66,7 +66,7 @@ function readSfntMeta(u8) {
       if (!txt) continue;
       if (platform === 3) {
         if (nameId === 1 && !family) family = txt;
-        if (nameId === 2 && !subfamily) subfamily = txt;
+        if (nameId === 2 && (!subfamily || dv.getUint16(rec + 4) === 0x0409)) subfamily = txt; // הסגנון באנגלית, ולא בשפה הראשונה שברשימה
       } else {
         if (nameId === 1 && !familyMac) familyMac = txt;
         if (nameId === 2 && !subfamilyMac) subfamilyMac = txt;
@@ -79,6 +79,38 @@ function readSfntMeta(u8) {
   const fsType = os2Off && os2Off + 10 <= u8.length ? dv.getUint16(os2Off + 8) : 0;
   return { ok: true, family, subfamily, fsType: fsType & 0x0F0F, noSubsetting: !!(fsType & 0x0100) };
 }
+
+/** האם יש בגופן אותיות עבריות: א׳ בטבלת התווים (cmap, תבניות 4 ו-12). */
+function hasHebrew(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), want = 0x05D0;
+  try {
+    let cmap = 0;
+    for (let i = 0; i < dv.getUint16(4); i++) if (dv.getUint32(12 + i * 16) === 0x636D6170) cmap = dv.getUint32(20 + i * 16);
+    if (!cmap) return false;
+    for (let i = 0; i < dv.getUint16(cmap + 2); i++) {
+      const t = cmap + dv.getUint32(cmap + 8 + i * 8), format = dv.getUint16(t);
+      if (format === 12) {
+        for (let g = 0; g < dv.getUint32(t + 12); g++) if (dv.getUint32(t + 16 + g * 12) <= want && dv.getUint32(t + 20 + g * 12) >= want) return true;
+      } else if (format === 4) {
+        const n = dv.getUint16(t + 6) / 2;
+        for (let s = 0; s < n; s++) {
+          const end = dv.getUint16(t + 14 + s * 2);
+          if (end < want) continue;
+          const at = t + 16 + n * 2 + s * 2, start = dv.getUint16(at);
+          if (start > want) break;
+          const delta = dv.getUint16(at + n * 2), ro = dv.getUint16(at + n * 4);
+          const gid = ro ? dv.getUint16(at + n * 4 + ro + (want - start) * 2) : want;
+          if (gid && ((gid + delta) & 0xFFFF)) return true;
+          break;
+        }
+      }
+    }
+  } catch (e) { /* טבלה פגומה */ }
+  return false;
+}
+
+/** שם לבחירה: הפנים הרגילות בשם המשפחה, והאחרות בתוספת הסגנון, כדי ש-David ו-David Bold יישמרו שניהם. */
+const faceName = (family, style) => (!style || REGULAR.test(style) ? family : `${family} ${style}`);
 
 /**
  * מדיניות fsType (‏C-08 בשער הקליטה), לפי מפרט OS/2 של OpenType: ‏Restricted אוסר רק כשהוא לבדו (2),
@@ -184,25 +216,27 @@ function createLocalFonts(opts = {}) {
     try {
       const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
       const meta = readSfntMeta(u8);
-      if (!meta.ok) { say(i18n.tF('הגופן לא נקלט: {msg}{src}', { msg: meta.message, src: sourceLabel ? ' (' + sourceLabel + ')' : '' })); return { ok: false, code: meta.code }; }
-      if (state.fonts.has(meta.family)) {
-        say(i18n.tF('הגופן «{family}» כבר קיים ברשימה המקומית — כדי להחליפו יש להסירו קודם.', { family: meta.family }));
-        return { ok: false, code: 'duplicate', family: meta.family };
+      if (!meta.ok) { say(i18n.tF('הגופן לא נקלט: {msg}{src}', { msg: meta.message, src: sourceLabel ? ' (' + sourceLabel + ')' : '' })); return { ok: false, code: meta.code, message: meta.message }; }
+      const name = (bulkOpts && bulkOpts.as) || meta.family;
+      if (state.fonts.has(name)) {
+        say(i18n.tF('הגופן «{family}» כבר קיים ברשימה המקומית — כדי להחליפו יש להסירו קודם.', { family: name }));
+        return { ok: false, code: 'duplicate', family: name };
       }
-      if (typeof opts.isFamilyTaken === 'function' && await opts.isFamilyTaken(meta.family)) {
+      if (!(bulkOpts && bulkOpts.as) && typeof opts.isFamilyTaken === 'function' && await opts.isFamilyTaken(meta.family)) {
         say(i18n.tF('המשפחה «{family}» קיימת כבר בספרייה המוטמעת — לא ניתן להוסיפה כגופן מקומי.', { family: meta.family }));
         return { ok: false, code: 'taken', family: meta.family };
       }
       const verdict = fsTypeVerdict(meta);
-      if (!verdict.allowed) { say(i18n.t(verdict.message)); return { ok: false, code: 'fstype', family: meta.family }; }
+      if (!verdict.allowed) { say(i18n.t(verdict.message)); return { ok: false, code: 'fstype', family: meta.family, message: i18n.t(verdict.message) }; }
       const bytes = u8.slice().buffer; // העתק בעלות מקומית
-      const rec = { family: meta.family, subfamily: meta.subfamily, fsType: meta.fsType, sizeBytes: bytes.byteLength, addedAt: Date.now(), bytes };
+      const rec = { family: name, subfamily: meta.subfamily, fsType: meta.fsType, sizeBytes: bytes.byteLength, addedAt: Date.now(), bytes };
       state.fonts.set(rec.family, rec);
-      if (state.db) { try { await idbPut(state.db, rec); } catch (e) { say(i18n.tF('שמירת הגופן «{family}» ב-IndexedDB נכשלה — הוא יישמר להפעלה זו בלבד.', { family: rec.family })); } }
+      let stored = !!state.db;
+      if (state.db) { try { await idbPut(state.db, rec); } catch (e) { stored = false; say(i18n.tF('שמירת הגופן «{family}» ב-IndexedDB נכשלה — הוא יישמר להפעלה זו בלבד.', { family: rec.family })); } }
       await registerOne(rec.family);
       say(i18n.tF('הגופן «{family}» נקלט ונרשם (מדידה, תצוגה וייצוא){warn}', { family: rec.family, warn: verdict.warn ? '. ' + verdict.warn : '.' }));
-      emitChange();
-      return { ok: true, family: rec.family };
+      if (!quiet) emitChange();
+      return { ok: true, family: rec.family, stored };
     } catch (e) {
       say(i18n.tF('קליטת הגופן נכשלה: {err}', { err: e && e.message ? e.message : String(e) }));
       return { ok: false, code: 'error' };
@@ -216,51 +250,72 @@ function createLocalFonts(opts = {}) {
     return addBytes(buf, file.name);
   }
 
-  /** ‏Local Font Access API — גופני המערכת (בהרשאת המשתמש), פנים אחד לכל משפחה.
-   * נבחר הרגיל: הדפדפן ממיין לפי שם, ו-Bold מקדים את Regular. */
+  /** ‏Local Font Access API — גופני המערכת, בהרשאת המשתמש. */
   async function querySystemFonts() {
     if (typeof window === 'undefined' || typeof window.queryLocalFonts !== 'function') return { ok: false, code: 'unavailable', message: i18n.t('‏Local Font Access אינו זמין בדפדפן זה (‏Chrome, בהרשאה).') };
     try {
-      const byFamily = new Map();
-      for (const fd of await window.queryLocalFonts()) {
-        const key = String(fd.family || ''), had = byFamily.get(key);
-        if (key && (!had || (!REGULAR.test(had.style) && REGULAR.test(fd.style)))) byFamily.set(key, fd); // ה-FontData המקורי — נדרש ל-blob (D-194)
-      }
+      const fonts = (await window.queryLocalFonts()).filter((fd) => fd.family); // ה-FontData המקורי — נדרש ל-blob (D-194)
       // דפדפן שחוסם את הגישה מחזיר רשימה ריקה, בלי שגיאה
-      if (!byFamily.size) return { ok: false, code: 'empty', message: i18n.t('הדפדפן לא מסר אף גופן: הגישה לגופני המערכת חסומה בו, ולכן שום גופן לא נטען. אפשר לבחור קובץ גופן, לאשר לאתר גישה לגופנים ולנסות שוב, או לעבוד בתוכנה המותקנת, שבה גופני Windows זמינים מעצמם.') };
-      return { ok: true, fonts: Array.from(byFamily.values()) };
+      if (!fonts.length) return { ok: false, code: 'empty', message: i18n.t('הדפדפן לא מסר אף גופן: הגישה לגופני המערכת חסומה בו, ולכן שום גופן לא נטען. אפשר לבחור קובץ גופן, לאשר לאתר גישה לגופנים ולנסות שוב, או לעבוד בתוכנה המותקנת, שבה גופני Windows זמינים מעצמם.') };
+      return { ok: true, fonts };
     } catch (e) {
       return { ok: false, code: 'denied', message: i18n.tF('הגישה לגופני המערכת נדחתה או נכשלה: {err}', { err: e && e.message ? e.message : String(e) }) };
     }
   }
 
-  /** **D-194 (04.12 — בקשת משתמש):** טעינה אוטומטית של **כל** גופני המערכת
-   * בלחיצה אחת — פנים אחד לכל משפחה (הרישום במחסן ממילא לפי משפחה). קליטה שקטה (סיכום אחד בסוף)
-   * עם התקדמות חיה דרך onProgress(done, total, family). הסינון זהה
-   * לקליטה בודדת: פורמט (CFF/WOFF נדחים), רישוי (fsType), כפילוּת
-   * מקומית והתנגשות עם הספרייה המוטמעת — כל דחייה נספרת ומדווחת. */
-  async function addAllSystemFonts(onProgress) {
+  /** הגופנים שבמחשב, לבחירה: מהמעטפת (Windows) או מהדפדפן, בהרשאתו. */
+  async function systemChoices() {
+    if (opts.systemFonts) {
+      const { fonts } = await opts.systemFonts.getFonts(), byName = new Map();
+      for (const f of fonts) {
+        const style = [f.bold && 'Bold', f.italic && 'Italic'].filter(Boolean).join(' ');
+        if (f.italic || byName.has(faceName(f.family, style))) continue; // המעטפת קוראת רגיל או מודגש בלבד
+        const v = fsTypeVerdict({ family: f.family, fsType: f.fsType & 0x0F0F });
+        byName.set(faceName(f.family, style), { name: faceName(f.family, style), problem: v.allowed ? '' : i18n.t('הרישיון של הגופן אוסר להטמיע אותו'), read: async () => {
+          const b = await opts.systemFonts.readFont(f.family, f.bold);
+          return b instanceof ArrayBuffer ? b : new Uint8Array(b).buffer;
+        } });
+      }
+      return { ok: true, fonts: [...byName.values()] };
+    }
     const found = await querySystemFonts();
     if (!found.ok) return found;
-    let added = 0, skipped = 0, failed = 0;
-    const total = found.fonts.length;
-    for (let i = 0; i < total; i++) {
-      const fd = found.fonts[i], fam = String(fd.family);
-      try {
-        if (typeof fd.blob !== 'function') { failed++; continue; }
-        const blob = await fd.blob();
-        const res = await addBytes(await blob.arrayBuffer(), fd.fullName || fam, { quiet: true });
-        if (res && res.ok) added++;
-        else if (res && (res.code === 'duplicate' || res.code === 'taken')) skipped++;
-        else failed++;
-      } catch (e) { failed++; }
-      if (typeof onProgress === 'function') {
-        try { onProgress(i + 1, total, fam); } catch (e) { /* מאזין לא חוסם */ }
-      }
+    return { ok: true, fonts: found.fonts.map((fd) => ({ name: faceName(fd.family, fd.style), problem: '', read: async () => (await fd.blob()).arrayBuffer() })) };
+  }
+
+  /** קובצי הגופן שבתיקייה, לבחירה. קובץ שאי אפשר להטמיע מוצג עם הסיבה. */
+  async function folderChoices(files) {
+    const byName = new Map();
+    for (const file of files) {
+      if (!/\.(ttf|otf|woff2?)$/i.test(file.name)) continue;
+      let meta;
+      try { meta = readSfntMeta(new Uint8Array(await file.arrayBuffer())); } catch (e) { meta = { ok: false, message: i18n.t('הקובץ לא נקרא') }; }
+      const name = meta.ok ? faceName(meta.family, meta.subfamily) : file.name;
+      if (byName.has(name)) continue;
+      const v = meta.ok ? fsTypeVerdict(meta) : { allowed: false };
+      byName.set(name, { name, problem: !meta.ok ? meta.message : v.allowed ? '' : i18n.t('הרישיון של הגופן אוסר להטמיע אותו'), read: () => file.arrayBuffer() });
     }
-    onNotice(i18n.tF('נטענו אוטומטית {added} גופני מערכת (דולגו {skipped}, נדחו {failed} — רישוי/פורמט). כולם זמינים בבוררי הגופנים.', { added: String(added), skipped: String(skipped), failed: String(failed) }));
-    if (added > 0) emitChange();
-    return { ok: true, added, skipped, failed, total };
+    return [...byName.values()];
+  }
+
+  /** שמירת עותק של הגופנים שנבחרו. @returns {Promise<{saved:string[], failed:Array<{name:string,message:string}>}>} */
+  async function saveChosen(items, onProgress) {
+    if (ready) await ready;
+    if (typeof navigator !== 'undefined' && navigator.storage && navigator.storage.persist) {
+      try { await navigator.storage.persist(); } catch (e) { /* בלי התחייבות של הדפדפן הגופנים עדיין נשמרים */ }
+    }
+    const saved = [], failed = [];
+    for (let i = 0; i < items.length; i++) {
+      const { name, read } = items[i];
+      let r;
+      try { r = await addBytes(await read(), name, { quiet: true, as: name }); } catch (e) { r = { ok: false, message: e && e.message }; }
+      if (r.ok && r.stored === false) failed.push({ name, message: i18n.t('אין מקום לשמירה, והגופן זמין רק עד הסגירה') });
+      else if (r.ok) saved.push(name);
+      else if (r.code !== 'duplicate') failed.push({ name, message: r.message || i18n.t('הקובץ לא נקרא') });
+      if (onProgress) onProgress(i + 1, items.length);
+    }
+    if (items.length) emitChange();
+    return { saved, failed };
   }
 
   /** הסרה: מחיקה מ-IndexedDB (הרישום ב-Worker נשאר עד רענון — ללא השפעה). */
@@ -273,7 +328,9 @@ function createLocalFonts(opts = {}) {
   }
 
   /** שחזור בעלייה — כל הגופנים השמורים נרשמים מחדש (‏0 בקשות רשת). */
-  async function restore() {
+  let ready = null;
+  function restore() { ready = restoreAll(); return ready; }
+  async function restoreAll() {
     try {
       state.db = await openDb();
       const all = await idbAll(state.db);
@@ -307,7 +364,7 @@ function createLocalFonts(opts = {}) {
     return state.fonts.get(f).bytes;
   }
 
-  return { addFromFile, addBytes, querySystemFonts, addAllSystemFonts, remove, restore, has, list, entries, ensureRegistered, onChange, registerOne };
+  return { systemChoices, folderChoices, saveChosen, addFromFile, addBytes, remove, restore, has, list, entries, ensureRegistered, onChange, registerOne };
 }
 
-module.exports = { createLocalFonts, readSfntMeta, fsTypeVerdict };
+module.exports = { createLocalFonts, hasHebrew, readSfntMeta, fsTypeVerdict };

@@ -22,7 +22,7 @@ const anchored = (s) => s['heading-7-mode'] === 'side-note';
 const hasPageNum = (s) => s['page-num-position'] !== 'none';
 
 const SECTIONS = [
-  { title: 'טקסט', more: 'TYPO', controls: [
+  { title: 'טקסט', more: 'TYPO', fonts: true, controls: [
     { key: 'body-font', label: 'גופן' },
     { key: 'body-font-size-pt', label: 'גודל', unit: 'נק׳', step: 0.5 },
     { key: 'body-line-height', label: 'מרווח בין השורות', step: 0.02 },

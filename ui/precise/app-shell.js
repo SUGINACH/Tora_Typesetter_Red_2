@@ -41,7 +41,8 @@ const { WorkerEngineClient, RESTART_ERROR } = require('./worker-client');
 const { classifyChange, getDebounceMs } = require('./retypeset-policy'); // **D-186:** policyTable ירד — עזרת «מדיניות עדכון» נמחקה מהממשק
 const { receivePageModel } = require('./page-model-transport'); // **שלב 8 פרוסה 2 (§4.3):** קליטת PageModel מעבר לגבול ה-Worker
 // **D-05 (U-9):** גופנים מקומיים — קבצים/מערכת ← IndexedDB ← רישום דו-צדדי; ללא רשת.
-const { createLocalFonts } = require('./local-fonts');
+const { createLocalFonts, hasHebrew } = require('./local-fonts');
+const { buildFontChooser } = require('./font-chooser');
 const { createLiveChapters } = require('./live-chapter');
 // **D-121 (הכרעות #4+#5 — תמונות מסמך):** נכסי התמונות שהוסיף המשתמש
 // חיים בתהליך הראשי (מקור בתים אחד) ומועברים לעימוד/ייצוא דרך ה-resolver
@@ -425,8 +426,17 @@ function createApp(doc, opts = {}) {
   const localFonts = createLocalFonts({
     engine,
     onNotice: (msg) => status.setNotice(msg),
+    systemFonts: opts.systemFonts || null,
     isFamilyTaken: async (family) => !!(opts.imudLibrary && opts.imudLibrary.hasFont && await opts.imudLibrary.hasFont(family))
   });
+  let fontChooser = null;
+  function openFontChooser() {
+    if (!fontChooser) {
+      const system = opts.systemFonts || (typeof window !== 'undefined' && typeof window.queryLocalFonts === 'function');
+      fontChooser = buildFontChooser(doc, { system: system ? () => localFonts.systemChoices() : null, folder: localFonts.folderChoices, save: localFonts.saveChosen, has: localFonts.has, hasHebrew });
+    }
+    fontChooser.open();
+  }
   // רשימת המשפחות המוטמעות (מתעדכנת ב-refreshFontCatalog) — למיזוג עם המקומיות בבוררים
   let catalogFontFamilies = [];
   // **ענף preview:** הצ'יפ מוצג מיד בעליה —   }
@@ -510,10 +520,10 @@ function createApp(doc, opts = {}) {
     localFonts: {
       list: () => localFonts.list(),
       addFromFile: (file) => localFonts.addFromFile(file),
-      addAllSystemFonts: (onProgress) => localFonts.addAllSystemFonts(onProgress),
+      choose: () => openFontChooser(),
+      onChange: (cb) => localFonts.onChange(cb),
       remove: (family) => localFonts.remove(family),
-      windowsFonts: !!(opts.imudLibrary && opts.imudLibrary.hasSystemFonts), // מחוברים מעצמם, ואין מה לטעון
-      canQuerySystem: typeof window !== 'undefined' && typeof window.queryLocalFonts === 'function'
+      windowsFonts: !!(opts.imudLibrary && opts.imudLibrary.hasSystemFonts) // זמינים גם בלי לשמור אותם
     },
     onOpenImports: () => opts.onOpenImports && opts.onOpenImports(),
     // **03.11 (EXT-14):** ספריית IMUD — בוררי עיצובים + ברירות המקור + הודעות
@@ -536,7 +546,8 @@ function createApp(doc, opts = {}) {
       store.setMany(Object.fromEntries(withFilled(keys).map((k) => [k, base[k]])), 'user');
     },
     previewFont: opts.imudLibrary && opts.imudLibrary.previewFont,
-    onMore: (group) => settingsPanel.openGroup(group)
+    onMore: (group) => settingsPanel.openGroup(group),
+    onChooseFonts: () => openFontChooser()
   });
 
   /** טעינת כל הגופנים שההגדרות הנוכחיות דורשות — גם מחסניות (loadFontStack פותר
@@ -2022,7 +2033,7 @@ function createApp(doc, opts = {}) {
   // הרשימה המקומית נטענת מ-IndexedDB ונרשמת ב-Worker/FontFace (0 בקשות רשת);
   // כל שינוי (קליטה/הסרה) מרענן את בוררי הגופנים בלוח.
   function refreshFontLists() {
-    settingsPanel.refreshFontCatalog(catalogFontFamilies.concat(localFonts.entries()));
+    settingsPanel.refreshFontCatalog(catalogFontFamilies.filter((f) => !localFonts.has(typeof f === 'string' ? f : f.value)).concat(localFonts.entries()));
     simple.refreshFonts();
   }
   localFonts.onChange(refreshFontLists);

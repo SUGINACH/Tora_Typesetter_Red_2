@@ -2753,3 +2753,16 @@ input.ctl[type="color"] {
 .choice-card:has(input:focus-visible) { outline: 2px solid var(--ui-focus); outline-offset: 1px; }
 .choice-card input { position: absolute; opacity: 0; pointer-events: none; }
 .choice-card img { width: 100%; height: 52px; padding: 6px; object-fit: contain; background: #fff; border-radius: 3px; } /* הציורים הם דיו כהה על נייר */
+
+/* בחירת גופנים ושמירתם */
+.font-chooser { border: 1px solid var(--ui-border); border-radius: 10px; padding: 14px; width: min(760px, 94vw); max-height: 86vh; background: var(--ui-panel); color: var(--ui-ink); }
+.font-chooser[open] { display: flex; flex-direction: column; gap: 10px; }
+.font-chooser::backdrop { background: rgb(0 0 0 / 0.45); }
+.font-chooser-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.font-chooser-bar input[type="search"] { flex: 1; min-width: 150px; }
+.font-chooser-list { flex: 1; min-height: 240px; overflow-y: auto; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); }
+.font-chooser-row { display: grid; grid-template-columns: 22px minmax(0, 1.2fr) minmax(0, 1.3fr) minmax(0, 1fr); gap: 8px; align-items: center; padding: 5px 10px; min-height: 38px; border-bottom: 1px solid var(--ui-border); cursor: pointer; }
+.font-chooser-row:hover { background: var(--ui-info-bg); }
+.font-chooser-name { direction: ltr; text-align: right; overflow-wrap: anywhere; }
+.font-chooser-sample { font-size: 1.3rem; line-height: 1.2; overflow: hidden; white-space: nowrap; }
+.font-chooser-sample.is-plain, .font-chooser-state, .font-chooser-note { font-size: 0.84rem; color: var(--ui-ink-dim); }

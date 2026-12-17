@@ -12,7 +12,7 @@ const { SECTIONS } = require('./controls');
 /**
  * @param {Document} doc
  * @param {{getSettings:()=>object, getBaseline:()=>object, getTextMeta:()=>object,
- *   onChange:(keys:string[], value:*)=>void, onReset:(keys:string[])=>void, onMore:(group:string)=>void, previewFont?:Function}} o
+ *   onChange:(keys:string[], value:*)=>void, onReset:(keys:string[])=>void, onMore:(group:string)=>void, onChooseFonts?:()=>void, previewFont?:Function}} o
  *   getBaseline = הערכים שהפרופיל קובע, ואליהם האיפוס חוזר; getTextMeta = פרטי הספר שכתובים בראש הטקסט
  */
 function buildSimplePanel(doc, o) {
@@ -111,6 +111,11 @@ function buildSimplePanel(doc, o) {
     nav.appendChild(go);
     section.appendChild(el('h2', 'simple-section__title', i18n.t(s.title)));
     for (const c of s.controls) section.appendChild(buildRow(c));
+    if (s.fonts && o.onChooseFonts) {
+      const pick = button('btn btn--ghost simple-more', i18n.t('הוספת גופנים מהמחשב או מתיקייה…'));
+      pick.addEventListener('click', () => o.onChooseFonts());
+      section.appendChild(pick);
+    }
     const more = button('btn btn--ghost simple-more', i18n.t('עוד הגדרות בממשק המדויק'));
     more.addEventListener('click', () => o.onMore(s.more));
     section.appendChild(more);
