@@ -336,6 +336,9 @@ function buildDocumentModel(rawText, opts = {}) {
     return blk;
   };
 
+  /** הטקסט שהטווחים (spans) של השורה מתייחסים אליו: כשהערה נמשכת לשורות הבאות, השורה המאוחדת. */
+  const preOf = (lineRec) => (lineRec.glueParts ? lineRec.glueParts.map((p) => p.stage1.pre).join(' ') : lineRec.stage1.pre);
+
   // ── מעבר על שורות הגוף לפי סדר המקור ──
   for (const lineRec of detail.lines) {
     if (lineRec.kind === 'glued') {
@@ -372,14 +375,14 @@ function buildDocumentModel(rawText, opts = {}) {
       });
       blk.constraints = { keepWithNext: true, participates: PARTICIPATION.BLOCK, splittable: SPLIT_POLICIES.NEVER };
       // תחביר הכותרת (הקידומת «כותרת N - ») נשמר במדויק — טקסט תחביר, לא תוכן.
-      blk.syntax.prefix = { start: 0, end: lineRec.spans.title.start, text: lineRec.stage1.pre.slice(0, lineRec.spans.title.start) };
+      blk.syntax.prefix = { start: 0, end: lineRec.spans.title.start, text: preOf(lineRec).slice(0, lineRec.spans.title.start) };
       blk.syntax.titleSpan = lineRec.spans.title;
       // heading level<=1 פותח חלק — parentId של הבאים (כמו currentPart בפייפליין)
       if (lineRec.level <= 1) partParentId = blk.id;
       // פריט הטקסט של הכותרת — כולל טווחי גופן (חוזה: "לרבות... כותרות")
       const t0 = lineRec.spans.title.start;
       const t1 = lineRec.spans.title.end;
-      const headingText = lineRec.stage1.pre.slice(t0, t1);
+      const headingText = preOf(lineRec).slice(t0, t1);
       const parsed = parseInlineRuns(headingText, { ...inlineOptions, sourceOffset: t0, allowImages: false, allowCustomItems: false });
       const built = runsToItems(parsed, blk.id, t0, 0, blk.source.canonicalBase, blk.diagnostics, assets);
       blk.items = built.items;
@@ -399,12 +402,12 @@ function buildDocumentModel(rawText, opts = {}) {
       blk.constraints = { participates: PARTICIPATION.BLOCK, splittable: SPLIT_POLICIES.LINE };
       const t0 = lineRec.spans.text.start;
       const t1 = lineRec.spans.text.end;
-      const enText = lineRec.stage1.pre.slice(t0, t1);
+      const enText = preOf(lineRec).slice(t0, t1);
       const parsed = parseInlineRuns(enText, { ...inlineOptions, sourceOffset: t0, allowImages: false, allowCustomItems: false });
       blk.items = runsToItems(parsed, blk.id, t0, 0, blk.source.canonicalBase, blk.diagnostics, assets).items;
       blk.payload.text = enText;
       blk.syntax.textSpan = lineRec.spans.text;
-      blk.syntax.prefix = { start: 0, end: t0, text: lineRec.stage1.pre.slice(0, t0) };
+      blk.syntax.prefix = { start: 0, end: t0, text: preOf(lineRec).slice(0, t0) };
       blk.syntax.markerSpans = markerSyntaxSpans(parsed);
       continue;
     }
@@ -417,9 +420,9 @@ function buildDocumentModel(rawText, opts = {}) {
       blk.constraints = { participates: PARTICIPATION.PAGE_FURNITURE, directive: 'endnote-pages-title' };
       const t0 = lineRec.spans.title.start;
       const t1 = lineRec.spans.title.end;
-      blk.payload.title = lineRec.stage1.pre.slice(t0, t1);
+      blk.payload.title = preOf(lineRec).slice(t0, t1);
       blk.syntax.titleSpan = lineRec.spans.title;
-      blk.syntax.prefix = { start: 0, end: t0, text: lineRec.stage1.pre.slice(0, t0) };
+      blk.syntax.prefix = { start: 0, end: t0, text: preOf(lineRec).slice(0, t0) };
       continue;
     }
     // paragraph
