@@ -29,6 +29,7 @@ const { utf8Decode } = require('../import/zip-reader'); // פענוח UTF-8 סב
 // **S74 (תיקון שורש — הקרנת מדיניות הניקוד לכותב ה-PDF):** מקור יחיד לצד
 // הייצוא — משקף את מדידת המנוע המאוחד (RC-M4: סימן משולב ב-advance 0).
 // ראה pdf-mark-policy.js; שער הרגרסיה s74 נועל את ההקרנה מול רוחב המודל.
+const { isRaster } = require('./document-image-raster');
 const { applyCombinedMarkPolicy } = require('./pdf-mark-policy');
 
 /** טעינה עצלה של נתיבי Node (מוגנת) — מחזירה null בסביבה בלי Buffer. */
@@ -320,7 +321,7 @@ function exportPdfFromModel(model, settingsIn, fontBytes, fontName, opts = {}) {
         .map((d, di) => {
           if (d.glyph && ornFont) return d; // תו בגופן העיטורים — בלי רסטר
           const r = rasters ? rasters.get(`p${mp.index}#${di}`) : null;
-          return (r && r.jpeg) ? { ...d, raster: r } : d; // המודל קפוא — העתק עם הרסטר, בלי לשנותו
+          return isRaster(r) ? { ...d, raster: r } : d; // המודל קפוא — העתק עם הרסטר, בלי לשנותו
         })
         .filter(d => d.raster || (d.glyph && ornFont) || (Array.isArray(d.pdfOps) && d.pdfOps.length))
     }));
@@ -467,7 +468,8 @@ function exportPdfFromModel(model, settingsIn, fontBytes, fontName, opts = {}) {
     const extraFonts = [];
     for (const key of wordsByRole.keys()) {
       if (ROLE_KEYS.has(key) || !registeredFontsRef.has(key)) continue;
-      const sub = buildSubset(registeredFontsRef.get(key), charInventory(wordsByRole.get(key).join(' ')));
+      // תו שחסר בגופן שנבחר נופל לבדו לגופן אחר, ואינו מפיל את כל המילים של הגופן הזה
+      const prof = registeredFontsRef.get(key), sub = buildSubset(prof, charInventory(wordsByRole.get(key).join(' ')).filter((ch) => glyphIdOf(prof, ch) !== 0));
       if (sub.ok) extraFonts.push({ key, font: mkFont(sub) });
     }
     if (ornFont) {

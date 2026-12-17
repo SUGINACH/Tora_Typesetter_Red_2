@@ -93,11 +93,12 @@ function buildShaarFrameChain() {
 BUILTIN_SVGS['shaar-frame-chain'] = buildShaarFrameChain();
 
 /** הדיו של kindStyle — מקור יחיד.
- * @returns {{type:'svg', svg:string, uri:string}|{type:'rule'}|{type:'rect', color:number[]}|{type:'image', uri:string}|null} */
+ * @returns {{type:'svg', svg:string, uri:string}|{type:'rule', style?:string}|{type:'rect', color:number[]}|{type:'image', uri:string}|null} */
 function ornamentInk(kindStyle) {
   const s = String(kindStyle || '');
   if (!s || s === 'none' || s === 'custom_img') return null;
   if (s === 'thin' || s === 'line') return { type: 'rule' };
+  if (s === 'dashed' || s === 'double') return { type: 'rule', style: s };
   // **D-89 (עיצוב שערים):** מלבן בצבע אחיד — rect:<#hex> — רקעי הפאנלים
   // (#F4F4F4 של שער המשנה/האחורי, מסגרות השער הראשי, כלל הכותרת).
   if (s.startsWith('rect:')) {

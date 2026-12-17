@@ -8,7 +8,7 @@
  *    עד D-02 נקרא מ-`f-note-body-size-pt` — מפתח שאינו ברישום (נפילה ל-8); נשמר כנפילה.
  *  - גודל הסמן ברשימת ההערות: `footnote-marker-list-size-pt`; 0 = כמו גוף ההערה (כמו היום).
  *  - כתב עילי: `footnote-marker-superscript` — הסמן בגוף מוגבה ב-0.35em של גודל הגוף.
- * ברירות המחדל שומרות את הפלט הקיים.
+ * כתב עילי דולק כברירת מחדל; כבוי = הסמן על קו הבסיס, כמו בגרסאות הקודמות.
  */
 function fnMarkerBodySizePt(settings) {
   const s = settings || {};
@@ -33,4 +33,9 @@ function fnMarkerRisePx(settings) {
   return Math.round(0.35 * bodyPt * (96 / 72) * 100) / 100;
 }
 
-module.exports = { fnMarkerBodySizePt, fnMarkerListSizePt, fnMarkerRisePx };
+/** מה שמודפס בגוף: סמן עילי בלי הנקודה של המספור («א.» ⇒ «א»). כוכביות ונקודות אחרות אינן משתנות. */
+function fnMarkerShown(text, raised) {
+  return raised ? String(text).replace(/(?<=[^.*])\.$/, '') : String(text);
+}
+
+module.exports = { fnMarkerShown, fnMarkerBodySizePt, fnMarkerListSizePt, fnMarkerRisePx };

@@ -374,6 +374,11 @@ function autoQualityPass(pages, settings, eventLog) {
   const compressFirst = settings['aq-compress-first'] !== false;
   let applied = 0;
   for (const page of pages) {
+    // סף המתיחה (48px) נבדק לכל טור לבדו: טור שחסרים לו 47px נמתח ושכנו שחסרים לו 49px נשאר, והם נגמרים בשני גבהים.
+    // באיזון (band-balance) טור שחורג מעט מהסף נמתח יחד עם שכנו.
+    const deficits = settings['band-balance'] === true && page.columns.length === 2 && page.columns.every((x) => x.length)
+      ? page.columns.map((x, i) => colCapacityOf(page, { colIndex: i }) - usedHeight(x)) : null;
+    const withMate = deficits && Math.min(...deficits) > 4 && Math.min(...deficits) <= 48 && Math.max(...deficits) <= 60;
     for (let c = 0; c < page.columns.length; c++) {
       const lines = page.columns[c];
       const used = usedHeight(lines);
@@ -392,7 +397,7 @@ function autoQualityPass(pages, settings, eventLog) {
       // מרוכזת בזנב). ב-DP — מנגנון ה-AQ המלא נשאר כפי שננעל בקורפוסים.
       const imudProf = isImudProfile(settings);
       if (imudProf) {
-        if (deficit > 4 && deficit <= 48 && mayStretch) {
+        if (deficit > 4 && (deficit <= 48 || withMate) && mayStretch) {
           // זנב הבלוק האחרון — רצף שורות מהסוף באותו tokenId (לא פס קבוע)
           let start = lines.length;
           const lastIdx = lines.length - 1;
@@ -518,4 +523,4 @@ function autoQualityPass(pages, settings, eventLog) {
 }
 
 // D-10/X-07: SPEC_BOUNDS — מקור יחיד לטווחי הפרופיל (מנוע + מילוי ממשק)
-module.exports = { balancePage, optimalSplit, pageImbalance, applyChapterEndMode, autoQualityPass, alignColumnBottoms, usedHeight, columnStretchParts, rawLinesOf, SPEC_BOUNDS };
+module.exports = { balancePage, optimalSplit, pageImbalance, applyChapterEndMode, autoQualityPass, alignColumnBottoms, stageBounds, usedHeight, columnStretchParts, rawLinesOf, SPEC_BOUNDS };

@@ -387,7 +387,7 @@ function renderModelLine(ml, doc, relX, relY, sctx) {
     // (first-word-align-cap-top=false) — נתיב הגליפים (wd.sg) כבר קורא את baselineY של המילה.
     if (!wd.sg && wd.baselineY != null && ml.baselineY != null) {
       if (wd.mk) span.style.top = `${px2(wd.baselineY - ml.baselineY)}px`;
-      else if (wd.fontKey === 'window' && wd.baselineY !== ml.baselineY + 2) span.style.top = `${px2(wd.baselineY - ml.baselineY)}px`;
+      else if ((wd.fontKey === 'window' || wd.win) && wd.baselineY !== ml.baselineY + 2) span.style.top = `${px2(wd.baselineY - ml.baselineY)}px`;
     }
     // **M1.2 (13.12):** גודל/משקל זהים לשורה אינם נכתבים — השורה קובעת אותם והמילה יורשת.
     if (wd.sizePt != null && !(ml.sizePt != null && Math.abs(wd.sizePt - ml.sizePt) < 1e-9)) {

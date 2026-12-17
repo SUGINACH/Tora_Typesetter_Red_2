@@ -64,10 +64,45 @@ function letterEm(family) {
   return (font && hebrewHeightEmOf(font)) || LETTER_EM;
 }
 
+/** קו הבסיס של שורה בגובה h, כמו בציור (attachBaselines). */
+const baselineIn = (measure, h, px) => Math.max(0, (h - (measure.ascentEm() + measure.descentEm()) * px) / 2) + measure.ascentEm() * px;
+
+/** גבולות האותיות של שורה: ראש האותיות של שורה שראשה ב-yTop, וקו הבסיס שלה. */
+function headingInk(ln, yTop, settings, measure) {
+  const px = (ln.sizePt || settings['body-font-size-pt']) * 96 / 72;
+  const padTop = ln.h2OrnPadTop || 0;
+  const base = yTop + padTop + baselineIn(measure, (ln.heightPx || 0) * (ln.aqStretch || 1) - padTop - (ln.h2OrnPadBottom || 0), px);
+  const family = ln.kind === 'heading' ? settings[`heading-${ln.level}-font`] : settings['body-font'];
+  return { top: base - letterEm(family) * px, base };
+}
+
+/**
+ * קטעי הקו שבין הטורים. כותרת רחבה (פס עליון או פס באמצע העמוד) עוצרת את הקו, והוא מתחיל
+ * שוב מתחתיה: מראש האותיות של השורה הראשונה ועד קו הבסיס של האחרונה, לפי הטור הארוך.
+ * קטע שיש בו טקסט רק בטור אחד נשאר בלי קו.
+ */
+function columnDividerSpans(page, settings, measure) {
+  const segs = [];
+  page.columns.forEach((col, c) => {
+    let y = lineYTop(page, c, 0), k = 0;
+    col.forEach((ln) => {
+      y += ln.gapBeforePx || 0;
+      if (ln.h3BandTail) k++;
+      if (!ln.synthetic && !ln.h3Band) {
+        const ink = headingInk(ln, y, settings, measure);
+        const seg = (segs[k] = segs[k] || { cols: new Set(), top: Infinity, bottom: 0 });
+        seg.cols.add(c); seg.top = Math.min(seg.top, ink.top); seg.bottom = Math.max(seg.bottom, ink.base);
+      }
+      y += (ln.heightPx || 0) * (ln.aqStretch || 1);
+    });
+  });
+  return segs.filter((s) => s && s.cols.size > 1 && s.bottom - s.top > 8).map((s) => ({ y: s.top, h: s.bottom - s.top }));
+}
+
 /**
  * הגובה שבו כותרת הצד עומדת מול הפסקה שלה (side-note-anchor): ראש מול ראש, מרכז מול מרכז
- * או תחתית מול תחתית. הגבולות הם האותיות שרואים ולא תיבת השורה: ראש האותיות בשורה הראשונה
- * (או ראש המילה המוגדלת), וקו הבסיס של האחרונה. פסקה שממשיכה לטור או לעמוד הבא נמדדת לפי
+ * או תחתית מול תחתית. הגבולות הם האותיות שרואים ולא תיבת השורה: ראש האותיות הרגילות בשורה
+ * הראשונה, וקו הבסיס של האחרונה. פסקה שממשיכה לטור או לעמוד הבא נמדדת לפי
  * החלק שבטור שבו היא נפתחת.
  * @returns {{yTop:number, inset:number}} — inset: המרחק מראש התיבה של הכותרת עד ראש האותיות שלה
  */
@@ -82,10 +117,8 @@ function anchoredTop(page, anchor, sn, settings, measure) {
   const baseOf = (i) => lineYTop(page, anchor.colIdx, i) + (col[i].gapBeforePx || 0)
     + base((col[i].heightPx || 0) * (col[i].aqStretch || 1), (col[i].sizePt || bodyPt) * PT);
   const first = col[anchor.lineIdx], firstBase = baseOf(anchor.lineIdx), firstPt = first.sizePt || bodyPt;
-  let top = firstBase - letterEm(settings['body-font']) * firstPt * PT;
-  if (first.windowWords && first.windowWords.length) { // המילה המוגדלת יושבת 2px מתחת לקו הבסיס
-    top = Math.min(top, firstBase + 2 - letterEm(settings['first-word-font']) * firstPt * (Number(settings['first-word-size-em']) || 1.5) * PT);
-  }
+  // ראש הפסקה הוא ראש האותיות של השורה עצמה, גם כשהמילה הראשונה מוגדלת ובולטת מעליה
+  const top = firstBase - letterEm(settings['body-font']) * firstPt * PT;
   const bottom = baseOf(end);
   const notePx = ((sn.stampCtx && Number(sn.stampCtx.sizePt)) || bodyPt * 0.75) * PT, noteBase = base(sn.lineH, notePx);
   const inset = noteBase - letterEm(sn.stampCtx && sn.stampCtx.fontName) * notePx;
@@ -384,4 +417,4 @@ function verifyH7Conversion(sourceTokens, pages, placement, ctx = {}) {
   return mismatches;
 }
 
-module.exports = { placeSideNotes, verifyH7Conversion, estimateSideNoteHeight, CONTAINMENT_PX, STACK_GAP_PX, SIDE_NOTE_FONT_FACTORS };
+module.exports = { lineYTop, headingInk, columnDividerSpans, placeSideNotes, verifyH7Conversion, estimateSideNoteHeight, CONTAINMENT_PX, STACK_GAP_PX, SIDE_NOTE_FONT_FACTORS };

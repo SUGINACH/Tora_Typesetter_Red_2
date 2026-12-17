@@ -224,9 +224,10 @@ function _typesetCore(rawText, settingsIn, env = {}) {
     ? require('../extensions/style-schema').parseCustomStyles(settings._customStyles)
     : { ok: true, styles: [], errors: [] };
   const {
-    CustomStyleCounters, matchBlockStyle, matchInlineStyles, inlineSizeFactor,
+    CustomStyleCounters, matchBlockStyle, hideLinePrefix, matchInlineStyles, inlineSizeFactor,
     isPureInlineMarkerStyle, findNonOverlappingInlineMarkers
   } = require('../extensions/apply-styles');
+  const { styleFace, inlineStyleRanges } = require('../extensions/style-ink');
   // **D-169 (EXT-ENDNOTE-CP-01):** סגנון מותאם במצב endnote אינו נתמך כאשר
   // מצב מיקום ההערות בספר אינו 'endnotes' — נדחה בהודעה עברית ברורה והתוכן
   // נשאר במקומו בגוף (0 אובדן תוכן).
@@ -640,6 +641,12 @@ function _typesetCore(rawText, settingsIn, env = {}) {
     // ---- paragraph ----
     // (colW נקבע לאחר התאמת הסגנון המותאם — full-width נמדד ברוחב מלא; S11)
     let mBlk = blockById.get(t.blockId);
+    const prefixed = customStyles.length && mBlk ? hideLinePrefix(mBlk, flatTextOf(mBlk).flat, customStyles) : null;
+    if (prefixed) {
+      mBlk = prefixed.blk;
+      blockById.set(t.blockId, mBlk);
+      modelFlatByToken.set(t.blockId, flatTextOf(mBlk).flat);
+    }
     // **D-184 (E-07-MARKER-LEAK):** עיבוד סגנונות בין-סימונים טהורים (inlineMarker,
     // כגון {{ }}) לפני המדידה: הסרת התוחמים מהפלט; ובמצבי footnote/endnote —
     // בידוד הטקסט שבין הסימנים בלבד להערה (במקום הפסקה המקיפה כולה).
@@ -804,7 +811,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
 
     // **S11 (REQ-PAR-06): התאמת סגנונות מותאמים — לפני המדידה** (שורש הסיבתיות:
     // הסגנון נקבע לפני שבירת השורות, לא אחרי — דפוס D-42).
-    const csBlock = customStyles.length ? matchBlockStyle(flatBody, customStyles) : null;
+    const csBlock = prefixed ? { style: prefixed.style } : customStyles.length ? matchBlockStyle(flatBody, customStyles) : null;
     const csInlineSpans = [];
     if (mBlk && Array.isArray(mBlk._strippedInlineCustomSpans)) {
       for (const sp of mBlk._strippedInlineCustomSpans) {
@@ -954,10 +961,15 @@ function _typesetCore(rawText, settingsIn, env = {}) {
     // שינוי מפורש לכל גופן אחר מופעל במדידה וברינדור של גוף ההקדמה.
     const h0BodyFamily = (inH0Section && h0FontSetting && h0FontSetting !== 'Frank Ruhl Libre' && h0FontSetting !== settings['body-font'])
       ? h0FontSetting : null;
-    const h0BaseStyle = inH0Section
+    // סגנון מותאם עם גופן או גודל משלו: הפסקה נמדדת ונשברת בהם
+    const csFace = !inH0Section && csBlock ? styleFace(csBlock.style.style, Number(settings['body-font-size-pt']) || 12) : null;
+    const paraPt = inH0Section ? h0BodySizePt : csFace ? csFace.sizePt : settings['body-font-size-pt'];
+    const h0BaseStyle = csFace
+      ? baseStyleOf({ ...settings, 'body-font-size-pt': csFace.sizePt, ...(csFace.family ? { 'body-font': csFace.family } : {}) }, 'paragraph')
+      : inH0Section
       ? baseStyleOf({ ...settings, 'body-font-size-pt': h0BodySizePt, ...(h0BodyFamily ? { 'body-font': h0BodyFamily } : {}) }, 'paragraph')
       : null;
-    const paraLineHeightPx = inH0Section ? api.lineHeightPx(h0BodySizePt) : api.lineHeightPx(null);
+    const paraLineHeightPx = inH0Section ? api.lineHeightPx(h0BodySizePt) : csFace && csFace.sizePt !== settings['body-font-size-pt'] ? api.lineHeightPx(csFace.sizePt) : api.lineHeightPx(null);
     const customFactorById = new Map(csInlineSpans.map(s => [s.styleId, s.factor]));
     let csInfo = null; // **S11:** סגנון הבלוק שיוצמד לשורות ולבלוק (מדלג על ערכי איטרציות קודמות)
 
@@ -1026,7 +1038,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
       const startsWithParen = txt.startsWith('(');
       const firstHasNote = !!(mBlk.items && mBlk.items[0] && mBlk.items[0].kind === 'noteMarker')
         || firstWord.includes(String(settings['fn-delim-open'] || '['));
-      const bodySzForWin = inH0Section ? h0BodySizePt : settings['body-font-size-pt'];
+      const bodySzForWin = paraPt;
       const estW = txt ? api.measureTextWidth(txt, bodySzForWin) : 0;
       const ratio = colW > 0 ? estW / colW : 0;
       const maxLen = fwLen > 1 ? 48 : 24;
@@ -1071,9 +1083,13 @@ function _typesetCore(rawText, settingsIn, env = {}) {
     // הזחת שורה ראשונה: אותו אילוץ רוחב של חלון הפתיחה, על שורה אחת ובלי להוציא מילה.
     // חל על כל פסקה, גם קצרה (אין סף שורות).
     if (fwMode === 'indent') {
-      const sz = inH0Section ? h0BodySizePt : settings['body-font-size-pt'];
+      const sz = paraPt;
       const px = (Number(settings['first-line-indent-em']) || 1) * sz * 96 / 72;
       winSpec = { widthPx: Math.min(px, colW * 0.5), indent: true };
+    }
+    // למספר של סגנון מותאם נשמר מקום בתחילת השורה הראשונה (הוא מצויר ב-materialize)
+    if (csBlock && csBlock.style.counter && csBlock.style.counter.enabled && ['regular', 'new-location'].includes(csBlock.style.layoutMode)) {
+      winSpec = { widthPx: api.measureTextWidth('00. ', paraPt), indent: true }; winCountMin = 0; fwInlineSpan = null;
     }
     // **D-173 (dh-auto-detect / dh-font / dh-color):** הצמדת שכבת דיבור-המתחיל
     // לטווח [0..dhEnd) לפני המדידה — מדידה = דיו ב-table וב-shaped כאחד.
@@ -1104,7 +1120,11 @@ function _typesetCore(rawText, settingsIn, env = {}) {
         };
       }
     }
-    const baseInlineStyles = dhMarkedSpans || (dhInlineSpan ? [dhInlineSpan] : null);
+    const inlineRanges = [
+      ...(dhMarkedSpans || (dhInlineSpan ? [dhInlineSpan] : [])),
+      ...inlineStyleRanges(mBlk && mBlk._strippedInlineCustomSpans, (spec) => inlineSizeFactor(spec, settings['body-font-size-pt']))
+    ];
+    const baseInlineStyles = inlineRanges.length ? inlineRanges : null;
     const applyBlockFamilies = (blkIn, extraStyles) => {
       const b1 = extraStyles && extraStyles.length ? withInlineRangeFamily(blkIn, extraStyles) : blkIn;
       return withParenFamily(b1, settings);
@@ -1113,7 +1133,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
     const paraSpec = {
       settings, kind: 'paragraph', widthPx: colW,
       lineHeightPx: paraLineHeightPx,
-      ...(h0BaseStyle ? { baseStyle: h0BaseStyle, parenContextSizePt: h0BodySizePt } : {}),
+      ...(h0BaseStyle ? { baseStyle: h0BaseStyle, parenContextSizePt: paraPt } : {}),
       runts: settings['runt-min-width-pct'],
       notesByRef, customStyles,
       ...(baseInlineStyles ? { inlineStyles: baseInlineStyles } : {}),
@@ -1159,6 +1179,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
         if (h0BodyFamily) ln.font = h0BodyFamily;
       }
     }
+    if (csFace) for (const ln of lines) { ln.sizePt = csFace.sizePt; if (csFace.family) ln.font = csFace.family; }
     for (const d of (built.diagnostics || [])) {
       ledger.create('line-engine', `para:${t.id}`, null, d, 'measure');
     }
@@ -1167,7 +1188,8 @@ function _typesetCore(rawText, settingsIn, env = {}) {
       const counterMark = counters.nextMark(csBlock.style, { part: currentPart || 1, page: null });
       csInfo = {
         id: csBlock.style.id, name: csBlock.style.name, layoutMode: csBlock.style.layoutMode,
-        styleSpec: csBlock.style.style, counterMark, linkedOrnaments: csBlock.style.linkedOrnaments
+        styleSpec: csBlock.style.style, counterMark, linkedOrnaments: csBlock.style.linkedOrnaments,
+        ...(csBlock.style.infoBox ? { infoBox: csBlock.style.infoBox } : {})
       };
       const ORN_PAD_PX = 18; // הזמנת גובה לעיטור מקושר — דפוס h2Orn (F-08): גיאומטריה מוזמנת בזמן אמת
       if (csInfo.linkedOrnaments && csInfo.linkedOrnaments.top && lines.length) {
@@ -1210,7 +1232,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
             : null);
         blk.infoBoxSpec = {
           widthPx: Math.max(24, Math.min(Math.round((Number(ib.widthEm) || 4.5) * bodyPx), maxW)),
-          padPx: Math.max(0, Math.round((Number(ib.padEm) || 0.3) * bodyPx)),
+          padPx: Math.max(0, Math.round((ib.padEm != null ? Number(ib.padEm) : 0.3) * bodyPx)),
           borderPx: (blk.customStyle.styleSpec && blk.customStyle.styleSpec.border) ? 1 : 0,
           ...(stylePt ? { sizePt: stylePt } : {}) // גודל הגוף של התיבה מהסגנון — אותו מדד החותמת
         };
@@ -1367,10 +1389,9 @@ function _typesetCore(rawText, settingsIn, env = {}) {
         tokenId: b.tokenId, pageRef,
       });
     }
-    // **F-06 (D-113 — זהות Node = דפדפן):** השוואה ערכית במקום localeCompare,
-    // שתלוי בסביבה (ICU/שפת הדפדפן). מזהי הטוקנים ASCII ("t123") — הסדר זהה.
-    const cmpStr = (x, y) => (x < y ? -1 : x > y ? 1 : 0);
-    headingsAll.sort((a, b) => (a.pageRef.index - b.pageRef.index) || cmpStr(String(a.tokenId), String(b.tokenId)));
+    // כותרות של אותו עמוד: לפי סדרן בספר (השוואת המזהים כטקסט שמה את t10 לפני t9)
+    const orderOf = new Map(headingsAll.map((h, i) => [h, i]));
+    headingsAll.sort((a, b) => (a.pageRef.index - b.pageRef.index) || (orderOf.get(a) - orderOf.get(b)));
 
     indexHeadings = headingsAll;
 
@@ -1455,7 +1476,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
   // אסור לגעת בשורות (invariant T1 — מוכח מיד לאחר מכן ב‑bodyGeometryHash).
   // סוגר: REQ-ORN-01..04 + אודיט ornament-* במייצרים אמיתיים.
   const { planPageOrnaments } = require('../decoration/ornament-plan');
-  const ornamentPass = planPageOrnaments(pages, settings, measureWithImpl, { ledger, eventLog });
+  const ornamentPass = planPageOrnaments(pages, settings, measureWithImpl, { ledger, eventLog, measure: api });
 
   // S7.1.1: עמודי הערות per-part — טוקנים גלויים + inline-refs (endnotes mode)
   settings._endnoteTitleByPart = endnoteTitleByPart;
@@ -1931,6 +1952,8 @@ function _typesetCore(rawText, settingsIn, env = {}) {
         for (const km of countKnown(w)) bodyMarkers.push(km); // תג/E000 בלבד — D-53; יחידה מרובת-סמנים מפורקת לכל סמניה
       }
     }
+    // פסקה שהפכה להערת צד או לתיבת מידע מודפסת בשוליים, והסמנים שבתוכה נספרים שם
+    for (const p of sideNotePlacement.placed) for (const w of String(p.text || '').split(/\s+/)) for (const km of countKnown(w)) bodyMarkers.push(km);
     // \u05d4\u05d0\u05de\u05ea: \u05d4\u05e1\u05de\u05e0\u05d9\u05dd \u05e9\u05d4\u05d5\u05e7\u05e6\u05d5 \u05dc\u05de\u05e1\u05de\u05da (\u05de\u05d5\u05e0\u05d9\u05dd \u05de\u05d5\u05d1\u05df \u05d0\u05d7\u05d3) \u2014 \u05de\u05d5\u05db\u05d7\u05d9\u05dd \u05de\u05d5\u05dc \u05d4\u05e1\u05de\u05da
     const assignedAll = [];
     for (const b of blocks) for (const a of (b.noteAssignments || [])) assignedAll.push(a.marker);

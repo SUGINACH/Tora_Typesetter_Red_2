@@ -93,6 +93,12 @@ function stampNoteMetrics(note, settings, measure) {
   return note;
 }
 
+/** המרחק מהקו המפריד עד ההערות (footnote-rule-gap-px); 0 כשאין קו. */
+function noteRuleGapPx(settings) {
+  const rule = settings['footnote-separator-rule'];
+  return rule && rule !== 'none' ? Math.max(0, Number(settings['footnote-rule-gap-px']) || 0) : 0;
+}
+
 function laneWidth(settings) {
   const base = settings._fnColWidthPx || 200;
   return settings['footnote-columns'] === 2 ? base : base;
@@ -227,4 +233,4 @@ function getFootnotesReservedHeight(pageNotes, settings, measure) {
   return Math.max(totals[0], totals[1]);
 }
 
-module.exports = { getFootnotesReservedHeight, noteHeight, noteRowsOf, stampNoteMetrics, noteMetrics, laneWidth, NOTE_FONT_FACTORS, bodyFirstCaps, bodyFirstStartsFloorPx, bodyFirstBudgetPx, __resetRowsStats, __rowsStats };
+module.exports = { noteRuleGapPx, getFootnotesReservedHeight, noteHeight, noteRowsOf, stampNoteMetrics, noteMetrics, laneWidth, NOTE_FONT_FACTORS, bodyFirstCaps, bodyFirstStartsFloorPx, bodyFirstBudgetPx, __resetRowsStats, __rowsStats };

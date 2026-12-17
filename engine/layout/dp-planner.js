@@ -16,8 +16,8 @@ const { blockGapPx, colCapacityOf, planningUsedHeight, normalizeColumnGaps } = r
 const { fixDropWordInColumns } = require('../typography/protectors');
 const { MARK_TAG } = require('../notes/markers'); // markerFragmentOf אינו נדרש כאן — הזיהוי לפי MARK_TAG ישירות (תבנית D-53)
 const { moveLineForward } = require('./ordering');
-const { optimalSplit } = require('./balancing'); // **EXT-8:** חלוקה גלובלית אופטימלית
-const { getFootnotesReservedHeight, noteHeight, noteMetrics, stampNoteMetrics, bodyFirstCaps, bodyFirstStartsFloorPx, bodyFirstBudgetPx, laneWidth } = require('./footnote-budget'); // **שלב 5:** noteMetrics — מקור יחיד למדדי ההערה (חילוץ מ-#16); **פרוסה 2:** stampNoteMetrics — מדידה אחת ביצירה; **S75-פורט (29.11):** bodyFirstCaps/bodyFirstBudgetPx — SSOT תקרת/תקציב body-first; **D-12ג:** laneWidth — רוחב נתיב המרזב לאריסת run-on
+const { optimalSplit, stageBounds } = require('./balancing'); // **EXT-8:** חלוקה גלובלית אופטימלית
+const { noteRuleGapPx, getFootnotesReservedHeight, noteHeight, noteMetrics, stampNoteMetrics, bodyFirstCaps, bodyFirstStartsFloorPx, bodyFirstBudgetPx, laneWidth } = require('./footnote-budget'); // **שלב 5:** noteMetrics — מקור יחיד למדדי ההערה (חילוץ מ-#16); **פרוסה 2:** stampNoteMetrics — מדידה אחת ביצירה; **S75-פורט (29.11):** bodyFirstCaps/bodyFirstBudgetPx — SSOT תקרת/תקציב body-first; **D-12ג:** laneWidth — רוחב נתיב המרזב לאריסת run-on
 const { seriesGroups, runsOn, placingOrder, seriesGapPx } = require('../notes/series'); // מערכת הערות שנייה
 const { stampNote, makeNoteRecord, NOTE_KINDS, repackNoteLane } = require('./notes-model'); // **שלב 6 פרוסה 2:** מודל ההערות המאוחד — זהות/עוגן + חותמת הערות-צד ביצירה; **D-12ג:** repackNoteLane — אריסת run-on (אותו מקור לתקציב ולהקרנה)
 const CM = require('./constraint-matrix'); // **שלב 5:** מטריצת האילוצים המאוחדת (חילוץ שורש מ-#16/#17)
@@ -663,7 +663,7 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
     // **S75-port (29.11, body-first):** pending continuations/deferred from the previous page enter the new page's gutter head immediately ("the body keeps filling the next pages normally, in parallel with the notes continuing to flow in the gutters" — S75; legacy: pendingFootnotes pushed at every page head before column fill).
     if (fnBodyFirst && pendingBarNotes.length) {
       pg.footnotes.push(...pendingBarNotes.splice(0));
-      if (fnAtMarker) { pg.fnHardPx = getFootnotesReservedHeight(pg.footnotes, settings, measureFn); pg.fnCarried = true; } // עד חצי עמוד — נחתך ב-dynamicFnBudget
+      if (fnAtMarker) { pg.fnHardPx = getFootnotesReservedHeight(pg.footnotes, settings, measureFn) + noteRuleGapPx(settings); pg.fnCarried = true; } // עד חצי עמוד — נחתך ב-dynamicFnBudget
     }
     return pg;
   }
@@ -744,7 +744,7 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
         // closed page: the placed height derives from the placed set — a
         // reconcile/tail mutation of the set refreshes through this same gate
         // (single semantics for every closed-page consumer).
-        page.fnReservedHeightPx = getFootnotesReservedHeight(page.footnotes, settings, measureFn);
+        page.fnReservedHeightPx = getFootnotesReservedHeight(page.footnotes, settings, measureFn) + (page.fnRuleGapPx || 0);
         return page.fnReservedHeightPx;
       }
       page.fnReservedHeightPx = dynamicFnBudget(page); // frozen clamp + live soft (S75)
@@ -1372,6 +1372,60 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
     ledger.transition(rec.issue_id, 'persists', 'page-plan', `שארית לא אוזנה: ${body.length} שורות (${mode}) — ${reason}`);
     trace.emit(cur.index, 'residual-unresolved', { lines: body.length, at, mode, reason });
   }
+  /**
+   * הטורים שמעל הפס נגמרים באותו גובה. קודם פסקה אחת נפתחת לעוד שורה
+   * ברווחי מילים; אם אין כזו, הקצר מתרווח והארוך מצטופף בגבולות aq-word-spacing.
+   * הטור הארוך אינו גדל, ולכן מקום הפס אינו יורד.
+   */
+  const BAND_WORD_RATIO_MAX = 2.2; // בתוך התקרה של מילוי השורה האחרונה (2.5)
+  function levelAboveBand() {
+    if (cur.columns.length !== 2) return;
+    const starts = cur.columns.map(tailStartOf), used = () => cur.columns.map((c) => planningUsedHeight(c));
+    if (cur.columns.some((c, i) => c.length <= starts[i])) return; // אין טקסט באחד הטורים
+    let u = used();
+    const tall = Math.max(...u), short = u[0] < u[1] ? 0 : 1, before = Math.abs(u[0] - u[1]);
+    if (before <= 1) return;
+    let rewrapped = false;
+    if (before > lineH * 0.6) {
+      // הפסקה יכולה לעמוד בכל אחד מהטורים, או להתחלק ביניהם: השורה הנוספת מגיעה לטור הקצר
+      const pre = cur.columns.map((c, i) => c.slice(0, starts[i])), seq = [...cur.columns[0].slice(starts[0]), ...cur.columns[1].slice(starts[1])];
+      const k = cur.columns[0].length - starts[0] + (short === 0 ? 1 : 0);
+      let best = null;
+      for (let i = 0, j; i < seq.length; i = j) {
+        const tok = lineTokenId(seq[i]);
+        for (j = i + 1; j < seq.length && lineTokenId(seq[j]) === tok;) j++;
+        const run = seq.slice(i, j);
+        if (!tok || run.length < 3 || run[0].kind === 'heading' || !run[run.length - 1].isLast) continue;
+        const rw = rewrapParagraphPlusOneLine(run);
+        if (!rw || rw.maxRatio > BAND_WORD_RATIO_MAX || (best && rw.maxRatio >= best.ratio)) continue;
+        const next = seq.slice(0, i).concat(rw.lines, seq.slice(j));
+        if (!CM.seamIsClean(next, k) || !CM.escortCleanBoundary(next, k)) continue;
+        const cols = [next.slice(0, k), next.slice(k)].map((c, ci) => pre[ci].concat(c.map((l, li) => (li || !l.gapBeforePx ? l : { ...l, gapBeforePx: 0 }))));
+        const h = cols.map((c) => planningUsedHeight(c));
+        if (Math.max(...h) <= tall + 1 && Math.abs(h[0] - h[1]) < before / 2) best = { ratio: rw.maxRatio, cols };
+      }
+      if (best) { cur.columns[0] = best.cols[0]; cur.columns[1] = best.cols[1]; rewrapped = true; u = used(); }
+    }
+    const [lo, hi] = stageBounds(settings, 'word-spacing');
+    const part = (c) => {
+      const tail = cur.columns[c].slice(starts[c]);
+      const raw = tail.reduce((s, l) => s + (l.heightPx || 0), 0);
+      return { c, raw, fixed: planningUsedHeight(cur.columns[c].slice(0, starts[c])) + tail.reduce((s, l) => s + (l.gapBeforePx || 0), 0) };
+    };
+    const shortNow = u[0] < u[1] ? 0 : 1, a = part(shortNow), b = part(1 - shortNow), top = Math.max(...u);
+    if (Math.abs(u[0] - u[1]) > 0.5) {
+      // נקודת המפגש הגבוהה ביותר ששני הטורים מגיעים אליה; אין כזו ⇒ כל אחד עד הגבול שלו
+      const reach = a.fixed + a.raw * hi, meet = Math.min(top, reach), low = b.fixed + b.raw * lo;
+      const set = (p, target) => {
+        const f = Math.max(lo, Math.min(hi, (target - p.fixed) / p.raw));
+        cur.columns[p.c] = cur.columns[p.c].map((l, i) => (i < starts[p.c] ? l : { ...l, aqStretch: f, bandLevel: true }));
+      };
+      set(a, meet); set(b, Math.max(low, meet));
+    }
+    u = used();
+    eventLog.emit('page-plan', 'band-level', { page: cur.index, before: Math.round(before * 10) / 10, after: Math.round(Math.abs(u[0] - u[1]) * 10) / 10, rewrapped }, cur.index);
+  }
+
   /** הצבת פס H3 באמצע העמוד — רשומות לכל שורות הכותרת בטור 0 (עם טקסט)
    *  וצל זהה בטור 1 (רזרבציה ללא טקסט; אותו seq של רשומת הטקסט).
    *  **טוהר מדידה (s5b):** גובה כל רשומת-פס = lineHeightPx המקורי מה-LineModel —
@@ -1392,6 +1446,7 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
    *  מול 11 בייחוס — דוח v4/F1; הוכחה: p143 — פס 312.16–334.12 מול
    *  שורת גוף c1.52 ב-316.68). עוגן-max + מרווח-עד-העוגן סוגרים את השורש. */
   function pushH3BandRecords(blk, bandTotal) {
+    if (settings['band-balance'] !== false) levelAboveBand();
     const n = blk.lines.length;
     const tailPx = H3_BOTTOM_PAD_PX + H3_MARGIN_BOTTOM_PX;
     const gap = cur.columns[0].length ? blockGapPx(settings, lineH) : 0; // GAP_HEAD_POLICY: ראש טור ריק — אין פער (כמו בלוק ריק במקור)
@@ -1466,6 +1521,10 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
     const explicit = Number(settings['fn-bar-max-height-px']);
     let avail = Math.max(0, Math.min(caps.fullCapPx, usableH - maxUsed));
     if (Number.isFinite(explicit) && explicit > 0) avail = Math.min(avail, explicit);
+    // הערה שממילא נחתכת משאירה גם את הרווח שמתחת לקו; הערה שנכנסת בדיוק מוותרת עליו
+    const ruleGap = noteRuleGapPx(settings);
+    if (ruleGap && getFootnotesReservedHeight(page.footnotes, settings, measureFn) > avail + 0.01
+      && avail - ruleGap >= bodyFirstStartsFloorPx(page.footnotes, settings, measureFn)) avail -= ruleGap;
     const placed = [];
     let usedPx = 0;
     let splitCount = 0, deferredCount = 0;
@@ -1560,6 +1619,10 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
     }
     page.footnotes = placed;
     page.fnReservedHeightPx = placed.length ? getFootnotesReservedHeight(placed, settings, measureFn) : 0;
+    if (placed.length && ruleGap) {
+      page.fnRuleGapPx = Math.max(0, Math.min(ruleGap, usableH - maxUsed - page.fnReservedHeightPx));
+      page.fnReservedHeightPx += page.fnRuleGapPx;
+    }
     if (placed.length || splitCount || deferredCount) {
       eventLog.emit('notes-budget', 'fn-body-first-finalize', {
         page: page.index, placed: placed.length, placedPx: Math.round(page.fnReservedHeightPx),
@@ -1734,7 +1797,9 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
     const need = getFootnotesReservedHeight(page.footnotes, settings, measureFn), starts = Math.min(need, startsPx(page.footnotes));
     const want = Math.max(starts, Math.min(need, bodyFirstCaps(settings, usableHeightOf(page), lineH).relCapPx));
     if (starts <= maxBar + 0.5) {
-      for (const h of want > starts ? [Math.min(want, maxBar), starts] : [starts]) {
+      // הרווח שמתחת לקו המפריד נשמר כל עוד אינו מעביר שורה או הערה לעמוד הבא
+      const ruleGap = noteRuleGapPx(settings), bars = want > starts ? [Math.min(want, maxBar), starts] : [starts];
+      for (const h of ruleGap ? bars.flatMap((b) => [b + ruleGap, b]) : bars) {
         const px = h + CM.CAPACITY_EPS; // הצבת שורה מתירה חריגה של EPS; בלי התוספת היא נלקחת משורת ההערה
         if (makeRoom(base - px, needPx, startCol)) { page.fnHardPx = px; page.fnCarried = false; recomputeFnBudget(page); return true; }
       }
@@ -1772,7 +1837,7 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
     }
     if (!out.length) return out;
     cur.footnotes = cur.footnotes.filter((n) => !out.includes(n));
-    cur.fnHardPx = cur.footnotes.length ? Math.min(cur.fnHardPx, getFootnotesReservedHeight(cur.footnotes, settings, measureFn)) : null;
+    cur.fnHardPx = cur.footnotes.length ? Math.min(cur.fnHardPx, getFootnotesReservedHeight(cur.footnotes, settings, measureFn) + noteRuleGapPx(settings)) : null;
     recomputeFnBudget(cur);
     return out;
   }
@@ -2403,6 +2468,7 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
           heightPx: bandH,
           customStyle: cs
         };
+        if ((blk.notes || []).length) reserveNotes(blk); // ההערות של הפסקה עומדות בתחתית אותו עמוד; בלי זה הן נעלמו
         eventLog.emit('page-plan', 'custom-style-band', { style: cs.id, token: blk.tokenId, heightPx: bandH }, cur.index);
         continue;
       }
@@ -2590,7 +2656,7 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
           lines: blk.lines.map((ln, li) => {
             // **G3/RC-C1:** פס שטוח בין שורות הכותרת — כמו המורשת (y = עוגן + li×30,
             // h=30; נמדד בייחוס p278: Δ=30.0px במדויק מול 30.4 ב-heightPx היחסי).
-            const rec = { ...ln, yPx: startY + li * H2_TITLE_LINE_PITCH_PX, meta: { tokenId: blk.tokenId, firstOfBlock: true, docPart: blk.part }, seq: seqCounter++ };
+            const rec = { ...ln, yPx: startY + li * H2_TITLE_LINE_PITCH_PX + (li ? blk.lines[0].h2OrnPadTop || 0 : 0), meta: { tokenId: blk.tokenId, firstOfBlock: true, docPart: blk.part }, seq: seqCounter++ };
             return rec;
           }),
           heightPx: 0, // free band — חי בשטח השמור; אינו מקצץ את קיבולת הטורים

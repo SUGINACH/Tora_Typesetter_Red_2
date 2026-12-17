@@ -23,10 +23,11 @@ const { isImudProfile } = require('./page-templates'); // **C-09 / D-131:** מק
  */
 
 const { buildShaarBlocks, shaarFontOf } = require('../output/shaar-content');
+const { tocGeometry, streamLevel, flowStream, justifyLine, tocNumberStyle } = require('../decoration/toc-flow');
 const { streamItemText, tocLevelFamily, tocTitleStyle } = require('../decoration/toc-builder');
 const {
   GEO, TOC_FIRST_TOP, TOC_CONT_TOP, TOC_STRETCH_BOTTOM, SZ_CORE, H2_SIMAN_Y, H2_SIMAN_Y_SPAN, simanOrnamentSpec,
-  TOC_STREAM_X1, TOC_STREAM_PITCH, TOC_STREAM_BLOCK_MARGIN, TOC_STREAM_ROW_H,
+  TOC_STREAM_PITCH,
   TOC_STREAM_TITLE_PITCH, TOC_STREAM_PIPE_PT
 } = require('../core/imud-geometry'); // **G3/RC-3 (i004):** H2_SIMAN_Y* — עוגן דואלי, מקור יחיד
 const { folioGeometry, headerGeometry } = require('../layout/furniture-geometry');
@@ -47,6 +48,8 @@ function measureOfFamily(baseMeasure, fam, settings, measureFor) {
   }
   return baseMeasure;
 }
+
+const TOC_SPREAD_MAX_PX = 24; // כמה רווח מותר להוסיף בין שני חלקים בתוכן
 
 /** צבע הגדרה '#RRGGBB' → [r,g,b] או null. */
 function colorOfSetting(hex) {
@@ -78,6 +81,7 @@ function stampTocLayout(page, settings, measure, measureFor) {
     const first = page.toc.isFirst === true;
     const top = first ? TOC_FIRST_TOP : TOC_CONT_TOP;
     const bottom = TOC_STRETCH_BOTTOM;
+    const geo = tocGeometry(settings), num = tocNumberStyle(settings);
     const prefix = page.type === 'toc-detail' ? 'dtoc' : 'gtoc';
     const levelOf = row => row.kind === 'group' ? Math.max(...row.items.map(it => it.level))
       : (row.level != null ? row.level : 3);
@@ -116,9 +120,28 @@ function stampTocLayout(page, settings, measure, measureFor) {
     // בגודל/גופן הרמה שלו, מופרד במקצוע '|' ב-9pt; עטיפה בגבולות מילים על רוחב
     // הזרם. לכל שורה — מילים עם גודל/גופן פר-מילה + תיבות קישור פר-פריט
     // (מיקום אופקי מחושב כאן — אותה מתמטיקה כמו stampedRowLine ב-materialize).
-    const streamW = Math.max(60, TOC_STREAM_X1 - GEO.TOC_NUM_X);
-    const buildStreamLines = (items) => {
-      const lines = [];
+    const streamW = Math.max(60, geo.streamX1 - GEO.TOC_NUM_X);
+    /** מספר עמוד, בגופן ובצבע של המספרים (ריק = כמו השורה) */
+    const numberWord = (text, sizePt, fam) => {
+      const f = num.family || fam, key = f ? familyFontKeyOf(f) : null;
+      return { text: scrubPUAText(text), w: measureOf(f).measureTextWidth(scrubPUAText(text), sizePt, 0), sizePt, ...(key ? { fontKey: key } : {}), ...(num.color ? { color: num.color } : {}) };
+    };
+    const alignedLines = (items, continues) => {
+      const lines = flowStream(items, streamW, (it) => {
+        const size = sizeOfLevel(it.level), fam = familyOfLevel(streamLevel(settings, prefix, it.level), null), m = measureOf(fam);
+        const key = fam ? familyFontKeyOf(fam) : null;
+        const word = (t, pt) => ({ text: t, w: m.measureTextWidth(t, pt, 0), sizePt: pt, ...(key ? { fontKey: key } : {}) });
+        return {
+          words: scrubPUAText(it.text || '').split(/\s+/).filter(Boolean).map((t) => word(t, size)),
+          dash: word('-', size), pipe: word('|', TOC_STREAM_PIPE_PT), label: it.label ? numberWord(String(it.label), size, fam) : null,
+          space: m.measureTextWidth(' ', size, 0), sizePt: size
+        };
+      });
+      lines.forEach((ln, i) => { if (continues || i < lines.length - 1) justifyLine(ln, streamW); });
+      return lines;
+    };
+    const buildStreamLines = (items, continues) => {
+      const lines = geo.aligned ? alignedLines(items, continues) : [];
       let cur = null;
       const newLine = () => ({ words: [], spaceW: 0, sizePt: null, w: 0, items: [] });
       const addWord = (word, box) => {
@@ -146,7 +169,7 @@ function stampTocLayout(page, settings, measure, measureFor) {
         }
         if (box) box.words.push(word);
       };
-      for (const it of items) {
+      for (const it of geo.aligned ? [] : items) {
         const size = sizeOfLevel(it.level);
         const fam = familyOfLevel(it.level, null);
         const m = measureOf(fam);
@@ -199,21 +222,23 @@ function stampTocLayout(page, settings, measure, measureFor) {
 
     // פריסה אנכית טבעית (D-117): תיבת ההורה + שורות זרם + מרווח בלוק
     let y = top;
+    const blockAt = []; // תחילת כל חלק ברשימת השורות
     for (const row of rows) {
+      blockAt.push(layout.length);
       const level = levelOf(row);
       const sizePt = sizeOfLevel(level);
       const family = familyOfLevel(level, row);
-      const rightEdge = GEO.TOC_TITLE_X1 - (level - 1) * GEO.TOC_STAIR;
+      const rightEdge = GEO.TOC_TITLE_X1 - (level - 1) * geo.stair;
       const labelW = 64;
       const x = GEO.TOC_NUM_X + labelW;
       const w = Math.max(40, rightEdge - x);
-      const titleBase = (TOC_STREAM_ROW_H[level] != null ? TOC_STREAM_ROW_H[level]
+      const titleBase = (geo.rowH[level] != null ? geo.rowH[level]
         : sizePt * (96 / 72) * 1.3 + 8);
       const firstLineH = sizePt * (96 / 72) * 1.3 + 8;
 
       // המשך זרם מפוצל (D-117) — שורות זרם בלבד, בלי כותרת הורה
       if (row.kind === 'stream-cont') {
-        const lines = buildStreamLines(row.items || []);
+        const lines = buildStreamLines(row.items || [], row.continues);
         let ly = y;
         for (const ln of lines) {
           // **תיקון TOC-STREAM-LINK-Y (29.11, מאוחר):** תיבת הקישור פר-פריט חייבת
@@ -228,7 +253,7 @@ function stampTocLayout(page, settings, measure, measureFor) {
           });
           ly += TOC_STREAM_PITCH;
         }
-        y = ly + TOC_STREAM_BLOCK_MARGIN;
+        y = ly + geo.blockMargin;
         continue;
       }
 
@@ -247,7 +272,7 @@ function stampTocLayout(page, settings, measure, measureFor) {
           });
           ly += TOC_STREAM_PITCH;
         }
-        y = ly + TOC_STREAM_BLOCK_MARGIN;
+        y = ly + geo.blockMargin;
         continue;
       }
 
@@ -268,18 +293,20 @@ function stampTocLayout(page, settings, measure, measureFor) {
       const labelText = [row.rowNum, row.label].filter(v => v != null && String(v) !== '').join(' ');
       if (labelText) {
         const labelSize = Number(SZ_CORE.tocNum) || 10.5;
-        const measured = makeWords(labelText, labelSize, family);
+        const measured = makeWords(labelText, labelSize, num.family || family);
+        if (num.color) for (const wd of measured.words) wd.color = num.color;
+        const inkW = measured.words.reduce((s, wd) => s + wd.w, 0) + Math.max(0, measured.words.length - 1) * measured.spaceW;
         layout.push({
-          x: GEO.TOC_NUM_X, y, w: labelW - 8, h: firstLineH,
+          x: GEO.TOC_NUM_X, y, w: geo.aligned ? inkW : labelW - 8, h: firstLineH,
           words: measured.words, spaceW: measured.spaceW,
-          align: 'center', kind: 'toc-label', sizePt: labelSize, fontKey: measured.fontKey
+          align: geo.aligned ? 'right' : 'center', kind: 'toc-label', sizePt: labelSize, fontKey: measured.fontKey
         });
       }
       // **D-117 — הזרם:** מתחיל בתום תיבת ההורה (titleBase כולל את המרווח
       // שנמדד בייחוס בין הכותרת לשורת הזרם הראשונה)
       if (items.length) {
         let sy = y + titleBase + Math.max(0, lineTexts.length - 1) * TOC_STREAM_TITLE_PITCH;
-        const lines = buildStreamLines(items);
+        const lines = buildStreamLines(items, row.continues);
         for (const ln of lines) {
           // **תיקון TOC-STREAM-LINK-Y (29.11, מאוחר):** כמו ב-stream-cont/group —
           // הטבעת ה-y של שורת הזרם בתיבות הקישור פר-פריט (בלי זאת: NaN).
@@ -290,11 +317,19 @@ function stampTocLayout(page, settings, measure, measureFor) {
           });
           sy += TOC_STREAM_PITCH;
         }
-        y = sy + TOC_STREAM_BLOCK_MARGIN;
+        y = sy + geo.blockMargin;
       } else {
         y = y + titleBase + Math.max(0, lineTexts.length - 1) * TOC_STREAM_TITLE_PITCH;
       }
-      void bottom;
+    }
+    // עמוד שאינו האחרון נגמר בתחתית: השארית מתחלקת בין החלקים
+    if (geo.aligned && !page.toc.isLast && blockAt.length > 1) {
+      const extra = Math.min(TOC_SPREAD_MAX_PX, Math.max(0, bottom - (y - geo.blockMargin)) / (blockAt.length - 1));
+      layout.forEach((r, i) => {
+        const dy = extra * (blockAt.filter((b) => b <= i).length - 1);
+        r.y += dy;
+        for (const ib of r.items || []) ib.y += dy;
+      });
     }
 
     let title = null;

@@ -1,6 +1,6 @@
 // src/engine/line/line-items.js — LineItem contract קנוני + בנאי הרצף (שלב 4, §4.1-1..3)
 'use strict';
-const { fnMarkerBodySizePt } = require('../typography/note-marker-style'); // D-02 (N-6)
+const { fnMarkerBodySizePt, fnMarkerRisePx, fnMarkerShown } = require('../typography/note-marker-style'); // D-02 (N-6)
 
 /**
  * **חוזה:** spec/00 §4.1-1 — "Line Item contract אחיד: box/glue/penalty או ייצוג
@@ -207,7 +207,7 @@ function buildContainerSequence(cont, ctx = {}, opts = {}) {
   const blockId = cont.id;
   const env = {
     dir, lang, constraints, constraintsKey, ctx, blockId,
-    base,
+    base, punctJoinsMarker: fnMarkerRisePx(settings) > 0,
     baseStyle: cont.baseStyle || null,
     wordStyleOf: typeof cont.wordStyleOf === 'function' ? cont.wordStyleOf : null
   };
@@ -440,7 +440,9 @@ function boxItemFor(b, env) {
     const wordPayload = { runs: runsPayload };
     if (env.__shapingProvider) {
       const shapedRec = env.__shapingProvider.shapedRecordFor(src);
-      if (shapedRec) {
+      // קטע שכולו פיסוק («.» אחרי סמן בסוף פסקה) אינו שייך לשום כתב, ולכן אין לו ריצה מעוצבת ורוחבו יצא 0.
+      // כשהוא צמוד לסמן עילי הוא היה נדפס מתחתיו; בלי shapedRef הוא נמדד לפי הגופן עצמו.
+      if (shapedRec && !(env.punctJoinsMarker && !shapedRec.shaped.shapedRuns.length)) {
         wordPayload.shapedRef = env.__shapingProvider.shapedRefForFragments(shapedRec, b.word.fragments);
       }
     }
@@ -471,6 +473,12 @@ function boxItemFor(b, env) {
   }
   // פריט מודל שלם (noteMarker/image/atomic/...) — תיבה בפני עצמה
   let m = measuredVia(src, style, env);
+  // סמן עילי נמדד כמו שהוא מודפס, בלי הנקודה של המספור: אחרת נשאר אחריו מקום ריק ושורה שנגמרת בו קצרה
+  if (m.ok && src.kind === 'noteMarker' && env.punctJoinsMarker && src.payload && typeof src.payload.markerText === 'string') {
+    const shown = fnMarkerShown(src.payload.markerText, true);
+    const bare = shown !== src.payload.markerText ? measuredVia({ ...src, id: `${src.id}#shown`, payload: { ...src.payload, markerText: shown } }, style, env) : null;
+    if (bare && bare.ok) m = { ...m, advance: bare.advance, inkBounds: bare.inkBounds };
+  }
   // **תמונה שלא נפתרה (§6):** מדידת טקסט-המקור המאובחנת — התנהגות המוצר
   // הקיימת (ה-syntax מוצג כטקסט) + אבחון מפורש. אין פלובק שקט ואין אפס-רוחב.
   if (!m.ok && src.kind === 'image' && src.sourceText) {
@@ -632,6 +640,7 @@ function internalGlueFor(prevBox, nextBox, env) {
  * הקישור מותר לפריט עם זהות עוגן (noteRef) ואילוץ bindToNeighbor — סמן
  * הערה של המודל, ו-placeholder inline מסונתז (D-30). **מקטע ב׳:** פועל
  * אחרי המדידה — הרוחבים מהמדידות הקפואות (אין מדידה כפולה). */
+const CLOSING_PUNCT = /^[.,:;!?)\]}׃…]+$/;
 function applyMarkerJoins(boxes, env) {
   for (let i = 0; i < boxes.length; i++) {
     const b = boxes[i];
@@ -648,6 +657,17 @@ function applyMarkerJoins(boxes, env) {
     if (!prev && next) {
       if (unitFits(b, next, env)) { next.joinedToPrev = true; continue; }
     }
+  }
+  if (env.punctJoinsMarker) bindPunctuation(boxes, env);
+}
+
+/** סימן פיסוק שבא מיד אחרי סמן הערה נשאר צמוד אליו: אין ביניהם רווח ואין מעבר שורה. */
+function bindPunctuation(boxes, env) {
+  for (let i = 1; i < boxes.length; i++) {
+    const b = boxes[i], m = boxes[i - 1];
+    if (!m.source || m.source.kind !== 'noteMarker' || !b.source || b.source.kind !== 'text') continue;
+    const text = ((b.word && b.word.fragments) || []).map((f) => f.text).join('');
+    if (CLOSING_PUNCT.test(text) && unitFits(m, b, env)) b.joinedToPrev = true;
   }
 }
 

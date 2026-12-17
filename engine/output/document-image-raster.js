@@ -177,4 +177,27 @@ async function buildDocumentImageRasters(pageModel, assetResolver) {
   return out;
 }
 
-module.exports = { documentImageToJpeg, buildDocumentImageRasters, jpegDimensions, imageFormatOf };
+const ALPHA_MAX_PX = 4e6; // עמוד שלם נשאר JPEG על לבן: הוא הציור התחתון, ושקיפות בו רק מנפחת את הקובץ
+
+/** קנבס שקוף → רסטר להטמעה. ציור שקוף שומר על השקיפות (SMask), כדי שלא יצויר ריבוע לבן על רקע העמוד. */
+async function canvasToRaster(canvas, keepAlpha = canvas.width * canvas.height <= ALPHA_MAX_PX) {
+  const w = canvas.width, h = canvas.height, ctx = canvas.getContext('2d');
+  if (keepAlpha) {
+    const data = ctx.getImageData(0, 0, w, h);
+    if (imageDataHasAlpha(data)) {
+      const planes = planesOfImageData(data);
+      const rgb = await deflateBytes(planes.rgb), smask = await deflateBytes(planes.alpha);
+      if (rgb && smask) return { rgb, smask, w, h };
+    }
+  }
+  ctx.globalCompositeOperation = 'destination-over';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, w, h);
+  const blob = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.92 });
+  return { jpeg: new Uint8Array(await blob.arrayBuffer()), w, h };
+}
+
+/** רסטר שאפשר להטמיע: אטום או שקוף. */
+const isRaster = (r) => Boolean(r && (r.jpeg || (r.rgb && r.smask)));
+
+module.exports = { canvasToRaster, isRaster, documentImageToJpeg, buildDocumentImageRasters, jpegDimensions, imageFormatOf };

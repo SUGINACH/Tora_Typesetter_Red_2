@@ -1,11 +1,12 @@
-// engine/index/source-refs.js — זיהוי מראי מקומות בטקסט: תנ"ך, תלמוד בבלי, רמב"ם ושולחן ערוך
+// engine/index/source-refs.js — זיהוי מראי מקומות בטקסט: תנ"ך, משנה, תלמוד בבלי, רמב"ם ושולחן ערוך
 'use strict';
 const { toBareGematria } = require('../decoration/folio');
 
 /*
  * הכלל: עדיף להשמיט מראה מקום מאשר לרשום שגוי. לכן כל מספר נבדק מול היקף הספר
  * (דף, פרק, סימן), ומה שאינו חד־משמעי אינו נרשם: דף בלי שם מסכת, «שם» בלי דף,
- * ירושלמי, ופסוק מחוץ לסוגריים בלי המילה «פרק».
+ * ירושלמי, ופסוק מחוץ לסוגריים בלי המילה «פרק». «ברכות ב, א» יכול להיות דף ועמוד או פרק
+ * ומשנה, ולכן במסכת שיש עליה תלמוד בבלי המשנה נרשמת רק כשכתוב «משנה» או «פרק … משנה …».
  */
 
 // שם תצוגה | כתיבים נוספים | דף אחרון
@@ -25,6 +26,18 @@ const TANAKH = [
   ['יונה', '', 4], ['מיכה', '', 7], ['נחום', '', 3], ['חבקוק', '', 3], ['צפניה', '', 3], ['חגי', '', 2], ['זכריה', '', 14], ['מלאכי', '', 3],
   ['תהלים', 'תהילים', 150], ['משלי', '', 31], ['איוב', '', 42], ['שיר השירים', 'שה"ש', 8], ['רות', '', 4], ['איכה', '', 5], ['קהלת', '', 12],
   ['אסתר', '', 10], ['דניאל', '', 12], ['עזרא', '', 10], ['נחמיה', '', 13], ['דברי הימים א', 'דה"א', 29], ['דברי הימים ב', 'דה"ב', 36]
+];
+// משנה: שם תצוגה | כתיבים נוספים | מספר הפרקים
+const MISHNA = [
+  ['ברכות', '', 9], ['פאה', 'פיאה', 8], ['דמאי', '', 7], ['כלאים', '', 9], ['שביעית', '', 10], ['תרומות', '', 11], ['מעשרות', '', 5],
+  ['מעשר שני', 'מע"ש', 5], ['חלה', '', 4], ['ערלה', '', 3], ['ביכורים', 'בכורים', 4], ['שבת', '', 24], ['עירובין', 'ערובין', 10], ['פסחים', '', 10],
+  ['שקלים', '', 8], ['יומא', '', 8], ['סוכה', '', 5], ['ביצה', '', 5], ['ראש השנה', 'ר"ה', 4], ['תענית', '', 4], ['מגילה', '', 4], ['מועד קטן', 'מו"ק', 3],
+  ['חגיגה', '', 3], ['יבמות', '', 16], ['כתובות', '', 13], ['נדרים', '', 11], ['נזיר', '', 9], ['סוטה', '', 9], ['גיטין', 'גטין', 9], ['קידושין', 'קדושין', 4],
+  ['בבא קמא', 'ב"ק', 10], ['בבא מציעא', 'ב"מ', 10], ['בבא בתרא', 'ב"ב', 10], ['סנהדרין', '', 11], ['מכות', '', 3], ['שבועות', '', 8], ['עדיות', 'עדויות', 8],
+  ['עבודה זרה', 'ע"ז', 5], ['אבות', '', 6], ['הוריות', '', 3], ['זבחים', '', 14], ['מנחות', '', 13], ['חולין', '', 12], ['בכורות', '', 9], ['ערכין', '', 9],
+  ['תמורה', '', 7], ['כריתות', '', 6], ['מעילה', '', 6], ['תמיד', '', 7], ['מידות', 'מדות', 5], ['קינים', '', 3], ['כלים', '', 30], ['אהלות', 'אוהלות', 18],
+  ['נגעים', '', 14], ['פרה', '', 12], ['טהרות', '', 10], ['מקוואות', 'מקואות', 10], ['נדה', 'נידה', 10], ['מכשירין', '', 6], ['זבים', '', 5],
+  ['טבול יום', '', 4], ['ידים', 'ידיים', 4], ['עוקצים', 'עוקצין', 3]
 ];
 const RAMBAM = [
   ['יסודי התורה', 'יסוה"ת'], ['דעות', ''], ['תלמוד תורה', 'ת"ת'], ['עבודה זרה', 'ע"ז,עבודת כוכבים,עכו"ם'], ['תשובה', ''], ['קריאת שמע', 'ק"ש'],
@@ -46,7 +59,7 @@ const SHULCHAN = [
   ['אורח חיים', 'או"ח', 697], ['יורה דעה', 'יו"ד', 403], ['אבן העזר', 'אה"ע,אבהע"ז,אבה"ע', 178], ['חושן משפט', 'חו"מ', 427]
 ];
 const CATEGORIES = [
-  { id: 'tanakh', title: 'תנ״ך', books: TANAKH }, { id: 'bavli', title: 'תלמוד בבלי', books: BAVLI },
+  { id: 'tanakh', title: 'תנ״ך', books: TANAKH }, { id: 'mishna', title: 'משנה', books: MISHNA }, { id: 'bavli', title: 'תלמוד בבלי', books: BAVLI },
   { id: 'rambam', title: 'רמב״ם', books: RAMBAM }, { id: 'shulchan', title: 'שולחן ערוך', books: SHULCHAN }
 ];
 
@@ -73,14 +86,19 @@ function nameTable(books) {
   const alt = [...map.keys()].sort((a, b) => b.length - a.length).map((n) => esc(n).replace(/ /g, '\\s+')).join('|');
   return { map: { get: (n) => map.get(n.replace(/\s+/g, ' ')) }, alt };
 }
-const T = nameTable(TANAKH), B = nameTable(BAVLI), M = nameTable(RAMBAM), S = nameTable(SHULCHAN);
+const T = nameTable(TANAKH), B = nameTable(BAVLI), M = nameTable(RAMBAM), S = nameTable(SHULCHAN), N = nameTable(MISHNA);
 const NUM = '[א-ת]{1,3}(?:"[א-ת]|\')?';
 const START = '(?<![א-ת"\'])[ובדלמכשה]{0,3}';
 const END = '(?![א-ת"\'])';
 const AMUD = `(?:([.:])|\\s*,?\\s*(?:ע"(א|ב)|עמוד\\s+(א|ב)['"]?)${END})`;
 const HAL = `(?:\\s*,?\\s*(?:(?:הלכה|הל')\\s+(${NUM})|ה(${NUM}|"[א-ת]))${END})?`;
 const PEREK = `(?:פרק\\s+(${NUM})|פ(${NUM}|"[א-ת]))${END}`;
+const MISHNAH = `(?:(?:משנה|מ')\\s+(${NUM})|מ(${NUM}|"[א-ת]))${END}`;
 const RX = {
+  // «אבות פ"א מ"ב», «ברכות פרק א משנה ב»
+  mishnaA: new RegExp(`${START}(${N.alt})\\s*,?\\s*${PEREK}\\s*,?\\s*${MISHNAH}`, 'g'),
+  // «אבות א, ב», «משנה ברכות א, ב»
+  mishnaB: new RegExp(`(?<![א-ת"'])((?:[ובדלכש]{0,2}(?:משנה|מתני'|מתניתין|פרקי|מסכת)\\s*,?\\s*){1,2})?[ובדלמכשה]{0,3}(${N.alt})\\s+(${NUM})\\s*,\\s*(${NUM})${END}`, 'g'),
   bavli: new RegExp(`${START}(${B.alt})\\s*,?\\s*(\\()?\\s*(דף\\s+)?(${NUM})${AMUD}`, 'g'),
   sham: new RegExp(`(?<![א-ת"'])שם\\s*,?\\s*(?:דף\\s+)?(${NUM})${AMUD}`, 'g'),
   tanakh: new RegExp(`${START}(${T.alt})\\s*,?\\s*(פרק\\s+|פ)?(${NUM})${END}(?:(\\s*,\\s*|\\s+)(?:פסוק\\s+|פס'\\s*)?(${NUM})${END})?(\\s*\\))?`, 'g'),
@@ -95,15 +113,16 @@ const PLAIN_WORDS = new Set(['לא', 'לו', 'לה', 'לב', 'מה', 'עד', 'פ
 
 /**
  * @param {string} text — טקסט אחרי normalizeWord
+ * @param {boolean} [isSource] — הטקסט הוא הערת מקור («[מקור: ברכות ב.]»): כולו מראה מקום, כמו טקסט בסוגריים
  * @returns {{refs:Array<{cat,book,a,b,label,at}>, unresolved:number}}
  */
-function findSourceRefs(text) {
+function findSourceRefs(text, isSource = false) {
   const refs = [], taken = [];
   const inParens = new Int8Array(text.length + 1);
   for (let i = 0, d = 0; i < text.length; i++) {
     const c = text[i];
     if (c === '(' || c === '[') d = 1; else if (c === ')' || c === ']') d = 0;
-    inParens[i] = d;
+    inParens[i] = isSource ? 1 : d;
   }
   const free = (m) => !taken.some(([a, b]) => m.index < b && m.index + m[0].length > a);
   const add = (m, cat, book, a, b, label) => { refs.push({ cat, book, a, b, label, at: m.index }); taken.push([m.index, m.index + m[0].length]); };
@@ -122,11 +141,24 @@ const joined = (letter, n) => { const t = letter + bare(n); return t.slice(0, -1
     if (!n || n > SHULCHAN[book][2]) return;
     add(m, 'shulchan', book, n, s, 'סימן ' + bare(n) + (s ? ', ' + bare(s) : ''));
   });
+  const mishna = (m, name, p, v) => {
+    const book = N.map.get(name);
+    if (!p || p > MISHNA[book][2] || !v || v > 25) return;
+    if (/(?:ירושלמי|תוספתא|הלכות|הל')\s*,?\s*\(?\s*(?:מסכת\s+)?$/.test(text.slice(Math.max(0, m.index - 20), m.index))) return;
+    add(m, 'mishna', book, p, v, bare(p) + ', ' + bare(v));
+  };
+  each(RX.mishnaA, (m) => mishna(m, m[1], numeralOf(m[2] || m[3]), numeralOf(m[4] || m[5])));
+  each(RX.mishnaB, (m) => {
+    const named = m[1] || '', talmud = B.map.get(m[2]) != null;
+    if (talmud ? !/משנה|מתני/.test(named) : !(named || inParens[m.index])) return;
+    mishna(m, m[2], numeralOf(m[3]), numeralOf(m[4]));
+  });
   each(RX.bavli, (m) => {
     const book = B.map.get(m[1]), n = numeralOf(m[4]);
     if (!n || n < 2 || n > BAVLI[book][2]) return;
     // מחוץ לסוגריים: «השבת ב.» הוא סעיף ברשימה, ו«בשבת לא.» הוא סוף משפט
-    if (!m[2] && !m[3] && m[5] && !inParens[m.index] && (PLAIN_WORDS.has(m[4]) || (m[5] === '.' && m[4].length === 1))) return;
+    const named = /מסכת\s+$/.test(text.slice(Math.max(0, m.index - 8), m.index)); // «מסכת ברכות ב.» היא הפניה גם מחוץ לסוגריים
+    if (!named && !m[2] && !m[3] && m[5] && !inParens[m.index] && (PLAIN_WORDS.has(m[4]) || (m[5] === '.' && m[4].length === 1))) return;
     if (/ירושלמי\s*\(?\s*$/.test(text.slice(Math.max(0, m.index - 12), m.index))) return;
     const amud = m[5] ? (m[5] === ':' ? 1 : 0) : ((m[6] || m[7]) === 'ב' ? 1 : 0);
     add(m, 'bavli', book, n, amud, bare(n) + (amud ? ':' : '.'));

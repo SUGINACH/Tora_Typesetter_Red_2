@@ -1,5 +1,6 @@
 // src/engine/output/svg-raster.js — ריסטוריזציית עיצובי SVG עשירים לייצוא PDF (תיקון DOM≠PDF בשערים)
 'use strict';
+const { canvasToRaster } = require('./document-image-raster');
 
 /**
  * **שורש התקלה (דיווח משתמש: "השערים ב-DOM שחורים, ב-PDF אפורים"):**
@@ -35,8 +36,7 @@ function svgNeedsRaster(svg) {
 }
 
 /** ריסטוריזציה של SVG ל-JPEG בגודל היעד (יחס היעד = תיבת העיטור בעמוד).
- * meet (contain) במרכז, רקע לבן — בדיוק כמו ה-DOM (background-size:contain
- * על עמוד לבן; שוליים שקופים ב-DOM נראים לבנים על העמוד — כאן נצבעים לבן).
+ * meet (contain) במרכז — בדיוק כמו ה-DOM (background-size:contain); השקיפות נשמרת.
  * @returns {Promise<{jpeg:Uint8Array,w:number,h:number}|null} */
 async function rasterSvgToJpeg(svg, outW, outH) {
   if (typeof OffscreenCanvas === 'undefined' || typeof createImageBitmap !== 'function') return null;
@@ -52,16 +52,11 @@ async function rasterSvgToJpeg(svg, outW, outH) {
     const canvas = new OffscreenCanvas(W, H);
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, W, H);
     // meet: סקייל אחיד מרבי שנכנס, ממורכז — זהה ל-svgToPdfOps ול-DOM
     const s = Math.min(W / bmp.width, H / bmp.height);
     const dw = bmp.width * s, dh = bmp.height * s;
     ctx.drawImage(bmp, (W - dw) / 2, (H - dh) / 2, dw, dh);
-    const outBlob = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.92 });
-    if (!outBlob) return null;
-    const buf = await outBlob.arrayBuffer();
-    return { jpeg: new Uint8Array(buf), w: W, h: H };
+    return await canvasToRaster(canvas);
   } catch (e) {
     return null;
   } finally {
@@ -71,7 +66,6 @@ async function rasterSvgToJpeg(svg, outW, outH) {
 
 /** ריסטוריזציה של מקור תמונה (Blob) ל-JPEG בגודל היעד — **מתיחה מלאה**
  * (stretch) — כמו background-size:100% 100% ב-DOM וה-cm המתוח ב-PDF.
- * רקע לבן מתחת לתמונה — שקיפות ב-DOM נראית לבנה על העמוד.
  * @returns {Promise<{jpeg:Uint8Array,w:number,h:number}|null>} */
 async function rasterImageSourceToJpeg(blob, outW, outH) {
   if (typeof OffscreenCanvas === 'undefined' || typeof createImageBitmap !== 'function') return null;
@@ -86,13 +80,8 @@ async function rasterImageSourceToJpeg(blob, outW, outH) {
     const canvas = new OffscreenCanvas(W, H);
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, W, H);
     ctx.drawImage(bmp, 0, 0, W, H); // מתיחה למלוא תיבת העיטור — כמו ה-DOM
-    const outBlob = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.92 });
-    if (!outBlob) return null;
-    const buf = await outBlob.arrayBuffer();
-    return { jpeg: new Uint8Array(buf), w: W, h: H };
+    return await canvasToRaster(canvas);
   } catch (e) {
     return null;
   } finally {
@@ -365,7 +354,7 @@ async function rasterizeSvgBackgroundInks(model, opts = {}) {
       }
       // **D-14 (U-10):** עיטורי דיו-תמונה שאינם רקעי-עמוד (תמונות עמודים
       // מותאמים) — רסטוריזציה בתהליך הראשי (הכותב אינו יכול לפענח תמונה):
-      // בסיס לבן + התמונה במתיחה מלאה לתיבתה — כמו שה-DOM מציב אותה.
+      // התמונה במתיחה מלאה לתיבתה, והשקיפות שלה נשמרת — כמו שה-DOM מציב אותה.
       else if (ink && ink.type === 'image' && inkUri(d)) {
         const uri = inkUri(d);
         // ציור SVG חד בכל גודל: עד 8 נקודות לפיקסל בעיטור קטן, וכ-300dpi בעמוד שלם
@@ -381,12 +370,8 @@ async function rasterizeSvgBackgroundInks(model, opts = {}) {
               const canvas = new OffscreenCanvas(W, H);
               const ctx = canvas.getContext('2d');
               if (!ctx) return null;
-              ctx.fillStyle = '#ffffff'; // בסיס = צבע העמוד ב-PDF (כמו הרכבת הרקעים)
-              ctx.fillRect(0, 0, W, H);
               drawInBox(ctx, img, uri, W, H);
-              const blob = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.92 });
-              const buf = await blob.arrayBuffer();
-              return { jpeg: new Uint8Array(buf), w: W, h: H };
+              return await canvasToRaster(canvas);
             } catch (e) { return null; }
           })();
           cache.set(key, r);
@@ -446,13 +431,8 @@ async function svgUriToJpegViaImage(uri, outW, outH) {
     const canvas = new OffscreenCanvas(W, H);
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, W, H);
     ctx.drawImage(img, 0, 0, W, H); // מתיחה — כמו background-size:100% 100% וה-cm ב-PDF
-    const blob = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.92 });
-    if (!blob) return null;
-    const buf = await blob.arrayBuffer();
-    return { jpeg: new Uint8Array(buf), w: W, h: H };
+    return await canvasToRaster(canvas);
   } catch (e) {
     return null; // מתועד — אין נפילה שקטה למנגנון אחר; הרקע פשוט לא יוטמע ב-PDF
   } finally {

@@ -607,11 +607,11 @@ const HELP = {
  "last-line-fill-max-gap": {
   "he": {
    "what": "עד כמה מותר לרווח בין מילים לגדול כדי למלא שורה אחרונה.",
-   "body": "באחוזים מהרווח הרגיל, ורק כשיישור השורה האחרונה הוא «מילוי». ערך גבוה ממלא יותר פסקאות, והרווחים בהן גדולים יותר. ב-250 מתמלאת בערך מחצית מהפסקאות."
+   "body": "באחוזים מהרווח הרגיל. חל על הגוף כשיישור השורה האחרונה הוא «מילוי», ועל ההערות הרציפות כשהשורה האחרונה שלהן במצב «מילוי». ערך גבוה ממלא יותר פסקאות, והרווחים בהן גדולים יותר. ב-250 מתמלאת בערך מחצית מהפסקאות."
   },
   "en": {
    "what": "How far a space between words may grow to fill a last line.",
-   "body": "Percent of the normal space; used only when the last line alignment is “fill”. A higher value fills more paragraphs, with wider spaces. At 250 about half of the paragraphs are filled."
+   "body": "Percent of the normal space. Applies to the body when the last line alignment is “fill”, and to run-on notes when their last line is set to “fill”. A higher value fills more paragraphs, with wider spaces. At 250 about half of the paragraphs are filled."
   }
  },
  "last-line-fill-min-gap": {
@@ -1644,6 +1644,26 @@ const HELP = {
    "body": "Saves bar height with many short notes (old-edition style). Disabled — each note opens its own line, more readable for long notes."
   }
  },
+ "footnote-last-line": {
+  "he": {
+   "what": "איך נגמרת השורה האחרונה של ההערות בעמוד, כשההערות רציפות.",
+   "body": "«מילוי» מרחיב מעט את הרווחים בשורות ההערות, באותם גבולות של מילוי השורה האחרונה בגוף הספר. אם צריך רווחים גדולים מדי, השורה נשארת צמודה לימין."
+  },
+  "en": {
+   "what": "How the last line of the notes on a page ends, with run-on notes.",
+   "body": "“Fill” widens the spaces in the note lines slightly, within the limits used for the last line in the body. When the spaces would be too wide the line stays at the right."
+  }
+ },
+ "footnote-rule-gap-px": {
+  "he": {
+   "what": "המרחק בין קו ההפרדה לשורה הראשונה של ההערות.",
+   "body": "העמוד מוותר על הרווח רק כשבגללו שורה או הערה היו עוברות לעמוד הבא."
+  },
+  "en": {
+   "what": "Distance between the separator rule and the first note line.",
+   "body": "The page gives the gap up only when a line or a note would otherwise move to the next page."
+  }
+ },
  "fn2-enabled": {
   "he": {
    "what": "שתי מערכות הערות בתחתית אותו עמוד: ההערות, ובנפרד מהן המקורות.",
@@ -1777,11 +1797,11 @@ const HELP = {
  "side-note-anchor": {
   "he": {
    "what": "מול איזה חלק של הפסקה עומדת כותרת הצד.",
-   "body": "המדידה היא לפי האותיות: ראש האותיות בשורה הראשונה (או ראש המילה המוגדלת) ותחתית השורה האחרונה. פסקה שממשיכה לטור או לעמוד הבא נמדדת לפי החלק שבטור שבו היא נפתחת. כותרות שהיו עולות זו על זו מתרחקות, וכותרת שאין לה מקום עד תחתית העמוד עולה מעט."
+   "body": "המדידה היא לפי האותיות: ראש האותיות הרגילות בשורה הראשונה (גם כשהמילה הראשונה מוגדלת) ותחתית השורה האחרונה. פסקה שממשיכה לטור או לעמוד הבא נמדדת לפי החלק שבטור שבו היא נפתחת. כותרות שהיו עולות זו על זו מתרחקות, וכותרת שאין לה מקום עד תחתית העמוד עולה מעט."
   },
   "en": {
    "what": "Which part of the paragraph the side heading is level with.",
-   "body": "Measured by the letters: the top of the first line (or of the enlarged first word) and the bottom of the last line. A paragraph that continues in the next column or page is measured by the part in the column where it opens. Headings that would overlap move apart, and a heading with no room before the page bottom moves up a little."
+   "body": "Measured by the letters: the top of the regular letters in the first line (even when the first word is enlarged) and the bottom of the last line. A paragraph that continues in the next column or page is measured by the part in the column where it opens. Headings that would overlap move apart, and a heading with no room before the page bottom moves up a little."
   }
  },
  "side-note-offset-mm": {
@@ -1912,6 +1932,26 @@ const HELP = {
   "en": {
    "what": "“Terminal residual allowed as fallback” — typesetting quality — widow/orphan control, column balancing and automatic quality (AQ).",
    "body": "An on/off switch within typesetting quality — widow/orphan control, column balancing and automatic quality (AQ): enabled — the engine applies the behavior; disabled — it is skipped. The default is listed in the facts row below; changing the value re-applies the layout per the change policy."
+  }
+ },
+ "image-text-gap-px": {
+  "he": {
+   "what": "הרווח בין תמונה לבין הטקסט שעובר לצידה.",
+   "body": "חל על תמונה בצד הפסקה ועל תמונה באמצע הטור, שהטקסט עובר משני צדיה. תמונה בשורה משלה אינה משתנה."
+  },
+  "en": {
+   "what": "Space between an image and the text running beside it.",
+   "body": "Applies to an image at the side of a paragraph and to one in the middle of the column with text on both sides. An image on its own line is unaffected."
+  }
+ },
+ "band-balance": {
+  "he": {
+   "what": "שני הטורים שמעל כותרת רחבה נגמרים באותו גובה.",
+   "body": "פסקה אחת נפתחת לעוד שורה ברווחי מילים, או שהשורות מתרווחות מעט. כשאין פסקה מתאימה נשאר הפרש, לרוב קטן משורה."
+  },
+  "en": {
+   "what": "Both columns above a wide heading end at the same height.",
+   "body": "One paragraph gains a line through its word spaces, or the lines open slightly. When no paragraph fits a difference remains, usually smaller than a line."
   }
  },
  "imbalance-max-delta-px": {
@@ -2637,11 +2677,11 @@ const HELP = {
  "index-sources-enabled": {
   "he": {
    "what": "רשימת מראי המקומות שבספר, עם העמוד שבו כל אחד נזכר.",
-   "body": "תנ״ך, תלמוד בבלי, רמב״ם ושולחן ערוך, בסדר הספרים. המפתח נבנה מתוך הטקסט וההערות. דף שאין לידו שם מסכת, כמו «(נו:)», אינו נרשם, כדי שלא תיכנס הפניה שגויה. כדאי לעבור על המפתח לפני הדפסה."
+   "body": "תנ״ך, משנה, תלמוד בבלי, רמב״ם ושולחן ערוך, בסדר הספרים. המפתח נבנה מתוך הטקסט וההערות: הפניה בסוגריים, הערה שנפתחת ב«מקור:», או הפניה שלפניה כתוב «מסכת». הפניה שאפשר להבין בשני אופנים, כמו «(נו:)» בלי שם מסכת או «(ברכות ב, א)», אינה נרשמת, כדי שלא ייכנס מקור שגוי. כדאי לעבור על המפתח לפני הדפסה."
   },
   "en": {
    "what": "Every source cited in the book, with the page it appears on.",
-   "body": "Tanakh, Babylonian Talmud, Rambam and Shulchan Aruch, in the order of those works. Built from the text and the notes. A folio without a tractate name is left out rather than guessed. Review the index before printing."
+   "body": "Tanakh, Mishnah, Babylonian Talmud, Rambam and Shulchan Aruch, in the order of those works. Built from the text and the notes: a reference in parentheses, a note that opens with the source word, or one introduced by the word tractate. A reference that can be read two ways is left out rather than guessed. Review the index before printing."
   }
  },
  "index-subjects-enabled": {
@@ -2702,6 +2742,36 @@ const HELP = {
   "en": {
    "what": "Font of entries and page numbers in the indexes.",
    "body": "Empty — as level 3 in the table of contents."
+  }
+ },
+ "toc-layout": {
+  "he": {
+   "what": "פריסת תוכן העניינים בסגנון המקורי.",
+   "body": "«מיושר»: הכותרות, שורות תת-הכותרות ומספרי העמודים עומדים על אותם שני גבולות, והעמודים מתמלאים. «מדורג»: הפריסה הקודמת, שבה כל חלק עובר לעמוד הבא בשלמותו. הסגנונות האחרים אינם משתנים."
+  },
+  "en": {
+   "what": "Layout of the table of contents in the original style.",
+   "body": "“Aligned”: titles, sub-heading lines and page numbers share the same two edges and pages fill up. “Stepped”: the previous layout, where a part moves to the next page whole. Other styles are unaffected."
+  }
+ },
+ "toc-number-font": {
+  "he": {
+   "what": "הגופן של מספרי העמודים בתוכן העניינים.",
+   "body": "ריק = הגופן של השורה. חל גם על המספרים שבתוך שורות תת-הכותרות, ובכל סגנונות התוכן."
+  },
+  "en": {
+   "what": "Font of the page numbers in the table of contents.",
+   "body": "Empty = the font of the line. Also applies to numbers inside the sub-heading lines, in every contents style."
+  }
+ },
+ "toc-number-color": {
+  "he": {
+   "what": "הצבע של מספרי העמודים בתוכן העניינים.",
+   "body": "אפור מבדיל בין המספר לשם. שחור = כמו הטקסט."
+  },
+  "en": {
+   "what": "Color of the page numbers in the table of contents.",
+   "body": "Gray sets the number apart from the title. Black = as the text."
   }
  },
  "toc-title-font": {
@@ -4237,6 +4307,22 @@ const OPT_HELP = {
   "he": "מעוצב — מדידת HarfBuzz מלאה (מדויקת ביותר, כולל קירנינג וניקוד).",
   "en": "Shaped — full HarfBuzz measurement (most accurate, incl. kerning and niqqud)."
  },
+ "fill@footnote-last-line": {
+  "he": "מילוי: השורה האחרונה של ההערות נמתחת עד שני הצדדים, כשאפשר.",
+  "en": "Fill: the last line of the notes reaches both sides when possible."
+ },
+ "right@footnote-last-line": {
+  "he": "ימין: השורה האחרונה נגמרת במקום שבו נגמר הטקסט.",
+  "en": "Right: the last line ends where the text ends."
+ },
+ "aligned@toc-layout": {
+  "he": "מיושר: כל השורות בין שני גבולות, וחלק ארוך נמשך לעמוד הבא.",
+  "en": "Aligned: every line between two fixed edges; a long part continues on the next page."
+ },
+ "stair@toc-layout": {
+  "he": "מדורג: כל רמה מעט פנימה מקודמתה, ורווחים גדולים (הפריסה הקודמת).",
+  "en": "Stepped: each level slightly further in, with large gaps (the previous layout)."
+ },
  "top@side-note-anchor": {
   "he": "ראש הכותרת מול ראש הפסקה.",
   "en": "Top of the heading at the top of the paragraph."
@@ -4464,6 +4550,13 @@ const EN_LABELS = {
  "pdf-note-links": "Marker ↔ note links in PDF",
  "fn-layout-mode": "Notes layout mode (block / continuous)",
  "footnote-run-on": "Run-on notes — next note continues the previous",
+ "footnote-last-line": "Run-on notes — last line",
+ "footnote-rule-gap-px": "Gap between the separator rule and the notes (px)",
+ "band-balance": "Level the columns above a wide heading",
+ "image-text-gap-px": "Gap between an image and the text beside it (px)",
+ "toc-layout": "TOC — layout of the original style",
+ "toc-number-font": "TOC — page number font (empty = as the line)",
+ "toc-number-color": "TOC — page number color",
  "fn-placement-mode": "Where a note starts",
  "endnote-title-text": "Endnote pages title",
  "endnote-columns": "Endnote columns",

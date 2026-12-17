@@ -22,9 +22,25 @@ function shaarArtOf(type, settings, template) {
   return { uri, box: b ? { top: y('top'), bottom: y('bottom'), right: x(b.right), left: x(b.left) } : null };
 }
 
+/**
+ * קו המפריד של השער (shaar-main-divider, shaar-sub-divider) ממוקם במרכז העמוד, קרוב לתחתית. זה מתאים לשער הראשי המובנה
+ * בלבד: בציור אחר הוא נופל על המסגרת, ובשער המשנה הוא יוצא מהחלונית. כאן הוא עובר לתיבת הטקסט: מעל השורה האחרונה כשיש לפניה רווח (שם המחבר בשער הראשי), ואחרת מתחת לטקסט.
+ */
+function placeDivider(page) {
+  const d = (page.decorations || []).find((x) => /^shaar-div-/.test(x.slot || '')), L = page.shaarLayout;
+  const B = L ? L.blocks.filter((b) => b.lines.length) : [], last = B[B.length - 1], prev = B[B.length - 2];
+  if (!d || !last) return;
+  const free = prev ? last.yTop - prev.yTop - prev.h : 0;
+  d.w = Math.round(L.box.w * 0.4);
+  d.x = Math.round(L.box.x + (L.box.w - d.w) / 2);
+  d.y = Math.round(free >= 24 ? last.yTop - Math.min(14, free / 2) : last.yTop + last.h + 8);
+  d.natural = { ...d.natural, w: d.w };
+}
+
 /** הציור על כל העמוד, מתחת לטקסט. */
 function planShaarArt(page, art) {
+  placeDivider(page);
   return art.none ? [] : [{ slot: 'shaar-art', kind: 'shaar-art', x: 0, y: 0, w: page.template.width, h: page.template.height, image: art.uri, zOrder: -12, source: 'shaar-art' }];
 }
 
-module.exports = { shaarArtOf, planShaarArt };
+module.exports = { shaarArtOf, planShaarArt, placeDivider };

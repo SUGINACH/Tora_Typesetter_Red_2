@@ -19,11 +19,14 @@ const PT = 96 / 72;
 const COLUMN_GAP_PX = 28;
 const TITLE_H_PX = 62;
 
+/** הערת מקור: מהמערכת השנייה, או הערה שנפתחת ב«מקור:». כולה מראה מקום. */
+const isSourceNote = (n) => n.series === 2 || /^\s*מקור(?:ות)?\s*:/.test(n.text || '');
+
 /** הטקסט המודפס לפי פסקה או הערה: רצף מילים, ולכל מילה העמוד שבו היא מודפסת. */
 function printedStreams(pages, sideNotes) {
   const streams = new Map();
-  const put = (key, words, page, kind) => {
-    if (!streams.has(key)) streams.set(key, { kind, words: [], pages: [] });
+  const put = (key, words, page, kind, source) => {
+    if (!streams.has(key)) streams.set(key, { kind, source: !!source, words: [], pages: [] });
     const s = streams.get(key);
     for (const raw of words) { const w = normalizeWord(raw).replace(/\u00A0/g, ' ').trim(); if (w) { s.words.push(w); s.pages.push(page); } }
   };
@@ -36,8 +39,8 @@ function printedStreams(pages, sideNotes) {
       const kind = ln.kind === 'heading' ? 'heading' : 'body';
       put('b' + tok, [...(ln.windowWords || []), ...(ln.words || [])], pg.index, kind);
     }
-    for (const n of (pg.footnotes || [])) if (!n.rejected) put('n' + (n.noteId || `${n.tokenId}:${n.noteIndex}`), split(n.text), pg.index, 'note');
-    (pg.notes || []).forEach((n, i) => put('e' + (n.noteId || `${pg.index}:${i}`), split(n.text), pg.index, 'note'));
+    for (const n of (pg.footnotes || [])) if (!n.rejected) put('n' + (n.noteId || `${n.tokenId}:${n.noteIndex}`), split(n.text), pg.index, 'note', isSourceNote(n));
+    (pg.notes || []).forEach((n, i) => put('e' + (n.noteId || `${pg.index}:${i}`), split(n.text), pg.index, 'note', isSourceNote(n)));
   }
   (sideNotes || []).forEach((n, i) => { const p = n.page != null ? n.page : n.pageIndex; if (p != null) put('s' + i, split(n.text), p, 'note'); });
   const out = [];
@@ -45,7 +48,7 @@ function printedStreams(pages, sideNotes) {
     const starts = []; let at = 0;
     for (const w of s.words) { starts.push(at); at += w.length + 1; }
     const pageAt = (pos) => { let lo = 0, hi = starts.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (starts[m] <= pos) lo = m; else hi = m - 1; } return s.pages[lo]; };
-    out.push({ kind: s.kind, text: s.words.join(' '), pageAt });
+    out.push({ kind: s.kind, source: s.source, text: s.words.join(' '), pageAt });
   }
   return out;
 }
@@ -54,7 +57,7 @@ function printedStreams(pages, sideNotes) {
 function collectSources(streams) {
   const books = new Map(); let unresolved = 0, found = 0;
   for (const s of streams) {
-    const r = findSourceRefs(s.text);
+    const r = findSourceRefs(s.text, s.source);
     unresolved += r.unresolved; found += r.refs.length;
     for (const x of r.refs) {
       const key = x.cat + ':' + x.book;

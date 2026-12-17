@@ -134,7 +134,8 @@ function capacityReservationsOf(page, opts = {}) {
  */
 function planningUsedHeight(col) {
   let h = 0;
-  for (const ln of col) h += (ln.heightPx || 0) + (ln.gapBeforePx || 0);
+  // שורות שיושרו מעל כותרת רחבה (levelAboveBand) כבר קיבלו את גובהן הסופי בזמן התכנון
+  for (const ln of col) h += (ln.heightPx || 0) * (ln.bandLevel ? ln.aqStretch : 1) + (ln.gapBeforePx || 0);
   return h;
 }
 

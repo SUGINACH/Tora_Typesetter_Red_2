@@ -37,7 +37,7 @@ function isPlainObject(v) { return v !== null && typeof v === 'object' && !Array
 
 /**
  * אימות טריגר בודד (רקורסיבי לקומבינטור). טריגר תקין = בדיוק אחד מ:
- * linePrefix | inlineMarker | pattern | combinator.
+ * linePrefix | inlineMarker | pattern | combinator. ליד linePrefix אפשר גם hidePrefix: true — הסימן בוחר את הסגנון ואינו מודפס.
  * @returns {boolean} ok
  */
 function validateTrigger(tr, styleId, errors, path) {
@@ -72,6 +72,10 @@ function validateTrigger(tr, styleId, errors, path) {
       ok = validateTrigger(c.conditions[i], styleId, errors, `${path}.combinator.conditions[${i}]`) && ok;
     }
     return ok;
+  }
+  if (has('hidePrefix') && (typeof tr.hidePrefix !== 'boolean' || !has('linePrefix'))) {
+    errors.push({ code: 'hidePrefix-bad', path: `${path}.hidePrefix`, styleId, message: `בסגנון «${styleId}»: hidePrefix (לא להדפיס את סימן הפתיחה) מקבל true או false, ורק יחד עם linePrefix.` });
+    return false;
   }
   if (has('linePrefix')) {
     const v = tr.linePrefix;

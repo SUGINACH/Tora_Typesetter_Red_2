@@ -20,15 +20,17 @@
 
 const {
   fitOrnamentToText, chapterEndOrnamentFit, h2OrnamentScope, h2OrnamentMarginsPx,
-  sideOrnamentOffsetY, sideOrnamentLiftPx, assertSingleSourceSizing
+  assertSingleSourceSizing
 } = require('./ornament-fit');
 const { headingDividerDecision, shaarDividerDecision, createDividerCounters } = require('./dividers');
 const { ornamentInk } = require('./ornament-ink');
+const { lineYTop, headingInk } = require('../layout/side-notes');
 const { colCapacityOf } = require('../layout/column-flow'); // **RC-F3a (i005):** קיבולת אחת — מודעת לתקציב ההערות ולשמורות // **השלמת שלב 6 (§6.1-6/§6.1-10):** זהות הדיו נקבעת בהצבה — המקרינים צורכים
 
 /** גובה ברירת־מחדל לעיטור סיום פרק (em של גוף הטקסט). */
 const ORN_NATURAL_W_EM = 4, ORN_NATURAL_H_EM = 1.2;
-const DIVIDER_H_PX = 2;
+const DIVIDER_H_PX = 1;
+const DIVIDER_ROOM_PX = 9; // פחות מזה בין האותיות שמעל לכותרת: אין מקום לקו
 const H2_ORN_W_EM = 3, H2_ORN_H_EM = 0.6;
 
 function bodyFontPx(settings) {
@@ -66,6 +68,18 @@ function planPageOrnaments(pages, settings, measureFn, io = {}) {
   const fontPx = bodyFontPx(settings);
   const h2Margins = h2OrnamentMarginsPx(fontPx);
   const scope = h2OrnamentScope(settings);
+  // מרכז הכותרת הוא אמצע האותיות שרואים, מראש השורה הראשונה עד קו הבסיס של האחרונה
+  const inkOf = (first, y0, last, y1) => {
+    if (!io.measure) return { top: y0, base: y1 + (last.heightPx || 0) };
+    return { top: headingInk(first, y0, settings, io.measure).top, base: headingInk(last, y1, settings, io.measure).base };
+  };
+  const centerOf = (ink) => (ink.top + ink.base) / 2;
+
+  // צמוד לכותרת ולא לקצה הטור; כותרת רחבה דוחפת אותו עד הקצה
+  const besideText = (cx, textW, w, left, right) => {
+    const gap = Math.round(fontPx * 0.35);
+    return { right: Math.round(Math.min(right - w, cx + textW / 2 + gap)), left: Math.round(Math.max(left, cx - textW / 2 - gap - w)) };
+  };
 
   // עמודי סוף־פרק: גבול פרק (chapterOpening) מצביע אחורה על העמוד האחרון
   // שאינו מבני (עמודי שער/מותאמים אינם עמודי סוף־פרק — אין בהם תוכן פרק).
@@ -146,14 +160,19 @@ function planPageOrnaments(pages, settings, measureFn, io = {}) {
         // h2OrnPadTop/Bottom — ההזמנה היא מקום העיטור עצמו, F-08).
         let titleTop;
         let titleBottom;
+        let titleInk;
         let reservedPadBottom = 0;
         if (spanLines.length) {
           let y = (page.spanning.bandTopPx != null ? page.spanning.bandTopPx : tpl.contentBox.top) + topPad;
           titleTop = y + (spanLines[0].h2OrnPadTop || 0);
-          for (const ln of spanLines) {
+          let y0 = y, yLast = y;
+          spanLines.forEach((ln, i) => {
             if (ln.yPx != null) y = ln.yPx;
+            if (!i) y0 = y;
+            yLast = y;
             y += ln.heightPx || 0;
-          }
+          });
+          titleInk = inkOf(spanLines[0], y0, spanLines[spanLines.length - 1], yLast);
           // **RC-F2a (המשך):** ההזמנה התחתונה של פס FWD-1 חיה ב-spanning.orn.bottomPx
           // (לא על השורה — השורות שם לא נושאות ריפוד); ההזמנה של H2 בטור חיה
           // על h2OrnPadBottom של השורה האחרונה. מקור אחד לכל נתיבי ה-H2.
@@ -169,6 +188,8 @@ function planPageOrnaments(pages, settings, measureFn, io = {}) {
           titleTop = tpl.contentBox.top + linesBefore + padTop;
           titleBottom = titleTop + titleLines.reduce((s, ln) => s + (ln.heightPx || 0), 0) - padTop - padBot;
           reservedPadBottom = padBot;
+          const yOf = (i) => lineYTop(page, 0, i) + (col[i].gapBeforePx || 0);
+          titleInk = inkOf(titleLines[0], yOf(h0), titleLines[titleLines.length - 1], yOf(h0 + titleLines.length - 1));
           if (titleBottom < titleTop) titleBottom = titleTop;
         }
         const titleH = titleBottom - titleTop;
@@ -225,9 +246,9 @@ function planPageOrnaments(pages, settings, measureFn, io = {}) {
           }
         }
         if (scope.titleSide) {
-          // צדדיים לכותרת: התאמת גובה לגובה הכותרת + הרמה אופטית −0.08em (שיעור V4)
+          // צדדיים לכותרת: מרכז העיטור מול מרכז האותיות
           const sideH = Math.min(h, Math.round(titleH));
-          const lift = sideOrnamentLiftPx(fontPx);
+          const sideY = Math.round((centerOf(titleInk) - sideH / 2) * 100) / 100;
           const gap = Math.round(fontPx * 0.35);
           const sideDecl = {
             naturalW: Math.round(H2_ORN_W_EM * fontPx), naturalH: Math.round(H2_ORN_H_EM * fontPx),
@@ -249,8 +270,8 @@ function planPageOrnaments(pages, settings, measureFn, io = {}) {
           // **G5/RC-E1 (המשך — הכלה כמו המורשת):** רומח שחורג מהמסגרת ⇒ דחייה
           // מתועדת ('title-too-wide'), לא ציור שקט מחוץ לפס (legacy-ornaments).
           if (rightX + w <= colX + colW && leftX >= colX) {
-          pushOrnament(page, { kind: 'h2-ornament', slot: 'h2-side-right', kindStyle: settings['h2-orn-side'], x: Math.round(rightX), y: titleTop + sideOrnamentOffsetY(titleH, sideH) + lift, w, h: sideH }, rejected, pi, settings, { ledger }, sideDecl);
-          pushOrnament(page, { kind: 'h2-ornament', slot: 'h2-side-left', kindStyle: settings['h2-orn-side'], x: Math.round(leftX), y: titleTop + sideOrnamentOffsetY(titleH, sideH) + lift, w, h: sideH }, rejected, pi, settings, { ledger }, sideDecl);
+          pushOrnament(page, { kind: 'h2-ornament', slot: 'h2-side-right', kindStyle: settings['h2-orn-side'], x: Math.round(rightX), y: sideY, w, h: sideH }, rejected, pi, settings, { ledger }, sideDecl);
+          pushOrnament(page, { kind: 'h2-ornament', slot: 'h2-side-left', kindStyle: settings['h2-orn-side'], x: Math.round(leftX), y: sideY, w, h: sideH }, rejected, pi, settings, { ledger }, sideDecl);
           planted.h2Side += 2;
           } else {
             rejected.push({ page: pi, slot: 'h2-side', reason: 'title-too-wide', titleW: Math.round(titleW) });
@@ -271,9 +292,10 @@ function planPageOrnaments(pages, settings, measureFn, io = {}) {
           const left = Math.min(...tpl.columns.map(c => c.x));
           const right = Math.max(...tpl.columns.map(c => c.x + c.w));
           const lineH = bln.heightPx || fontPx;
-          const lift = sideOrnamentLiftPx(fontPx);
-          const yy = tpl.contentBox.top + sideOrnamentOffsetY(lineH, sideH) + lift;
           const wSide = Math.round(fontPx * 1.2);
+          const yHead = bln.yPx != null ? bln.yPx : (page.spanning.bandTopPx != null ? page.spanning.bandTopPx : tpl.contentBox.top) + (page.spanning.titleTopPadPx || 0);
+          const yy = Math.round((centerOf(inkOf(bln, yHead, bln, yHead)) - Math.min(sideH, lineH) / 2) * 100) / 100;
+          const at = besideText((left + right) / 2, bln.widthPx || bln.measureW || lineWidthPx(bln, measureFn), wSide, left, right);
           const h3Decl = {
             naturalW: wSide, naturalH: sideH,
             scale: sideH > 0 ? Math.min(sideH, lineH) / sideH : 1, fitMode: 'fit-to-line', fitReason: 'side-height-capped-by-line',
@@ -281,8 +303,8 @@ function planPageOrnaments(pages, settings, measureFn, io = {}) {
             semantic: 'beside-heading', relativeTo: 'heading',
             reservationMode: 'overlay', reservedPx: 0, reservationWhere: null
           };
-          pushOrnament(page, { kind: 'h3-side-ornament', slot: 'h3-side-right', kindStyle: settings['h3-side-orn'], x: Math.round(right - wSide), y: yy, w: wSide, h: Math.min(sideH, lineH) }, rejected, pi, settings, { ledger }, h3Decl);
-          pushOrnament(page, { kind: 'h3-side-ornament', slot: 'h3-side-left', kindStyle: settings['h3-side-orn'], x: Math.round(left), y: yy, w: wSide, h: Math.min(sideH, lineH) }, rejected, pi, settings, { ledger }, h3Decl);
+          pushOrnament(page, { kind: 'h3-side-ornament', slot: 'h3-side-right', kindStyle: settings['h3-side-orn'], x: at.right, y: yy, w: wSide, h: Math.min(sideH, lineH) }, rejected, pi, settings, { ledger }, h3Decl);
+          pushOrnament(page, { kind: 'h3-side-ornament', slot: 'h3-side-left', kindStyle: settings['h3-side-orn'], x: at.left, y: yy, w: wSide, h: Math.min(sideH, lineH) }, rejected, pi, settings, { ledger }, h3Decl);
           planted.h3Side += 2;
         }
       }
@@ -294,10 +316,9 @@ function planPageOrnaments(pages, settings, measureFn, io = {}) {
           const ln = col[i];
           if (ln.kind !== 'heading' || ln.level !== 3) continue;
           if (!ln.meta || !ln.meta.firstOfBlock) continue; // רק ראשית כותרת — לא כל שורה
-          const yTop = tpl.contentBox.top + col.slice(0, i).reduce((s, l) => s + (l.heightPx || 0), 0);
+          const yTop = lineYTop(page, c, i) + (ln.gapBeforePx || 0);
           const lineH = ln.heightPx || fontPx;
-          const lift = sideOrnamentLiftPx(fontPx);
-          const yy = yTop + sideOrnamentOffsetY(lineH, sideH) + lift;
+          const yy = Math.round((centerOf(inkOf(ln, yTop, ln, yTop)) - Math.min(sideH, lineH) / 2) * 100) / 100;
           const wSide = Math.round(fontPx * 1.2);
           // **Iteration-006 (G5/RC-E1 — H3 פס-באמצע-עמוד):** שורת פס-H3
           // (h3Band — pushH3BandRecords) נושאת גיאומטריית עמוד מלאה בהקרנה
@@ -308,6 +329,7 @@ function planPageOrnaments(pages, settings, measureFn, io = {}) {
           const bandLn = ln.h3Band === true;
           const bLeft = bandLn ? Math.min(...tpl.columns.map(c => c.x)) : tpl.columns[c].x;
           const bRight = bandLn ? Math.max(...tpl.columns.map(cc => cc.x + cc.w)) : (tpl.columns[c].x + tpl.columns[c].w);
+          const at = besideText((bLeft + bRight) / 2, ln.widthPx || ln.measureW || lineWidthPx(ln, measureFn), wSide, bLeft, bRight);
           const h3ColDecl = {
             naturalW: wSide, naturalH: sideH,
             scale: sideH > 0 ? Math.min(sideH, lineH) / sideH : 1, fitMode: 'fit-to-line', fitReason: 'side-height-capped-by-line',
@@ -315,80 +337,46 @@ function planPageOrnaments(pages, settings, measureFn, io = {}) {
             semantic: 'beside-heading', relativeTo: 'heading',
             reservationMode: 'overlay', reservedPx: 0, reservationWhere: null
           };
-          pushOrnament(page, { kind: 'h3-side-ornament', slot: 'h3-side-right', kindStyle: settings['h3-side-orn'], x: Math.round(bRight - wSide), y: yy, w: wSide, h: Math.min(sideH, lineH) }, rejected, pi, settings, { ledger }, h3ColDecl);
-          pushOrnament(page, { kind: 'h3-side-ornament', slot: 'h3-side-left', kindStyle: settings['h3-side-orn'], x: Math.round(bLeft), y: yy, w: wSide, h: Math.min(sideH, lineH) }, rejected, pi, settings, { ledger }, h3ColDecl);
+          pushOrnament(page, { kind: 'h3-side-ornament', slot: 'h3-side-right', kindStyle: settings['h3-side-orn'], x: at.right, y: yy, w: wSide, h: Math.min(sideH, lineH) }, rejected, pi, settings, { ledger }, h3ColDecl);
+          pushOrnament(page, { kind: 'h3-side-ornament', slot: 'h3-side-left', kindStyle: settings['h3-side-orn'], x: at.left, y: yy, w: wSide, h: Math.min(sideH, lineH) }, rejected, pi, settings, { ledger }, h3ColDecl);
           planted.h3Side += 2;
         }
       }
     }
 
-    // ---------- 3. מפרידי כותרות H3–H6 (REQ-ORN-04: fits() בכל אתרי ההוספה) ----------
-    // **03.11(ד):** כותרת H3–H6 בפס חוצה־טורים (full-width) — מפריג מתחת לפס,
-    // ממורכז, ברוחב יחסי לרוחב התוכן (אותו סגנון כמו בטור).
-    if (settings['heading-dividers-h3-h6'] && page.spanning && page.spanning.lines.length) {
-      const bln = page.spanning.lines[page.spanning.lines.length - 1];
-      if (bln.kind === 'heading' && bln.level >= 3 && bln.level <= 6
-        && page.columns.every(c => !c.some(l => l.kind === 'heading' && l.tokenId === bln.tokenId))) {
-        const left = Math.min(...tpl.columns.map(c => c.x));
-        const right = Math.max(...tpl.columns.map(c => c.x + c.w));
-        const fullW = right - left;
-        const used = page.spanning.heightPx || 0;
-        const remaining = tpl.contentBox.height - used;
-        const dec = headingDividerDecision(settings, remaining, DIVIDER_H_PX, {
-          columnLinesBefore: [bln], colIdx: 0, pageIndex: pi, tokenId: (bln.meta && bln.meta.tokenId) || bln.tokenId, band: true
-        });
-        if (dec.insert) {
+    // ---------- 3. מפרידי כותרות H3–H6 (REQ-ORN-04) ----------
+    // הקו עומד באמצע הרווח שבין האותיות האחרונות לבין הכותרת. כותרת בראש העמוד, או
+    // ישר אחרי כותרת אחרת, אינה צריכה קו; וכשאין מקום בין השורות מוותרים עליו.
+    if (settings['heading-dividers-h3-h6'] && io.measure) {
+      const endInk = (c, i) => { // קו הבסיס של שורת טקסט, או null אם אין מעליה מה להפריד
+        const ln = page.columns[c][i];
+        if (!ln || ln.synthetic || ln.kind === 'heading') return null;
+        return headingInk(ln, lineYTop(page, c, i) + (ln.gapBeforePx || 0), settings, io.measure).base;
+      };
+      for (let c = 0; c < Math.min(page.columns.length, tpl.columns.length); c++) {
+        const col = page.columns[c];
+        for (let i = 1; i < col.length; i++) {
+          const ln = col[i];
+          if (ln.kind !== 'heading' || !(ln.level >= 3 && ln.level <= 6) || !(ln.meta && ln.meta.firstOfBlock)) continue;
+          const band = ln.h3Band === true;
+          const ends = band
+            ? page.columns.map((k, kc) => endInk(kc, k.findIndex((l) => l.meta && l.meta.tokenId === ln.meta.tokenId) - 1))
+            : [endInk(c, i - 1)];
+          if (ends.every((e) => e == null)) continue;
+          const above = Math.max(...ends.filter((e) => e != null)) + fontPx * 0.2; // מתחת לאותיות היורדות
+          const top = headingInk(ln, lineYTop(page, c, i) + (ln.gapBeforePx || 0), settings, io.measure).top;
+          const dec = headingDividerDecision(settings, top - above, DIVIDER_ROOM_PX, { band: true, pageIndex: pi, tokenId: ln.meta.tokenId });
+          if (!dec.insert) { rejected.push({ page: pi, kind: 'heading-divider', why: dec.why }); continue; }
           counters.record(dec.rollbackKey);
-          const wDiv = Math.min(Math.round(fullW * 0.5), Math.round(fontPx * 6));
-          const y = tpl.contentBox.top + used - Math.round((bln.heightPx || 0) / 2) - 1;
-          pushOrnament(page, { kind: 'heading-divider', slot: `hdr-div-l${bln.level}`, kindStyle: 'thin', x: Math.round(left + (fullW - wDiv) / 2), y, w: wDiv, h: DIVIDER_H_PX, rollbackKey: dec.rollbackKey }, rejected, pi, settings, { ledger }, {
+          const x0 = band ? Math.min(...tpl.columns.map((k) => k.x)) : tpl.columns[c].x;
+          const x1 = band ? Math.max(...tpl.columns.map((k) => k.x + k.w)) : tpl.columns[c].x + tpl.columns[c].w;
+          const wDiv = Math.min(Math.round((x1 - x0) * 0.5), Math.round(fontPx * 6));
+          pushOrnament(page, { kind: 'heading-divider', slot: `hdr-div-l${ln.level}`, kindStyle: 'thin', x: Math.round((x0 + x1 - wDiv) / 2), y: Math.round((above + top - DIVIDER_H_PX) * 50) / 100, w: wDiv, h: DIVIDER_H_PX, rollbackKey: dec.rollbackKey }, rejected, pi, settings, { ledger }, {
             naturalW: wDiv, naturalH: DIVIDER_H_PX, scale: 1, fitMode: 'fixed', fitReason: 'fixed-divider',
-            anchorTokenId: (bln.meta && bln.meta.tokenId) || bln.tokenId,
-            semantic: 'below-heading', relativeTo: 'heading',
+            anchorTokenId: ln.meta.tokenId, semantic: 'above-heading', relativeTo: 'heading',
             reservationMode: 'overlay', reservedPx: 0, reservationWhere: null
           });
           planted.headingDivider++;
-        } else if (dec.why !== 'disabled' && dec.why !== 'column-head-or-empty') {
-          rejected.push({ page: pi, kind: 'heading-divider', why: dec.why });
-        }
-      }
-    }
-    if (settings['heading-dividers-h3-h6']) {
-      const nColsD = Math.min(page.columns.length, tpl.columns.length); // יישור לתבנית
-      for (let c = 0; c < nColsD; c++) {
-        const col = page.columns[c];
-        const colX = tpl.columns[c].x, colW = tpl.columns[c].w;
-        for (let i = 0; i < col.length; i++) {
-          const ln = col[i];
-          if (ln.kind !== 'heading' || !(ln.level >= 3 && ln.level <= 6)) continue;
-          // **תיקון שורש (ביקורת 03.11): מפריד אחד לכל כותרת — מתחת לשורתה
-          // האחרונה. בעבר הוצב מפריד בכל שורה של כותרת גולשת (5 שורות ⇒ 5 מפרידים
-          // עם מפתח rollback זהה ⇒ התנגשות מונים). השורה האחרונה = אין שורת
-          // המשך לאותו tokenId בטור זה, ואין המשך בראש הטור הבא.
-          const continuesInCol = !!(col[i + 1] && col[i + 1].kind === 'heading' && col[i + 1].tokenId === ln.tokenId);
-          const continuesNextCol = !!(page.columns[c + 1] && page.columns[c + 1][0]
-            && page.columns[c + 1][0].kind === 'heading' && page.columns[c + 1][0].tokenId === ln.tokenId);
-          if (continuesInCol || continuesNextCol) continue;
-          const before = col.slice(0, i + 1); // כולל הכותרת — המשמרת בודקת ראש־טור/ריק
-          const usedSoFar = before.reduce((s, l) => s + (l.heightPx || 0), 0);
-          const remaining = tpl.contentBox.height - usedSoFar;
-          const dec = headingDividerDecision(settings, remaining, DIVIDER_H_PX, {
-            columnLinesBefore: before, colIdx: c, pageIndex: pi, tokenId: (ln.meta && ln.meta.tokenId) || ln.tokenId
-          });
-          if (dec.insert) {
-            counters.record(dec.rollbackKey);
-            const y = tpl.contentBox.top + usedSoFar - Math.round((ln.heightPx || 0) / 2) - 1;
-            const wDiv = Math.min(Math.round(colW * 0.5), Math.round(fontPx * 6));
-            pushOrnament(page, { kind: 'heading-divider', slot: `hdr-div-l${ln.level}`, kindStyle: 'thin', x: Math.round(colX + (colW - wDiv) / 2), y, w: wDiv, h: DIVIDER_H_PX, rollbackKey: dec.rollbackKey }, rejected, pi, settings, { ledger }, {
-              naturalW: wDiv, naturalH: DIVIDER_H_PX, scale: 1, fitMode: 'fixed', fitReason: 'fixed-divider',
-              anchorTokenId: (ln.meta && ln.meta.tokenId) || ln.tokenId,
-              semantic: 'below-heading', relativeTo: 'heading',
-              reservationMode: 'overlay', reservedPx: 0, reservationWhere: null
-            });
-            planted.headingDivider++;
-          } else if (dec.why !== 'disabled' && dec.why !== 'column-head-or-empty') {
-            rejected.push({ page: pi, kind: 'heading-divider', why: dec.why });
-          }
         }
       }
     }
@@ -573,7 +561,7 @@ function inkOfOrnament(orn) {
   const ink = ornamentInk(orn.kindStyle);
   if (!ink) return null;
   if (ink.type === 'svg' || ink.type === 'image') return { type: ink.type, ref: null, uri: ink.uri || null };
-  return { type: ink.type, ref: null, uri: null }; // rule / rect — דיו וקטורי ללא URI
+  return { type: ink.type, ref: null, uri: null, ...(ink.style ? { style: ink.style } : {}) }; // rule / rect — דיו וקטורי ללא URI
 }
 
 /**

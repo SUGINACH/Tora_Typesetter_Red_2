@@ -30,10 +30,10 @@ const { isImudProfile } = require('../layout/page-templates'); // **C-09 / D-131
 
 const { PAGE_TYPES, buildPageTemplate } = require('../layout/page-templates');
 const {
-  GEO, TOC_FIRST_TOP, TOC_CONT_TOP, TOC_STRETCH_BOTTOM, SZ_CORE,
-  TOC_STREAM_X1, TOC_STREAM_PITCH, TOC_STREAM_BLOCK_MARGIN, TOC_STREAM_ROW_H,
+  GEO, TOC_FIRST_TOP, TOC_CONT_TOP, TOC_STRETCH_BOTTOM, SZ_CORE, TOC_STREAM_PITCH,
   TOC_STREAM_TITLE_PITCH, TOC_STREAM_PIPE_PT
 } = require('../core/imud-geometry');
+const { tocGeometry, streamLevel, flowStream, MIN_SPLIT_LINES } = require('./toc-flow');
 
 const TOC_MAX_ROWS = 20000;     // תקציב שורות כולל (general+detail)
 const TOC_MAX_PAGES = 500;      // תקציב עמודי TOC כולל
@@ -232,6 +232,7 @@ function numberRows(rows, enabled) {
 function buildTocPages(model, pageType, title, settings, measure, lineHeight, io = {}) {
   const { ledger, eventLog } = io;
   const pages = [];
+  const geo = tocGeometry(settings);
   const overflowFindings = [];
   let rowsConsumed = 0;
   let budgetExceeded = false;
@@ -289,19 +290,28 @@ function buildTocPages(model, pageType, title, settings, measure, lineHeight, io
       ? (cur.template.contentBox.right - cur.template.contentBox.left) || cur.template.width
       : cur.template.width));
   const capacityOf = (isFirst, tpl) => tpl.imud
-    ? TOC_STRETCH_BOTTOM - (isFirst ? TOC_FIRST_TOP : TOC_CONT_TOP)
+    ? TOC_STRETCH_BOTTOM - (isFirst ? TOC_FIRST_TOP : TOC_CONT_TOP) + (geo.aligned ? geo.blockMargin : 0) // הרווח שאחרי החלק האחרון בעמוד אינו נספר
     : tpl.contentBox.height - (isFirst ? (TITLE_SIZE_PT * (96 / 72) + TITLE_MARGIN_PX) : 0);
 
   // **D-117:** מודד לפי משפחת הגופן של רמת הפריט (נפילה שקופה למדידת הגוף)
   const famMeasureCache = new Map();
   const measureOfItem = (it) => {
-    const fam = it && it.level != null ? familyOf(it.level, imudToc) : null;
+    const fam = it && it.level != null ? familyOf(geo.aligned ? streamLevel(settings, prefix, it.level) : it.level, imudToc) : null;
     if (!fam || !io.measureOfFamily) return measure;
     if (!famMeasureCache.has(fam)) {
       const fm = io.measureOfFamily(fam);
       famMeasureCache.set(fam, fm || measure);
     }
     return famMeasureCache.get(fam);
+  };
+
+  /** הערכת השורות בפריסה המיושרת, עם מקום למספר העמוד הרחב ביותר (המספרים עוד לא ידועים). */
+  const alignedEstimate = (items, width) => {
+    const lines = flowStream(items, width, (it) => {
+      const m = measureOfItem(it), size = sizeOf(it.level, imudToc), w = (t, pt) => ({ text: t, w: m(t, pt || size) });
+      return { words: String(it.text || '').split(/\s+/).filter(Boolean).map((t) => w(t)), dash: w('-'), label: w(STREAM_LABEL_RESERVE), pipe: w('|', TOC_STREAM_PIPE_PT), space: m(' ', size), sizePt: size };
+    });
+    return { lineCount: lines.length, lastItemByLine: lines.map((l) => l.lastDone) };
   };
 
   /** גובה בלוק (רשומה): תיבת ההורה (+שורות כותרת עטופות) + שורות הזרם + מרווח בלוק. */
@@ -314,8 +324,8 @@ function buildTocPages(model, pageType, title, settings, measure, lineHeight, io
     const items = r.kind === 'entry' ? (r.inlineItems || []) : (r.items || []);
     if (imudToc) {
       const famMeasure = (family && io.measureOfFamily && io.measureOfFamily(family)) || measure;
-      const rightEdge = GEO.TOC_TITLE_X1 - (level - 1) * GEO.TOC_STAIR;
-      const avail = Math.max(60, Math.min(tplW - levelIndentPx(level) - LABEL_RESERVE_PX - DOTS_MIN_PX,
+      const rightEdge = GEO.TOC_TITLE_X1 - (level - 1) * geo.stair;
+      const avail = Math.max(60, Math.min(tplW - (geo.aligned ? 0 : levelIndentPx(level)) - LABEL_RESERVE_PX - DOTS_MIN_PX,
           (rightEdge - GEO.TOC_NUM_X - 64) * 0.92));
       const text = r.kind === 'group'
         ? r.items.map(it => it.text).join(' | ')
@@ -330,17 +340,17 @@ function buildTocPages(model, pageType, title, settings, measure, lineHeight, io
       // **D-117:** תיבת ההורה לפי הרמה (H1=70/H2=60, כולל המרווח עד הזרם) +
       // שורות עטיפה; זרם — 21px לשורה + מרווח בלוק (49px) אחרי השורה האחרונה.
       // הערכת השורות שמרנית (שמורת תווית 'תתת') — העטיפה האמיתית בהטבעה.
-      const baseH = (TOC_STREAM_ROW_H[level] != null ? TOC_STREAM_ROW_H[level]
+      const baseH = (geo.rowH[level] != null ? geo.rowH[level]
         : size * (96 / 72) * 1.3 + 8);
       const titleH = baseH + Math.max(0, wrapped.lines.length - 1) * TOC_STREAM_TITLE_PITCH;
       if (items.length) {
-        const streamAvail = Math.max(60, TOC_STREAM_X1 - GEO.TOC_NUM_X);
-        const est = wrapStreamItems(items, streamAvail,
+        const streamAvail = Math.max(60, geo.streamX1 - GEO.TOC_NUM_X);
+        const est = geo.aligned ? alignedEstimate(items, streamAvail) : wrapStreamItems(items, streamAvail,
           (it) => sizeOf(it.level, imudToc),
           measureOfItem);
         r.estStreamLines = est.lineCount;
         r.estStreamSplit = est.lastItemByLine;
-        const h = titleH + est.lineCount * TOC_STREAM_PITCH + TOC_STREAM_BLOCK_MARGIN;
+        const h = titleH + est.lineCount * TOC_STREAM_PITCH + geo.blockMargin;
         r.lineHeightPx = TOC_STREAM_PITCH;
         r.heightPx = h;
         return { h, lines: wrapped.lines.length + est.lineCount, size, family, streamLines: est.lineCount };
@@ -382,25 +392,27 @@ function buildTocPages(model, pageType, title, settings, measure, lineHeight, io
    *  בעמוד; הפריטים שלא נכנסו — רשומת המשך ('stream-cont') בעמוד הבא (וכן הלאה
    *  עד שכל חלק נכנס בעמוד). החלוקה לפי lastItemByLine של ההערכה — אין פריט
    *  אחד בשני עמודים. */
-  const splitOversized = (r, fullAvailH) => {
+  const splitOversized = (r, fullAvailH, firstAvailH = fullAvailH) => {
     const parts = [];
     let remaining = r;
     for (let guard = 0; guard < 1000; guard++) { // stuck guard — חסם עליון מפורש
       const h = rowHeightCache.get(remaining) || 0;
       const items = remaining.kind === 'entry' ? (remaining.inlineItems || []) : (remaining.items || []);
       const split = Array.isArray(remaining.estStreamSplit) ? remaining.estStreamSplit : [];
-      if (h <= fullAvailH || !items.length || split.length < 2) {
+      const here = guard ? fullAvailH : firstAvailH;
+      if (h <= here || !items.length || split.length < 2) {
         parts.push(remaining);
         return parts;
       }
       const level = remaining.kind === 'group' ? Math.max(...items.map(it => it.level)) : remaining.level;
       const size = remaining.sizePt != null ? remaining.sizePt : sizeOf(level, imudToc);
-      const baseH = (TOC_STREAM_ROW_H[level] != null ? TOC_STREAM_ROW_H[level] : size * (96 / 72) * 1.3 + 8)
+      const baseH = (geo.aligned && remaining.kind !== 'entry' ? 0 : geo.rowH[level] != null ? geo.rowH[level] : size * (96 / 72) * 1.3 + 8)
         + Math.max(0, (remaining.wrapped || []).length - 1) * TOC_STREAM_TITLE_PITCH;
-      const capForPage = fullAvailH - baseH - TOC_STREAM_BLOCK_MARGIN;
+      const capForPage = here - baseH - geo.blockMargin;
       const linesFit = Math.max(0, Math.floor(capForPage / TOC_STREAM_PITCH));
       if (linesFit < 1) { parts.push(remaining); return parts; }
-      const cutLine = Math.min(linesFit, split.length - 1);
+      const cutLine = Math.min(linesFit, split.length - (geo.aligned ? MIN_SPLIT_LINES : 1));
+      if (geo.aligned && cutLine < MIN_SPLIT_LINES) { parts.push(remaining); return parts; }
       const lastItem = split[cutLine - 1];
       if (lastItem == null || lastItem >= items.length - 1) { parts.push(remaining); return parts; }
       const head = items.slice(0, lastItem + 1);
@@ -408,7 +420,8 @@ function buildTocPages(model, pageType, title, settings, measure, lineHeight, io
       const headRow = remaining.kind === 'entry'
         ? { ...remaining, inlineItems: head }
         : { ...remaining, items: head };
-      const headH = baseH + cutLine * TOC_STREAM_PITCH + TOC_STREAM_BLOCK_MARGIN;
+      if (geo.aligned) headRow.continues = true; // השורה האחרונה שלו נמשכת בעמוד הבא
+      const headH = baseH + cutLine * TOC_STREAM_PITCH + geo.blockMargin;
       headRow.estStreamLines = cutLine;
       headRow.estStreamSplit = split.slice(0, cutLine);
       headRow.heightPx = headH;
@@ -422,7 +435,7 @@ function buildTocPages(model, pageType, title, settings, measure, lineHeight, io
         wrapped: [],
         estStreamLines: contLines,
         estStreamSplit: split.slice(cutLine).map(idx => idx - (lastItem + 1)),
-        heightPx: contLines * TOC_STREAM_PITCH + TOC_STREAM_BLOCK_MARGIN,
+        heightPx: contLines * TOC_STREAM_PITCH + geo.blockMargin,
         lineHeightPx: TOC_STREAM_PITCH,
       };
       rowHeightCache.set(cont, cont.heightPx);
@@ -455,6 +468,14 @@ function buildTocPages(model, pageType, title, settings, measure, lineHeight, io
       rowsConsumed++;
       if (rowsConsumed > TOC_MAX_ROWS || pages.length > TOC_MAX_PAGES) { budgetExceeded = true; break; }
       let h = rowHeightCache.get(r) || 0;
+      // אין מקום לכל החלק: מה שנכנס נשאר כאן, והזרם נמשך בעמוד הבא
+      if (geo.aligned && imudToc && usedH + h > availH && cur.toc.rows.length) {
+        const parts = splitOversized(r, capacityOf(false, cur.template), availH - usedH);
+        if (parts.length > 1) {
+          parts.forEach((p, i) => { if (i) newPage(); pushRow(p); });
+          continue;
+        }
+      }
       if (usedH + h > availH && cur.toc.rows.length) {
         if (pages.length >= TOC_MAX_PAGES) { budgetExceeded = true; break; }
         newPage();

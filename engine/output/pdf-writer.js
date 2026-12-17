@@ -21,6 +21,7 @@
 const PX_TO_PT = 72 / 96;
 const MM_TO_PT = 72 / 25.4;
 // **M1.3 (BIDI-NUMPREFIX-01):** סדר ציור חזותי משותף ל-DOM ול-PDF (בלי שינוי מודל)
+const { isRaster } = require('./document-image-raster');
 const { paintOrderForSegment } = require('../typography/glyph-paint-order');
 const { PDF_KEY, glyphPdfOps } = require('../decoration/ornament-font');
 
@@ -375,7 +376,7 @@ function writePdf(opts) {
   const imageByRaster = new Map();
   for (const pg of pages) {
     for (const d of (pg.decorations || [])) {
-      if (!d || !d.raster || !d.raster.jpeg) continue;
+      if (!d || !isRaster(d.raster)) continue;
       if (!imageByRaster.has(d.raster)) {
         const entry = { raster: d.raster, id: pdf.reserve(), name: `Im${imageEntries.length + 1}` };
         imageByRaster.set(d.raster, entry);
@@ -389,8 +390,7 @@ function writePdf(opts) {
     // מדווחים על ידי הפרוטוקול (missing), לא השמטה שקטה בכותב.
     // **תיקון alpha (29.11, §7.4.2):** רסטר מסמך הוא אחד משניים — אטום
     // ({jpeg} — DCTDecode כמקודם) או שקוף ({rgb,smask} — FlateDecode+SMask,
-    // הוכן ב-document-image-raster מנתוני הפיקסלים). עיטורי W-8 נשארים
-    // jpeg בלבד (עברו רסטוריזציה מ-SVG — אין להם שקיפות מקור).
+    // הוכן ב-document-image-raster מנתוני הפיקסלים). כך גם עיטורים.
     for (const im of (pg.images || [])) {
       const raster = im && im.assetId != null && docImages ? docImages.get(String(im.assetId)) : null;
       if (!raster || !(raster.jpeg || (raster.rgb && raster.smask))) continue;
@@ -451,7 +451,17 @@ function writePdf(opts) {
   const contents = pages.map((pg) => {
     const ops = [];
     if (outScale) ops.push(`q ${scS.toFixed(6)} 0 0 ${scS.toFixed(6)} ${round2(scDx)} ${round2(scDy)} cm`);
-    for (const d of (pg.decorations || [])) if (isUnderText(d)) ops.push('q', ...d.pdfOps, 'Q');
+    // רקע שנוגע בקצה העמוד נמשך באותו צד גם אל שולי החיתוך (export-bleed-mm), כדי שלא יישאר פס לבן אחרי החיתוך:
+    // צבע על כל העמוד, תמונה על כל העמוד, וגם הפסים של השערים המובנים, שנוגעים רק בחלק מהקצוות
+    const bleedIn = bleedPt / scS;
+    const fullPage = (d) => bleedIn > 0.01 && Math.abs(d.x) < 1 && Math.abs(d.y) < 1 && d.w >= pg.width - 1 && d.h >= pg.height - 1;
+    const edgeOps = (d) => {
+      if (!(bleedIn > 0.01) || !d.ink || d.ink.type !== 'rect' || !d.ink.color || d.ink.stroke) return d.pdfOps;
+      const l = d.x < 1 ? bleedIn : 0, r = d.x + d.w > pg.width - 1 ? bleedIn : 0, t = d.y < 1 ? bleedIn : 0, b = d.y + d.h > pg.height - 1 ? bleedIn : 0;
+      if (!(l || r || t || b)) return d.pdfOps;
+      return [`${d.ink.color.map(round2).join(' ')} rg ${round2(d.x * PX_TO_PT - l)} ${round2(hPt - (d.y + d.h) * PX_TO_PT - b)} ${round2(d.w * PX_TO_PT + l + r)} ${round2(d.h * PX_TO_PT + t + b)} re f`];
+    };
+    for (const d of (pg.decorations || [])) if (isUnderText(d) && d.source !== 'custom-style') ops.push('q', ...edgeOps(d), 'Q');
     // **עיצובי שערים מרוסטרים — רקע לפני כל דיו אחר:** התמונה מצוירת ראשונה
     // (מתחת לטקסט ולעיטורים) בתיבת העיטור בדיוק (px→pt, היפוך y) — אותה
     // גיאומטריה כמו ה-DOM (תיבת העיטור המוחלטת).
@@ -460,8 +470,10 @@ function writePdf(opts) {
       if (!entry) continue;
       const xPt = d.x * PX_TO_PT;
       const yTopPt = hPt - (d.y + d.h) * PX_TO_PT;
-      ops.push(`q ${round2(d.w * PX_TO_PT)} 0 0 ${round2(d.h * PX_TO_PT)} ${round2(xPt)} ${round2(yTopPt)} cm /${entry.name} Do Q`);
+      const b = fullPage(d) ? bleedIn : 0;
+      ops.push(`q ${round2(d.w * PX_TO_PT + 2 * b)} 0 0 ${round2(d.h * PX_TO_PT + 2 * b)} ${round2(xPt - b)} ${round2(yTopPt - b)} cm /${entry.name} Do Q`);
     }
+    for (const d of (pg.decorations || [])) if (isUnderText(d) && d.source === 'custom-style') ops.push('q', ...d.pdfOps, 'Q'); // מעל רקע העמוד, מתחת לטקסט
     // **D-121 (הכרעה #4 — תמונות מסמך):** ציור תמונות ה-inline מהמודל —
     // אחרי עיטורי הרקע, לפני כל דיו טקסט. הגיאומטריה הסופית (x/y/w/h
     // ב-px@96) מה-PageModel בלבד (§4.2 — ההחלטות התקבלו בתכנון); הכותב
@@ -873,7 +885,7 @@ function writePdf(opts) {
         if (d && (d.raster || isUnderText(d))) continue; // כבר צויר למעלה, מתחת לטקסט — אין כפילות דיו
         const of = d.glyph && extraByKeys.get(PDF_KEY);
         if (of) ops.push(...glyphPdfOps(d.glyph, pg.height, of.name, of.font.cidOf(d.glyph.char)));
-        else if (Array.isArray(d.pdfOps)) ops.push(...d.pdfOps);
+        else if (Array.isArray(d.pdfOps)) ops.push(...edgeOps(d));
       }
     }
     // סימני חיתוך (**S6.0 R5-M6** — בחוץ ל-TrimBox, כמו המסמך; בעבר צוירו

@@ -9,6 +9,7 @@
 const { buildPageTemplate, isImudProfile } = require('../layout/page-templates');
 const { GEO, TOC_CONT_TOP, TOC_STRETCH_BOTTOM } = require('../core/imud-geometry');
 const { tocLevelFamily, tocTitleStyle } = require('./toc-builder');
+const { tocNumberStyle } = require('./toc-flow');
 const { familyFontKeyOf } = require('../typography/font-keys');
 const { scrubPUAText } = require('../core/pua-text');
 
@@ -126,6 +127,7 @@ function buildStyledToc(headings, style, pageType, title, settings, io) {
     }
   }
 
+  const ns = tocNumberStyle(settings), numberStyle = { color: ns.color, m: ns.family ? io.measureOf(ns.family) : null, fontKey: ns.family ? familyFontKeyOf(ns.family) : null };
   const pages = [];
   for (let pi = 0; pi <= plan.lastPage; pi++) {
     const mine = plan.placed.filter((p) => p.pi === pi);
@@ -138,7 +140,7 @@ function buildStyledToc(headings, style, pageType, title, settings, io) {
     };
     // מחזיק את המודד, ולכן אינו נספר: התוצאה עוברת מה-Worker בהעתקה
     Object.defineProperty(page.toc, 'styled', { value: {
-      style, width, colW, numCol, top: topOf(pi), bottom,
+      num: numberStyle, style, width, colW, numCol, top: topOf(pi), bottom,
       lines: mine.map((p) => ({ ...p.l, entry: units[p.k].entry, ci: p.ci, y: topOf(pi) + p.y })),
       title: pi === 0 ? { y: top0, h: titleH, sizePt: ts.sizePt, fontKey: titleM.fontKey, bold: ts.bold, words: wordsOf(title, titleM), space: titleM.m.measureTextWidth(' ', ts.sizePt, 0) } : null
     } });
@@ -168,7 +170,8 @@ function stampStyledToc(page) {
       : { ...base, x: titleRight - widthOf(l.words, space), w: widthOf(l.words, space), words: l.words, spaceW: space, align: 'right', kind: l.part === 'summary' ? 'toc-summary' : 'toc-row' });
     const label = l.label && l.entry.label ? String(l.entry.label) : '';
     if (label) {
-      const w = l.s.m.measureTextWidth(label, l.s.sizePt, 0), word = [{ text: label, w, ...(l.s.fontKey ? { fontKey: l.s.fontKey } : {}) }];
+      const w = d.num.m ? d.num.m.measureTextWidth(label, l.s.sizePt, 0) : l.s.m.measureTextWidth(label, l.s.sizePt, 0), key = d.num.fontKey || l.s.fontKey;
+      const word = [{ text: label, w, ...(key ? { fontKey: key } : {}), ...(d.num.color ? { color: d.num.color } : {}) }];
       rows.push({ ...base, x: look.numbersFirst ? right - d.numCol + (d.numCol - w) / 2 : left, w, words: word, spaceW: 0, align: 'right', kind: 'toc-label' });
       if (!look.numbersFirst && !l.center) {
         const a = left + w + 7, b = titleRight - l.w - 7;

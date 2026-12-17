@@ -29,8 +29,15 @@ function splitSubtitleSize(s) {
   return 'shaar-subtitle-size-pt' in s && !('shaar-sub-subtitle-size-pt' in s) ? { ...s, 'shaar-sub-subtitle-size-pt': s['shaar-subtitle-size-pt'] } : s;
 }
 
+/**
+ * הגדרות שנוספו עם ברירת מחדל שמשנה את העמוד, והערך שמראה את מה שהיה לפניהן. קובץ שנשמר בתוכנה מכיל
+ * את כל ההגדרות שהיו אז, ולכן הגדרה שחסרה בו נוספה אחריו, והספר נפתח כפי שנשמר.
+ */
+const BEFORE_ADDED = { 'footnote-last-line': 'right', 'footnote-rule-gap-px': 0, 'band-balance': false, 'image-text-gap-px': 0, 'toc-layout': 'stair', 'toc-number-color': '' };
+const keepSavedLook = (s) => ('footnote-run-on' in s ? { ...BEFORE_ADDED, ...s } : s);
+
 function migrate(raw) {
-  let s = splitSubtitleSize({ ...raw });
+  let s = keepSavedLook(splitSubtitleSize({ ...raw }));
   const from = Number(s.settings_version || 1);
   for (const m of MIGRATIONS) {
     if (m.version > from) {

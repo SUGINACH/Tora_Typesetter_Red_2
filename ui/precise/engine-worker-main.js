@@ -10,6 +10,7 @@
  * (הלקוח אחראי). כאן — סימון העבודה כמבוטלת וזריקת התוצאה (לא נשלחת).
  */
 
+const { isRaster } = require('../../engine/output/document-image-raster');
 const { typeset: defaultTypeset } = require('../../engine/core/pipeline');
 const { serializeTypesetResult, validateRequest, validateTypographyRuntimeInitRequest, progressMessage } = require('./worker-protocol');
 const { loadProductionTypographyRuntime } = require('../../engine/typography/production-typography-runtime');
@@ -142,7 +143,7 @@ async function handleExportRequest(msg, post) {
         if (!rasters) rasters = new Map();
         for (const key of Object.keys(msg.svgRasters)) {
           const r = msg.svgRasters[key];
-          if (r && r.jpeg && !rasters.get(key)) rasters.set(key, r);
+          if (isRaster(r) && !rasters.get(key)) rasters.set(key, r);
         }
       }
       // **D-121 (הכרעה #4 — תמונות מסמך):** הכנת מפת assetId→JPEG לכל

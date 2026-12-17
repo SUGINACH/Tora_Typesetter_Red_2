@@ -76,6 +76,7 @@ const SECTIONS = [
     { key: 'footnote-columns', label: 'טורים' },
     { key: 'footnote-marker-style', label: 'סימון ההערות', options: { hebrew: 'א. ב. ג.', 'hebrew-geresh': 'א׳ ב׳ ג׳', decimal: '1 2 3', parenthesis: '(1) (2) (3)', asterisk: 'כוכביות' } },
     { key: 'footnote-marker-superscript', label: 'הסימן בגוף הטקסט מוגבה' },
+    { key: 'footnote-run-on', label: 'הערה מתחילה בשורה שבה נגמרה הקודמת' },
     { key: 'footnote-reset-policy', label: 'המספור מתחיל מחדש', options: { section: 'בכל חלק', page: 'בכל עמוד', continuous: 'אף פעם' } },
     { key: 'footnote-separator-rule', label: 'קו מעל ההערות' },
     { key: 'fn-placement-mode', label: 'כשאין מקום להערה בעמוד', options: { 'same-page': 'היא נפתחת בעמוד של הסמן', 'body-first': 'היא עוברת לעמוד הבא' } },

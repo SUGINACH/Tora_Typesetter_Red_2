@@ -219,7 +219,7 @@ function layoutSequence(sequence, opts = {}) {
     } else indentSeg = false;
     const windowWrap = indent ? (indentSeg ? {
       widthAt: (li) => (li < 1 ? Math.max(40, maxWidthPx - opts.window.widthPx) : maxWidthPx)
-    } : null) : opts.window && !windowPreLines ? {
+    } : null) : opts.window && !windowPreLines && !hasBandFloat ? { // ליד תמונה באמצע הטור אין מילת פתיחה, ולכן גם אין שורות צרות בשבילה
       widthAt: (li) => (li < 2 ? Math.max(40, maxWidthPx - opts.window.widthPx) : maxWidthPx)
     } : null;
     // שורות החלון שנשברו כאן (C-06) — רק במקטע הראשון של הפסקה
@@ -229,7 +229,7 @@ function layoutSequence(sequence, opts = {}) {
       // (float/linesSpanned) — בעבר האובייקט המשולב היה חסר אותן, והגישה
       // אל wrap.float בשורת העוגן קרסה (הקוד הישן בדק linesSpanned=undefined
       // ⇒ הצף הושמט בשקט מהמלאי במקרה חלון+צף).
-      ? { float: floatWrap.float, linesSpanned: floatWrap.linesSpanned, widthAt: (li) => Math.min(floatWrap.widthAt(li), windowWrap.widthAt(li)) }
+      ? { float: floatWrap.float, gapPx: floatWrap.gapPx, linesSpanned: floatWrap.linesSpanned, widthAt: (li) => Math.min(floatWrap.widthAt(li), windowWrap.widthAt(li)) }
       : (floatWrap || windowWrap);
     // **T2.5 (band):** הרכבת החיתוכים מודעת-band — שורות וירטואליות זוג-זוג
     // (ימנית, שמאלית) מוצמדות לשורת-פלט אחת (mergeBandSubLine): קיבולת
@@ -466,13 +466,14 @@ function assembleLine(items, cut, maxWidthPx, wrap, opts, policy, sequence, line
   // imgW/imgL/gapPx; subSplit (מספר התיבות בתת-השורה הימנית) מוטבע
   // ב-mergeBandSubLine אחרי הצמדת הזוג.
   let floatBox = null;
-  const spanLimit = (wrap && wrap.band) ? (wrap.virtualLines || 0) : (wrap && Number.isFinite(wrap.linesSpanned) ? wrap.linesSpanned : 0);
+  // תמונה רחבה מדי לשני צדדים עומדת בצד ימין, ושורותיה נספרות כמו ליד כל תמונה בצד
+  const spanLimit = (wrap && wrap.band && !wrap.degenerate) ? (wrap.virtualLines || 0) : (wrap && Number.isFinite(wrap.linesSpanned) ? wrap.linesSpanned : 0);
   if (wrap && wrap.float && lineIdxInSeg < spanLimit) {
     if (wrap.band && !wrap.degenerate && wrap.bandBoxes) {
       const bb = wrap.bandBoxes;
       floatBox = { side: 'band', imgW: bb.imgW, imgL: bb.imgL, gapPx: bb.gapPx, right: { ...bb.right }, left: { ...bb.left }, subSplit: null };
     } else if (wrap.float.side === 'start' || wrap.float.side === 'end') {
-      floatBox = { side: wrap.float.side, imgW: round3(wrap.float.widthPx || 0) };
+      floatBox = { side: wrap.float.side, imgW: round3((wrap.float.widthPx || 0) + (wrap.gapPx || 0)) };
     }
   }
 
@@ -707,19 +708,19 @@ function extractFloats(items) {
 const BAND_GAP_PX = 8;
 const BAND_MIN_BOX_PX = 60;
 
-function bandConstraintOf(f, maxWidthPx, lineH) {
+function bandConstraintOf(f, maxWidthPx, lineH, gap) {
   const imgW = Math.max(0, f.widthPx || 0);
   const imgH = Math.max(0, f.heightPx || 0);
   const rows = Math.max(1, Math.ceil(imgH / lineH));
-  const avail = maxWidthPx - imgW - 2 * BAND_GAP_PX;
+  const avail = maxWidthPx - imgW - 2 * gap;
   const rightW = Math.ceil(avail / 2);
   const leftW = avail - rightW;
   if (!(rightW >= BAND_MIN_BOX_PX) || !(leftW >= BAND_MIN_BOX_PX)) {
     // נפילה מפורשת: הטור צר מדי לשתי רצועות — חד-צדדי + אבחון (לא שקט)
     return {
       band: true, degenerate: true,
-      float: { ...f, side: 'start' }, linesSpanned: rows,
-      widthAt: (li) => (li < rows ? Math.max(0, maxWidthPx - imgW) : maxWidthPx)
+      float: { ...f, side: 'start' }, linesSpanned: rows, gapPx: gap,
+      widthAt: (li) => (li < rows ? Math.max(0, maxWidthPx - imgW - gap) : maxWidthPx)
     };
   }
   const imgL = (maxWidthPx - imgW) / 2;
@@ -728,8 +729,8 @@ function bandConstraintOf(f, maxWidthPx, lineH) {
     float: f, linesSpanned: rows, virtualLines: rows * 2,
     bandBoxes: {
       imgL: Math.round(imgL * 1000) / 1000, imgW: Math.round(imgW * 1000) / 1000,
-      gapPx: BAND_GAP_PX,
-      right: { x: Math.round((imgL + imgW + BAND_GAP_PX) * 1000) / 1000, w: rightW },
+      gapPx: gap,
+      right: { x: Math.round((imgL + imgW + gap) * 1000) / 1000, w: rightW },
       left: { x: 0, w: leftW }
     },
     widthAt: (li) => (li < rows * 2 ? (li % 2 === 0 ? rightW : leftW) : maxWidthPx)
@@ -748,11 +749,12 @@ function wrapConstraintOf(floats, maxWidthPx, opts) {
   const imgH = f.heightPx || 0;
   const lineH = Number(opts.lineHeightPx) > 0 ? Number(opts.lineHeightPx) : (imgH || 1);
   // **T2.5:** band — אילוץ דו-תיבתי (ראה bandConstraintOf)
-  if (f.side === 'band') return bandConstraintOf(f, maxWidthPx, lineH);
+  const gap = Number(opts.imageTextGapPx) > 0 ? Number(opts.imageTextGapPx) : 0; // רווח בין התמונה לטקסט שלצידה
+  if (f.side === 'band') return bandConstraintOf(f, maxWidthPx, lineH, opts.imageTextGapPx == null ? BAND_GAP_PX : gap);
   const linesSpanned = Math.max(1, Math.ceil(imgH / lineH));
-  const reduced = Math.max(0, maxWidthPx - (f.widthPx || 0));
+  const reduced = Math.max(0, maxWidthPx - (f.widthPx || 0) - gap);
   return {
-    float: f, linesSpanned,
+    float: f, linesSpanned, gapPx: gap,
     widthAt: (li) => (li < linesSpanned ? reduced : maxWidthPx)
   };
 }

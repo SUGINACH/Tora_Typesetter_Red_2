@@ -36,6 +36,13 @@ function literalFamilyKeyOf(fam) {
   return fam;
 }
 
+/** הגופן של המילה הפותחת (first-word-font): אותו גופן שבו היא נמדדה. FrankReal הוא התפקיד 'window'
+ * (ב-PDF המשקל העבה שלו), כל גופן אחר הוא המפתח של עצמו, וריק הוא גופן הגוף. */
+function windowFontKeyOf(fam) {
+  const f = String(fam || '').trim();
+  return !f ? null : f === 'FrankReal' || f === 'FrankReal-Bold' ? 'window' : f;
+}
+
 /** **פרוסה 3 (§2.2 — זהות גופן מהמודל):** היפוך המיפוי לצורך הקרנה —
  * מפתח גופן (על שורות/מילים ב-PageModel) ⇒ שם משפחה לתצוגה. משפחה רשומה
  * היא המפתח עצמו; המפתחות הפונקציונליים ממופים למשפחה הקנונית שיצרה אותם
@@ -54,4 +61,4 @@ function familyOfFontKey(key) {
   return KEY_FAMILY[key] || key;
 }
 
-module.exports = { familyFontKeyOf, literalFamilyKeyOf, familyOfFontKey };
+module.exports = { familyFontKeyOf, literalFamilyKeyOf, familyOfFontKey, windowFontKeyOf };

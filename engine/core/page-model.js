@@ -624,6 +624,7 @@ function placeLine(pl, srcLine, where) {
       ...(wd.baselineY != null ? { baselineY: r2(wd.baselineY) } : {}),
       ...(wd.color != null ? { color: wd.color } : {}),
       ...(wd.mk ? { mk: true } : {}),
+      ...(wd.win ? { win: true } : {}), // מילה פותחת בגופן שאינו FrankReal
       // **P1 (D-107ג — מילת-תמונה):** הדגל עולה למודל — המקרינים (DOM/PDF/
       // HTML) מדלגים על ציור הטקסט; הדיו הוא התמונה עצמה. המילה נשמרת
       // לגיאומטריה (page-model אוכל את x/w לתיבת התמונה) ולחשבונאות.

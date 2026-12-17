@@ -173,6 +173,30 @@ function matchBlockStyle(line, styles) {
 }
 
 /**
+ * trigger.hidePrefix: סימן הפתיחה («ציטוט:») רק בוחר את הסגנון ואינו מודפס. כבוי כברירת מחדל.
+ * @returns {{style, blk}|null} — הפסקה בלי הסימן. פסקה שאין בה דבר מלבד הסימן נשארת כמו שהיא.
+ */
+function hideLinePrefix(blk, flat, styles) {
+  if (!blk || !Array.isArray(blk.items) || !(styles || []).some((st) => st.trigger && st.trigger.hidePrefix === true)) return null;
+  const m = matchBlockStyle(flat, styles), prefix = m && m.style.trigger.hidePrefix === true && m.style.trigger.linePrefix;
+  const it = blk.items[0];
+  if (!prefix || it.kind !== 'text' || !it.payload || !Array.isArray(it.payload.runs)) return null;
+  const full = it.payload.runs.map((r) => String(r.text == null ? '' : r.text)).join('');
+  const cut = prefix.length + /^\s*/.exec(full.slice(prefix.length))[0].length;
+  if (!full.startsWith(prefix) || cut >= full.length) return null;
+  const runs = [];
+  let left = cut, at = 0;
+  for (const r of it.payload.runs) {
+    const text = String(r.text == null ? '' : r.text).slice(left);
+    left = Math.max(0, left - String(r.text == null ? '' : r.text).length);
+    if (text) runs.push({ ...r, text, sourceStart: at, sourceEnd: (at += text.length) });
+  }
+  const sr = it.sourceRange;
+  const first = { ...it, id: `${it.id}#p`, payload: { ...it.payload, runs }, ...(sr ? { sourceRange: { start: sr.start + cut, end: sr.end } } : {}) };
+  return { style: m.style, blk: { ...blk, items: [first, ...blk.items.slice(1)] } };
+}
+
+/**
  * סגנוני inline תואמים לשורה (כמה סגנונות יכולים לתפוס טווחים שונים;
  * טווח חופף — הראשון בהצהרה זוכה; שאר נפסלים לאותו טווח).
  * @returns {Array<{styleId, ranges}>}
@@ -230,7 +254,7 @@ function inlineSizeFactor(styleSpec, bodySizePt) {
 }
 
 module.exports = {
-  matchBlockStyle, matchInlineStyles, matchTriggerSpec, inlineRanges,
+  matchBlockStyle, hideLinePrefix, matchInlineStyles, matchTriggerSpec, inlineRanges,
   inlineRangesWithDelims, isPureInlineMarkerStyle, findNonOverlappingInlineMarkers,
   CustomStyleCounters, inlineSizeFactor
 };

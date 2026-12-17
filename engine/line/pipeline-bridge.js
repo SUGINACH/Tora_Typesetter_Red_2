@@ -431,6 +431,7 @@ function layoutModelBlock(blk, spec) {
     // **C-06 / D-147:** פסקאות (גוף, הערות, הערות סיום) — פיזור המילים בתוך
     // הפסקה במספר שורות קבוע; כותרות ושורות מבניות — ללא שינוי.
     redistribute: spec.kind === 'paragraph',
+    imageTextGapPx: Number(settings['image-text-gap-px']) || 0,
     ...(spec.lastLineFill ? { lastLineFill: spec.lastLineFill } : {}), // פסקאות הגוף בלבד (core/pipeline)
     // **Iteration-003 (מילת-חלון):** רוחב החלון מה-pipeline (פרופיל IMUD)
     // — השורות 0–1 נשברות ברוחב מוקטן והמילה מסומנת על שורה 0.

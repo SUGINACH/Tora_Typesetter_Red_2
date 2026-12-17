@@ -567,8 +567,10 @@ function createApp(doc, opts = {}) {
     }
     if (!opts.imudLibrary || typeof opts.imudLibrary.loadFontStack !== 'function') return;
     const seen = new Set();
-    for (const k of FONT_SETTING_KEYS) {
-      const v = settings[k];
+    // גם גופנים שנכתבו בתוך הטקסט («<שם הגופן>… </>») או בסגנון מותאם: בלי טעינה הם נמדדים בגופן אחר
+    const styleFonts = (String(settings._customStyles || '').match(/"fontName"\s*:\s*"[^"]+"/g) || []).map((m) => m.replace(/^.*:\s*"|"$/g, ''));
+    const tagFonts = new Set([...String(text || '').matchAll(/<([^<>/{};\n][^<>{};\n]{0,94})>/g)].map((m) => m[1].trim()));
+    for (const v of [...FONT_SETTING_KEYS.map((k) => settings[k]), ...styleFonts, ...tagFonts]) {
       if (!v || seen.has(v)) continue;
       seen.add(v);
       if (localFonts.has(v)) { await localFonts.ensureRegistered(v); continue; } // קובץ שהמשתמש הוסיף קודם לספרייה ולתחליפים
@@ -639,7 +641,7 @@ function createApp(doc, opts = {}) {
       store.setMany({
         _customStyles: bundle && bundle.styles.length ? JSON.stringify(bundle.styles.map(s => ({
           id: s.id, name: s.name, trigger: s.trigger, layoutMode: s.layoutMode,
-          style: s.style, counter: s.counter, linkedOrnaments: s.linkedOrnaments
+          style: s.style, counter: s.counter, linkedOrnaments: s.linkedOrnaments, infoBox: s.infoBox
         }))) : undefined,
         _customPages: bundle && bundle.pages.length ? JSON.stringify({ pages: bundle.pages }) : undefined
       }, 'extensions'); // **פער 2 (S6.1):** הרחבות הן חלק מההגדרות — נשמרות גם כן

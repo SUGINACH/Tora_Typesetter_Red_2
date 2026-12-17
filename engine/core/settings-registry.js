@@ -44,7 +44,7 @@ const registry = [
   K('margin-bottom-px', 'number', 20, P.GRID, 'rng-margin-bottom', ['layout/page-templates'], 'fx:margin-bottom'),
   K('binding-offset-px', 'number', 0, P.GRID, 'rng-binding-offset', ['layout/page-templates'], 'fx:binding', { note: 'שולי תפירה א־סימטריים recto/verso' }),
   K('h2-top-offset', 'number', 229, P.GRID, 'rng-h2-top-offset', ['layout/page-templates'], 'fx:h2-top-offset', { note: 'PT-05: מרחק עליון נפרד H2' }),
-  K('column-divider-style', 'enum', 'none', P.GRID, 'sel-col-divider', ['decoration/dividers'], 'fx:col-divider', { enum: ['none', 'thin', 'dashed', 'double'], note: 'גובה = Math.min(שני הטורים) − 8px' }),
+  K('column-divider-style', 'enum', 'none', P.GRID, 'sel-col-divider', ['decoration/dividers'], 'fx:col-divider', { enum: ['none', 'thin', 'dashed', 'double'], note: 'מראש האותיות של השורה הראשונה עד קו הבסיס של האחרונה; נעצר בכותרת רחבה וממשיך מתחתיה' }),
   K('page-num-format', 'enum', 'hebrew', P.GRID, 'sel-page-num-format', ['decoration/folio'], 'fx:folio-format', { enum: ['hebrew', 'decimal', 'daf-hebrew', 'gematria'], note: 'F-J2 (30.11, T4.2): גימטריא נוספה ל-enum — ערך קנוני עובד של ערכות IMUD שפעל עד כה דרך ענף ברירת המחדל ב-folio.js (D-108); כעת מוצהר ומאומת בייבוא/ברישום' }),
   // **D-118 (30.11 — הכרעת משתמש #1: "מיספור עמודים\הערות עם\ללא גרשיים, אלו
   // 2 אפשרויות לבחירה בלוח ההגדרות. ברירת מחדל = ללא גרשיים"):** גרש במספור
@@ -212,7 +212,7 @@ const registry = [
   K('footnote-marker-style', 'enum', 'hebrew', P.NOTES, 'sel-fn-marker', ['notes/markers'], 'fx:fn-marker', { enum: ['hebrew', 'hebrew-geresh', 'parenthesis', 'asterisk', 'decimal'], note: "Iteration-003: 'hebrew' = גימטריה+מפריד (כמו המקור — markerWord); 'hebrew-geresh' = מוסכמת הגיליון (בחירה מפורשת)" }),
   // **D-02 (N-6, D-124ד):** סמן ההערה — כתב עילי, וגודל נפרד לסמן בגוף ולסמן ברשימת
   // ההערות. מקור יחיד: typography/note-marker-style. ברירות המחדל = הפלט הקיים.
-  K('footnote-marker-superscript', 'bool', false, P.NOTES, 'chk-fn-marker-sup', ['core/materialize', 'output/pagemodel-dom-renderer'], 'fx:fn-marker-sup', { note: 'D-02 / N-6: סמן ההערה בגוף בכתב עילי — מוגבה ב-0.35em של גודל הגוף, בתצוגה וב-PDF; כבוי = על קו הבסיס, כמו היום' }),
+  K('footnote-marker-superscript', 'bool', true, P.NOTES, 'chk-fn-marker-sup', ['core/materialize', 'output/pagemodel-dom-renderer'], 'fx:fn-marker-sup', { note: 'D-02 / N-6: סמן ההערה בגוף בכתב עילי — מוגבה ב-0.35em של גודל הגוף, בתצוגה וב-PDF; כבוי = על קו הבסיס' }),
   K('footnote-marker-body-size-pt', 'number', 8, P.NOTES, 'rng-fn-marker-body-size', ['line/line-items', 'core/materialize'], 'fx:fn-marker-body-size', { min: 5, max: 16, step: 0.5, note: 'D-02 / N-6: גודל הסמן בגוף הטקסט (pt) — note-marker-size של המקור (8); נמדד לפני השבירה. עד D-02 — f-note-body-size-pt שלא היה ברישום (נפילה ל-8)' }),
   K('footnote-marker-list-size-pt', 'number', 0, P.NOTES, 'rng-fn-marker-list-size', ['layout/notes-model', 'core/materialize'], 'fx:fn-marker-list-size', { min: 0, max: 16, step: 0.5, note: 'D-02 / N-6: גודל הסמן ברשימת ההערות (pt); 0 = כמו גוף ההערה, כמו היום. הסמן וגוף ההערה באותה שורה' }),
   K('footnote-reset-policy', 'enum', 'section', P.NOTES, 'sel-fn-reset', ['notes/markers'], 'fx:fn-reset', { enum: ['continuous', 'page', 'section', 'part'], note: 'S4.26 (דיווח משתמש 05.11): ברירת המחדל איפוס פר-פרק (section/siman) — לא פר-עמוד' }),
@@ -227,7 +227,9 @@ const registry = [
   // שבה הסתיימה קודמתה, בהיסק מרוחב שורתה האחרונה הטבעי + רווח כפול (2×spaceW).
   // מקור אמת אחד — repackNoteLane (notes-model) — לתקציב הגובה ולהקרנה כאחד.
   // ברירת המחדל false שומרת את ההיום: כל הערה פותחת שורה משלה.
-  K('footnote-run-on', 'bool', false, P.NOTES, 'chk-fn-run-on', ['layout/notes-model', 'layout/footnote-budget', 'layout/dp-planner', 'core/materialize'], 'fx:fn-run-on', { note: 'D-12ג / N-3 / D-156(4): הערות רציפות — ההערה הבאה נפתחת בשורה שבה הסתיימה קודמתה (היסק = רוחב השורה האחרונה הטבעי + רווח כפול); המשכי פיצול פותחים שורה משלהם; חיבור לא חוצה עמוד. כבוי = כל הערה פותחת שורה משלה, כמו היום' }),
+  K('footnote-run-on', 'bool', true, P.NOTES, 'chk-fn-run-on', ['layout/notes-model', 'layout/footnote-budget', 'layout/dp-planner', 'core/materialize'], 'fx:fn-run-on', { note: 'D-12ג / N-3 / D-156(4): הערות רציפות — ההערה הבאה נפתחת בשורה שבה הסתיימה קודמתה (היסק = רוחב השורה האחרונה הטבעי + רווח כפול); המשכי פיצול פותחים שורה משלהם; חיבור לא חוצה עמוד. כבוי = כל הערה פותחת שורה משלה' }),
+  K('footnote-last-line', 'enum', 'fill', P.NOTES, 'sel-fn-last-line', ['core/materialize', 'layout/note-lane-fill'], 'fx:fn-last-line', { enum: ['fill', 'right'], note: 'הערות רציפות: השורה האחרונה של כל ההערות שבעמוד. fill = מיושרת לשני הצדדים כשאפשר, בגבולות של מילוי השורה האחרונה בגוף' }),
+  K('footnote-rule-gap-px', 'number', 8, P.NOTES, 'rng-fn-rule-gap', ['layout/footnote-budget', 'core/materialize'], 'fx:fn-rule-gap', { min: 0, max: 30, note: 'הרווח שבין הקו המפריד להערות. העמוד מוותר עליו רק כשבגללו שורה או הערה היו עוברות לעמוד הבא' }),
   // מערכת הערות שנייה בתחתית אותו עמוד: הערה שנפתחת במילת הפתיחה («[מקור: …]») — engine/notes/series.js
   K('fn2-enabled', 'bool', false, P.NOTES, 'chk-fn2', ['notes/series', 'core/pipeline', 'layout/footnote-budget', 'layout/dp-planner', 'core/materialize'], 'fx:fn2', { note: 'שתי מערכות הערות בתחתית העמוד: «מקורות» בנפרד מההערות, עם מספור, גופן וקו משלהן. פועל כשההערות בתחתית העמוד' }),
   K('fn2-prefix', 'string', 'מקור:', P.NOTES, 'inp-fn2-prefix', ['notes/series'], 'fx:fn2-prefix', { note: 'הערה שנפתחת במילה זו שייכת למערכת השנייה. המילה אינה מודפסת' }),
@@ -279,6 +281,9 @@ const registry = [
   K('runt-min-width-pct', 'number', 20, P.QUALITY, 'rng-runt-min', ['typography/protectors'], 'fx:runt-min', { min: 20, max: 80 }),
   K('balance-chapter-end', 'enum', 'balance', P.QUALITY, 'sel-balance-chapter', ['layout/balancing', 'core/pipeline'], 'fx:balance-chapter', { enum: ['balance', 'stretch', 'natural'], note: 'REQUIRE: מנגנון מלא (שוחזר מ‑Green, REQ-BAL-03); נצרך בפועל ב‑pipeline בסוף כל חלק' }),
   K('allow-terminal-residual-fallback', 'bool', true, P.QUALITY, 'chk-terminal-residual', ['layout/dp-planner'], 'fx:terminal-residual', { note: 'שוחזר מ‑Green (REQ-BAL-04)' }),
+  // הטורים שמעל כותרת רחבה באמצע העמוד (כותרת 3) נגמרים באותו גובה
+  K('image-text-gap-px', 'number', 10, P.TYPO, 'rng-image-text-gap', ['line/line-model'], 'fx:image-text-gap', { min: 0, max: 40, note: 'הרווח בין תמונה לבין הטקסט שלצידה, בצד הפסקה ובאמצע הטור' }),
+  K('band-balance', 'bool', true, P.QUALITY, 'chk-band-balance', ['layout/dp-planner'], 'fx:band-balance', { note: 'פסקה בטור הקצר נפתחת לעוד שורה ברווחי מילים, או שהשורות מתרווחות ומצטופפות בגבולות המותרים; גובה העמוד אינו משתנה' }),
   K('imbalance-max-delta-px', 'number', 5, P.QUALITY, 'rng-imbalance-max', ['layout/balancing'], 'fx:imbalance-max'),
   // **M2 (13.12 — איזון שאריות, D-196):** סולם אחד לשארית סוף פרק ולשארית מעל פס
   // טור אחד: זיהוי → הידוק → הרחבה → איזון במקום → אבחון מוצהר. ברירת המחדל
@@ -355,7 +360,7 @@ const registry = [
     K(`toc-detail-level-${lvl}-font`, 'font', '', P.TOC, (lvl === 1 || lvl === 7) ? null : `sel-dtoc-l${lvl}-font`, ['decoration/toc-builder'], (lvl === 1 || lvl === 7) ? null : `fx:dtoc-l${lvl}-font`, { ...((lvl === 1 || lvl === 7) ? { internal: true } : {}), note: (lvl === 1 || lvl === 7) ? `D-173: מוסתר בלוח — תוכן מפורט כולל רמות 2–6 בלבד (רמה ${lvl} מסוננת); נשמר לתאימות ייבוא` : `D-11 / T-5: ריק = גופן הכותרת ברמה ${lvl} (heading-${lvl}-font), כמו היום` }),
   ]),
   // ---- מפתחות בסוף הספר ---- כבויים כברירת מחדל; נבנים אחרי כל העמודים ואינם מזיזים דבר
-  K('index-sources-enabled', 'bool', false, P.TOC, 'chk-index-sources', ['index/book-index'], 'fx:index-sources', { note: 'מפתח מקורות בסוף הספר: תנ״ך, ש״ס, רמב״ם ושולחן ערוך, בסדר הספרים. דף בלי שם מסכת אינו נרשם' }),
+  K('index-sources-enabled', 'bool', false, P.TOC, 'chk-index-sources', ['index/book-index'], 'fx:index-sources', { note: 'מפתח מקורות בסוף הספר: תנ״ך, משנה, ש״ס, רמב״ם ושולחן ערוך, בסדר הספרים. דף בלי שם מסכת אינו נרשם' }),
   K('index-subjects-enabled', 'bool', false, P.TOC, 'chk-index-subjects', ['index/book-index'], 'fx:index-subjects', { note: 'מפתח עניינים בסוף הספר לפי א״ב: כותרות הספר והערכים שנרשמו' }),
   K('index-subjects-headings', 'enum', 'h2', P.TOC, 'sel-index-headings', ['index/book-index'], 'fx:index-headings', { enum: ['none', 'h2', 'h3', 'h2-h3'], note: 'אילו כותרות נכנסות למפתח העניינים' }),
   K('index-subjects-terms', 'string', '', P.TOC, 'inp-index-terms', ['index/book-index'], 'fx:index-terms', { multiline: true, note: 'ערך בכל שורה. צורות נוספות אחרי סימן שווה, למשל: מוקצה = מוקצות, המוקצים' }),
@@ -365,6 +370,10 @@ const registry = [
 
   // **D-11 (T-5) + D-154:** סגנון כותרת עמודי התוכן («תוכן עניינים כללי/מפורט») — «כמו H2»
   // כברירת מחדל: גופן ריק = גופן ה-H2, ‏17pt.
+  // aligned = כל השורות בין שני גבולות וחלק ארוך נמשך לעמוד הבא; stair = הפריסה של RED המקורי
+  K('toc-layout', 'enum', 'aligned', P.TOC, 'sel-toc-layout', ['decoration/toc-flow', 'decoration/toc-builder', 'layout/structural-stamps'], 'fx:toc-layout', { enum: ['aligned', 'stair'], note: 'פריסת הסגנון המקורי (classic) של תוכן העניינים' }),
+  K('toc-number-font', 'font', '', P.TOC, 'sel-toc-number-font', ['decoration/toc-flow'], 'fx:toc-number-font', { note: 'הגופן של מספרי העמודים בתוכן העניינים; ריק = כמו השורה' }),
+  K('toc-number-color', 'color', '#707070', P.TOC, 'inp-toc-number-color', ['decoration/toc-flow'], 'fx:toc-number-color', { note: 'הצבע של מספרי העמודים בתוכן העניינים; ריק = כמו הטקסט' }),
   K('toc-title-font', 'font', '', P.TOC, 'sel-toc-title-font', ['decoration/toc-builder'], 'fx:toc-title-font', { note: 'D-11 / D-154: ריק = כמו H2 (heading-2-font). עד D-154 — גופן הגוף' }),
   K('toc-title-size-pt', 'number', 17, P.TOC, 'rng-toc-title-size', ['decoration/toc-builder'], 'fx:toc-title-size', { min: 8, max: 48, note: 'D-11 / D-154: גודל כותרת עמודי התוכן (pt); 17 = גודל ה-H2' }),
 

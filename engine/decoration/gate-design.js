@@ -20,7 +20,7 @@ const { isImudProfile } = require('../layout/page-templates'); // **C-09 / D-131
  */
 
 const { GEO } = require('../core/imud-geometry');
-const { shaarArtOf, planShaarArt } = require('./shaar-art');
+const { shaarArtOf, planShaarArt, placeDivider } = require('./shaar-art');
 
 /** המרווח שמתחת לנושא עד לעיטור, כמו במיקום המכויל של שורת נושא אחת. */
 const GATE_ORNAMENT_GAP = 9.7;
@@ -59,7 +59,9 @@ function planGateDesign(page, settings) {
           ? 'imud:divider:' + subDiv : subDiv)
         : 'shaar-wave';
       dec({ x: 175.7, y: subBlock.yTop - 40.8, w: 140, h: 25, kind: 'shaar-divider', kindStyle: style });
-    }
+      // הקו שנבחר כבר עומד כאן במקום הגל, ואין צורך בקו שני בתחתית העמוד
+      if (page.decorations) page.decorations = page.decorations.filter((x) => !/^shaar-div-/.test(x.slot || ''));
+    } else placeDivider(page);
   } else if (page.type === 'shaar-back') {
     dec({ x: 0, y: 0, w: 0.45 * GEO.PAGE_W, h: GEO.PAGE_H, kind: 'shaar-panel', kindStyle: 'rect:#F4F4F4' });
   } else if (page.type === 'shaar-main') {

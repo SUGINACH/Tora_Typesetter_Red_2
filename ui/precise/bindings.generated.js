@@ -154,7 +154,7 @@ const BINDINGS = [
     "min": null,
     "max": null,
     "step": null,
-    "note": "גובה = Math.min(שני הטורים) − 8px"
+    "note": "מראש האותיות של השורה הראשונה עד קו הבסיס של האחרונה; נעצר בכותרת רחבה וממשיך מתחתיה"
   },
   {
     "id": "page-num-format",
@@ -2470,12 +2470,12 @@ const BINDINGS = [
     "panelKey": "NOTES",
     "labelHe": "סמן הערה בגוף — כתב עילי",
     "type": "bool",
-    "def": false,
+    "def": true,
     "enum": null,
     "min": null,
     "max": null,
     "step": null,
-    "note": "D-02 / N-6: סמן ההערה בגוף בכתב עילי — מוגבה ב-0.35em של גודל הגוף, בתצוגה וב-PDF; כבוי = על קו הבסיס, כמו היום"
+    "note": "D-02 / N-6: סמן ההערה בגוף בכתב עילי — מוגבה ב-0.35em של גודל הגוף, בתצוגה וב-PDF; כבוי = על קו הבסיס"
   },
   {
     "id": "footnote-marker-body-size-pt",
@@ -2616,12 +2616,43 @@ const BINDINGS = [
     "panelKey": "NOTES",
     "labelHe": "הערות רציפות — הערה הבאה בהמשך הקודמת (run-on)",
     "type": "bool",
-    "def": false,
+    "def": true,
     "enum": null,
     "min": null,
     "max": null,
     "step": null,
-    "note": "D-12ג / N-3 / D-156(4): הערות רציפות — ההערה הבאה נפתחת בשורה שבה הסתיימה קודמתה (היסק = רוחב השורה האחרונה הטבעי + רווח כפול); המשכי פיצול פותחים שורה משלהם; חיבור לא חוצה עמוד. כבוי = כל הערה פותחת שורה משלה, כמו היום"
+    "note": "D-12ג / N-3 / D-156(4): הערות רציפות — ההערה הבאה נפתחת בשורה שבה הסתיימה קודמתה (היסק = רוחב השורה האחרונה הטבעי + רווח כפול); המשכי פיצול פותחים שורה משלהם; חיבור לא חוצה עמוד. כבוי = כל הערה פותחת שורה משלה"
+  },
+  {
+    "id": "footnote-last-line",
+    "control": "sel-fn-last-line",
+    "panel": "הערות שוליים וסיום",
+    "panelKey": "NOTES",
+    "labelHe": "הערות רציפות — השורה האחרונה",
+    "type": "enum",
+    "def": "fill",
+    "enum": [
+      "fill",
+      "right"
+    ],
+    "min": null,
+    "max": null,
+    "step": null,
+    "note": "הערות רציפות: השורה האחרונה של כל ההערות שבעמוד. fill = מיושרת לשני הצדדים כשאפשר, בגבולות של מילוי השורה האחרונה בגוף"
+  },
+  {
+    "id": "footnote-rule-gap-px",
+    "control": "rng-fn-rule-gap",
+    "panel": "הערות שוליים וסיום",
+    "panelKey": "NOTES",
+    "labelHe": "רווח בין קו ההפרדה להערות (px)",
+    "type": "number",
+    "def": 8,
+    "enum": null,
+    "min": 0,
+    "max": 30,
+    "step": null,
+    "note": "הרווח שבין הקו המפריד להערות. העמוד מוותר עליו רק כשבגללו שורה או הערה היו עוברות לעמוד הבא"
   },
   {
     "id": "fn2-enabled",
@@ -3045,6 +3076,34 @@ const BINDINGS = [
     "max": null,
     "step": null,
     "note": "שוחזר מ‑Green (REQ-BAL-04)"
+  },
+  {
+    "id": "image-text-gap-px",
+    "control": "rng-image-text-gap",
+    "panel": "טיפוגרפיה וגוף הטקסט",
+    "panelKey": "TYPO",
+    "labelHe": "רווח בין תמונה לטקסט שלצידה (px)",
+    "type": "number",
+    "def": 10,
+    "enum": null,
+    "min": 0,
+    "max": 40,
+    "step": null,
+    "note": "הרווח בין תמונה לבין הטקסט שלצידה, בצד הפסקה ובאמצע הטור"
+  },
+  {
+    "id": "band-balance",
+    "control": "chk-band-balance",
+    "panel": "איכות עימוד",
+    "panelKey": "QUALITY",
+    "labelHe": "איזון הטורים שמעל כותרת רחבה",
+    "type": "bool",
+    "def": true,
+    "enum": null,
+    "min": null,
+    "max": null,
+    "step": null,
+    "note": "פסקה בטור הקצר נפתחת לעוד שורה ברווחי מילים, או שהשורות מתרווחות ומצטופפות בגבולות המותרים; גובה העמוד אינו משתנה"
   },
   {
     "id": "imbalance-max-delta-px",
@@ -4135,7 +4194,7 @@ const BINDINGS = [
     "min": null,
     "max": null,
     "step": null,
-    "note": "מפתח מקורות בסוף הספר: תנ״ך, ש״ס, רמב״ם ושולחן ערוך, בסדר הספרים. דף בלי שם מסכת אינו נרשם"
+    "note": "מפתח מקורות בסוף הספר: תנ״ך, משנה, ש״ס, רמב״ם ושולחן ערוך, בסדר הספרים. דף בלי שם מסכת אינו נרשם"
   },
   {
     "id": "index-subjects-enabled",
@@ -4226,6 +4285,51 @@ const BINDINGS = [
     "max": null,
     "step": null,
     "note": "ריק = הגופן של רמה 3 בתוכן העניינים"
+  },
+  {
+    "id": "toc-layout",
+    "control": "sel-toc-layout",
+    "panel": "תוכן העניינים",
+    "panelKey": "TOC",
+    "labelHe": "תוכן עניינים — פריסת הסגנון המקורי",
+    "type": "enum",
+    "def": "aligned",
+    "enum": [
+      "aligned",
+      "stair"
+    ],
+    "min": null,
+    "max": null,
+    "step": null,
+    "note": "פריסת הסגנון המקורי (classic) של תוכן העניינים"
+  },
+  {
+    "id": "toc-number-font",
+    "control": "sel-toc-number-font",
+    "panel": "תוכן העניינים",
+    "panelKey": "TOC",
+    "labelHe": "תוכן עניינים — גופן מספרי העמודים (ריק = כמו השורה)",
+    "type": "font",
+    "def": "",
+    "enum": null,
+    "min": null,
+    "max": null,
+    "step": null,
+    "note": "הגופן של מספרי העמודים בתוכן העניינים; ריק = כמו השורה"
+  },
+  {
+    "id": "toc-number-color",
+    "control": "inp-toc-number-color",
+    "panel": "תוכן העניינים",
+    "panelKey": "TOC",
+    "labelHe": "תוכן עניינים — צבע מספרי העמודים",
+    "type": "color",
+    "def": "#707070",
+    "enum": null,
+    "min": null,
+    "max": null,
+    "step": null,
+    "note": "הצבע של מספרי העמודים בתוכן העניינים; ריק = כמו הטקסט"
   },
   {
     "id": "toc-title-font",
