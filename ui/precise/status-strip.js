@@ -224,7 +224,6 @@ function buildStatusStrip(doc, opts) {
       if (info.engineVersion) tip.push(i18n.tF('גרסת נכסים: {info.engineVersion}', { 'info.engineVersion': info.engineVersion }));
       runInfo.title = tip.join('\n');
     },
-    /** הודעה חולפת (8 שניות) — ייבוא, סירוב פורמט, החלת המלצה. */
     /** **T1.2 (30.11):** מונה אבחוני הקרנה גלוי — pmr-* מהעמודים שרוכמו
      * בעימוד הנוכחי (דה-דופליקציה לפי kind+זהות). count=0 ⇒ הצ'יפ מוסתר.
      * detail — סיכום ל-tooltip (סוגים ופירוט מקוצר). */
@@ -236,11 +235,12 @@ function buildStatusStrip(doc, opts) {
       diag.chip.title = String(detail || i18n.t('אבחוני pmr-* מהמקרין — ראה דוח בדיקה/ייצוא'));
       diag.chip.classList.add('chip--warn');
     },
-    setNotice(text) {
+    /** הודעה חולפת — סירוב פורמט, החלת המלצה; סיכום ייבוא נשאר יותר, כי יש בו אזהרות. */
+    setNotice(text, ms = 8000) {
       notice.textContent = String(text != null ? text : '');
       notice.classList.toggle('chip--notice-on', !!text);
       if (noticeTimer != null) clearTimeout(noticeTimer);
-      if (text) noticeTimer = setTimeout(() => { notice.textContent = ''; notice.classList.remove('chip--notice-on'); noticeTimer = null; }, 8000);
+      if (text) noticeTimer = setTimeout(() => { notice.textContent = ''; notice.classList.remove('chip--notice-on'); noticeTimer = null; }, ms);
     }
   };
 }

@@ -62,6 +62,9 @@ class PdfBuilder {
   }
 }
 
+/** רקע עמוד ותיבה מלאה: מצוירים לפני הטקסט, אחרת הם מכסים אותו. */
+const isUnderText = (d) => !!(d && Array.isArray(d.pdfOps) && (Number(d.zOrder) < 0 || (d.kind === 'custom-box' && d.ink && d.ink.color)));
+
 function escapePdfText(s) {
   return String(s).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
 }
@@ -448,6 +451,7 @@ function writePdf(opts) {
   const contents = pages.map((pg) => {
     const ops = [];
     if (outScale) ops.push(`q ${scS.toFixed(6)} 0 0 ${scS.toFixed(6)} ${round2(scDx)} ${round2(scDy)} cm`);
+    for (const d of (pg.decorations || [])) if (isUnderText(d)) ops.push('q', ...d.pdfOps, 'Q');
     // **עיצובי שערים מרוסטרים — רקע לפני כל דיו אחר:** התמונה מצוירת ראשונה
     // (מתחת לטקסט ולעיטורים) בתיבת העיטור בדיוק (px→pt, היפוך y) — אותה
     // גיאומטריה כמו ה-DOM (תיבת העיטור המוחלטת).
@@ -866,7 +870,7 @@ function writePdf(opts) {
     // חף-תלויות ואוסף אובייקטים בלבד). תמונות רסטר אינן מצוירות כאן (מתועד).
     if (pg.decorations && pg.decorations.length) {
       for (const d of pg.decorations) {
-        if (d && d.raster) continue; // רוסטר כבר צויר למעלה — אין כפילות דיו
+        if (d && (d.raster || isUnderText(d))) continue; // כבר צויר למעלה, מתחת לטקסט — אין כפילות דיו
         const of = d.glyph && extraByKeys.get(PDF_KEY);
         if (of) ops.push(...glyphPdfOps(d.glyph, pg.height, of.name, of.font.cidOf(d.glyph.char)));
         else if (Array.isArray(d.pdfOps)) ops.push(...d.pdfOps);

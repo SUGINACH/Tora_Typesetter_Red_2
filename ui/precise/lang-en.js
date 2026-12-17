@@ -1111,6 +1111,8 @@ const EN = {
   'השמירה נכשלה: {err}': 'Saving failed: {err}',
   'נשמר: {path}': 'Saved: {path}',
   'השמירה בוטלה.': 'Saving was cancelled.',
+  'במסמך יש {n} שורות קצרות שכולן מודגשות, למשל: {names}.\nלהפוך אותן לכותרות משנה?': 'The document has {n} short lines that are entirely bold, for example: {names}.\nMake them subheadings?',
+  '{n} שורות מודגשות נעשו כותרות משנה.': '{n} bold lines became subheadings.',
   'השמירה האוטומטית לשחזור נכשלה: {err}': 'Automatic recovery save failed: {err}',
   'הספר מהפעם הקודמת': 'the book from last time',
   'גופנים: {n} הוחלפו': 'Fonts: {n} replaced',
