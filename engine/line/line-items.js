@@ -37,7 +37,7 @@ const { fnMarkerBodySizePt, fnMarkerRisePx, fnMarkerShown } = require('../typogr
 
 const { measureItem, familyWidthProfileOf } = require('../typography/measure-api');
 const fontResolver = require('../typography/font-resolver');
-const { splitWordsOfRun } = require('./breaks');
+const { splitWordsOfRun, noBreakAfter } = require('./breaks');
 
 /** פתרון סגנון פריט — מקור יחיד (הועבר לכאן בשלב 4 מקטע ב׳ כדי לנתק תלות
  * מעגלית measure-model ⇄ line-items): מזהי גופן לפי ריצה (מה-resolver), גודל
@@ -250,9 +250,14 @@ function buildContainerSequence(cont, ctx = {}, opts = {}) {
   applyMarkerJoins(boxes, env);
   const out = [];
   let prev = null;
+  // no-break-phrases: הרווח שבתוך ביטוי («רבי עקיבא», «סימן לז») מסומן noBreak. הוא נשאר רווח רגיל, נמתח ביישור כמו כל רווח, ורק אין שוברים בו שורה
+  const tiePhrases = settings['no-break-phrases'] === true;
+  const wordText = (b) => b.word.fragments.map((f) => f.text).join('');
   for (const b of boxes) {
     if (prev && !b.joinedToPrev) {
-      out.push(glueItemFor(prev, b, env));
+      const glue = glueItemFor(prev, b, env);
+      if (tiePhrases && prev.word && b.word && noBreakAfter(wordText(prev), wordText(b))) glue.noBreak = true;
+      out.push(glue);
     } else if (prev && b.joinedToPrev) {
       out.push(internalGlueFor(prev, b, env));
       out.push({

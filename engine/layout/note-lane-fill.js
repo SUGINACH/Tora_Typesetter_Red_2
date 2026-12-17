@@ -51,7 +51,7 @@ function fillChain(chain, widthPx, opts, prefixOf, isLive) {
         const live = isLive(it.note.noteWords[w]);
         const own = opened ? [] : pre;
         const ink = own.reduce((s, v) => s + v, 0) + (live ? row.wordW[w - row.wFrom] : 0);
-        units.push({ ni, w, ink, inner: own.length - (live ? 0 : 1), width: row.wordW[w - row.wFrom], lead: live || own.length ? (opened || !ni ? 1 : opts.gapSpaces) : 0 });
+        units.push({ ni, w, ink, inner: own.length - (live ? 0 : 1), width: row.wordW[w - row.wFrom], lead: live || own.length ? (opened || !ni ? 1 : opts.gapSpaces) : 0, tied: !!(it.note.noBreakAt && it.note.noBreakAt[w]) });
         opened = true;
       }
     }
@@ -95,6 +95,7 @@ function fillChain(chain, widthPx, opts, prefixOf, isLive) {
         for (let b = a + 1; b <= N; b++) {
           const r = ratioOf(a, b);
           if (r < opts.min - 1e-9) break;
+          if (b < N && units[b].tied) continue; // אין שוברים שורה בתוך ביטוי (no-break-phrases)
           if (end ? (b !== N || r > opts.max + 1e-9) : (b === N || r > cap + 1e-9)) continue;
           const d = r >= 1 ? (r - 1) / (opts.max - 1) : (1 - r) / (1 - opts.min), c = sofar + d * d;
           if (!next.has(b) || c < next.get(b) - 1e-12) { next.set(b, c); prev.set(b, a); }

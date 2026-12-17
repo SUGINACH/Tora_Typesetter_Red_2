@@ -84,6 +84,7 @@ const EN_LABELS = {
   'body-last-line-align': 'Last line alignment in a paragraph',
   'last-line-fill-max-gap': 'Last-line fill: widest space between words (%)', 'last-line-fill-min-gap': 'Last-line fill: narrowest space between words (%)',
   'last-line-fill-fallback': 'Last-line fill: alignment of a line that cannot be filled',
+  'no-break-phrases': 'Phrases kept on one line (“Rabbi Akiva”, “Siman 37”)',
   // ---- HEADINGS: כותרות 0–7 ----
   'heading-0-mode': 'Heading 0 — mode',
   'heading-0-font': 'Heading 0 — font',
@@ -864,6 +865,10 @@ const ID_HELP = {
   'last-line-fill-fallback': {
     he: { what: 'מה עושים בשורה אחרונה שאי אפשר למלא.', body: 'בפסקה קצרה, או כשנשארו מעט מילים, אין דרך למלא את השורה בלי רווחים מוגזמים. השורה נשארת אז ממורכזת או צמודה לימין.' },
     en: { what: 'What happens to a last line that cannot be filled.', body: 'In a short paragraph, or when few words are left, the line cannot be filled without excessive spaces. It then stays centered or right-aligned.' }
+  },
+  'no-break-phrases': {
+    he: { what: 'שתי מילים שהן ביטוי אחד אינן נפרדות בסוף שורה.', body: 'חל על תואר ושם («רבי עקיבא», «רב אשי», «מרן הב״י»), על מראה מקום ומספרו («סימן לז», «סעיף ג», «ס״ק ה», «דף כ״ב», «פרק ד», «עמוד קכ״ג») ועל דף ועמוד («כ״ב ע״א»), בגוף הספר, בכותרות ובהערות. הרווח שבתוך הביטוי נשאר רווח רגיל. העימוד משתנה מעט: שורות נשברות במקום אחר, ולעיתים פסקה מתארכת בשורה.' },
+    en: { what: 'Two words that form one phrase are not separated at the end of a line.', body: 'Applies to a title and a name (“Rabbi Akiva”), to a reference and its number (“Siman 37”, “Se’if 3”, “Daf 22”, “Perek 4”) and to a daf and its side (“22a”), in the body, the headings and the notes. The space inside the phrase stays a normal space. The layout changes slightly: lines break elsewhere, and a paragraph may gain a line.' }
   },
   // ---- HEADINGS (דוגמאות מפתח; שאר הרמות בתבנית) ----
   'heading-0-mode': {

@@ -52,6 +52,7 @@ const L = {
   'body-last-line-align': 'יישור שורה אחרונה בפסקה',
   'last-line-fill-max-gap': 'מילוי שורה אחרונה: הרווח הגדול ביותר בין מילים (%)', 'last-line-fill-min-gap': 'מילוי שורה אחרונה: הרווח הקטן ביותר בין מילים (%)',
   'last-line-fill-fallback': 'מילוי שורה אחרונה: יישור שורה שאי אפשר למלא',
+  'no-break-phrases': 'ביטויים שאינם נשברים בין שורות («רבי עקיבא», «סימן לז»)',
   // HEADINGS (משפחות מיוצרות להלן) + hdr-h1-title-mode
   'hdr-h1-title-mode': 'אופן כותרת H1 בכותרת עליונה',
   // HEADERS

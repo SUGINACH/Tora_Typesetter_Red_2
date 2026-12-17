@@ -524,7 +524,7 @@ function compactLineModelsForPipeline(lines) {
         if (s.type === 'glue') {
           out[i] = s.internal
             ? { type: 'glue', internal: true }
-            : (s.breakGlue ? { type: 'glue', breakGlue: true } : { type: 'glue' });
+            : (s.breakGlue ? { type: 'glue', breakGlue: true } : s.noBreak ? { type: 'glue', noBreak: true } : { type: 'glue' }); // noBreak: רווח בתוך ביטוי, שהמתכנן אינו שובר בו שורה
         } else {
           out[i] = { type: 'box', itemId: s.itemId };
         }

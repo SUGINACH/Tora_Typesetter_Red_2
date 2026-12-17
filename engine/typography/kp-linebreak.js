@@ -308,7 +308,7 @@ function breakItemSequence(items, maxWidthPx, opts = {}) {
             // שורות הפותחות ב-'.', כמו «.מרכיבים.א.העושה...» p44). כללי הפיסוק
             // (canStart/canEnd) הם חוזה RED (spec 00 §4.1) — נשארים למדיניות
             // האופטימלית בלבד. הצמדות מבניות (joined/atomic) נשמרות כאן כמו שם.
-            const br = breakBetweenItems(it, seqG[j + 2], { joined: false });
+            const br = breakBetweenItems(it, seqG[j + 2], { joined: next.noBreak === true });
             if (br.allowed) {
               if (w <= maxW - FIT_EPS) { lastLegalCut = j + 1; lastBoxIdx = j; }
             }
@@ -432,7 +432,7 @@ function breakItemSequence(items, maxWidthPx, opts = {}) {
         // canEndLineWith (איסור פיסוק תלוי בפתיחה/סגירה — R-03). אין לכללים
         // האלה העתקים במנוע.
         const nextBox = seq[cut + 1];
-        const br = breakBetweenItems(cur, nextBox, { joined: false });
+        const br = breakBetweenItems(cur, nextBox, { joined: seq[cut].noBreak === true });
         if (!br.allowed) continue;
         const nextText = boxEdgeText(nextBox, 'first');
         if (nextText != null && !canStartLineWith(nextText)) continue;
@@ -496,13 +496,13 @@ function boxEdgeText(box, edge) {
   return edge === 'first' ? texts[0] : texts[texts.length - 1];
 }
 
-/** מקומות השבירה המותרים במילוי הגרידי: אחרי תיבה, לפני רווח רגיל ותיבה נוספת. */
+/** מקומות השבירה המותרים במילוי הגרידי: אחרי תיבה, לפני רווח רגיל ותיבה נוספת. רווח שבתוך ביטוי (noBreak) אינו מקום שבירה. */
 function legalCutsOf(seq) {
   const legal = [];
   for (let j = 0; j + 2 < seq.length; j++) {
     const it = seq[j], nx = seq[j + 1], nb = seq[j + 2];
     if (it.role === 'box' && nx.role === 'glue' && !nx.internal && nb.role === 'box'
-      && breakBetweenItems(it, nb, { joined: false }).allowed) legal.push(j + 1);
+      && breakBetweenItems(it, nb, { joined: nx.noBreak === true }).allowed) legal.push(j + 1);
   }
   return legal;
 }

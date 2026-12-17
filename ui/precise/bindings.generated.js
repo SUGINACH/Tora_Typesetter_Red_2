@@ -940,6 +940,20 @@ const BINDINGS = [
     "note": "היישור של שורה אחרונה שלא היה אפשר למלא"
   },
   {
+    "id": "no-break-phrases",
+    "control": "chk-no-break-phrases",
+    "panel": "טיפוגרפיה וגוף הטקסט",
+    "panelKey": "TYPO",
+    "labelHe": "ביטויים שאינם נשברים בין שורות («רבי עקיבא», «סימן לז»)",
+    "type": "bool",
+    "def": false,
+    "enum": null,
+    "min": null,
+    "max": null,
+    "step": null,
+    "note": "ביטוי אינו נשבר בין שורות: תואר ושם («רבי עקיבא»), מראה מקום ומספרו («סימן לז», «ס״ק ה»), דף ועמוד («כ״ב ע״א»). הכללים: noBreakAfter ב-line/breaks.js. חל על הגוף, הכותרות וההערות"
+  },
+  {
     "id": "heading-0-mode",
     "control": "sel-h0-mode",
     "panel": "כותרות 0–7",

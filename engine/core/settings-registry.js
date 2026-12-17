@@ -131,6 +131,7 @@ const registry = [
   K('last-line-fill-max-gap', 'number', 250, P.TYPO, 'rng-last-fill-max', ['typography/last-line-fill'], 'fx:last-fill-max', { min: 150, max: 400, step: 10, note: 'הרווח הגדול ביותר בין מילים בפסקה שהשורה האחרונה שלה מולאה. פסקה שאינה אפשרית בגבול הזה נשארת כפי שהיא' }),
   K('last-line-fill-min-gap', 'number', 80, P.TYPO, 'rng-last-fill-min', ['typography/last-line-fill'], 'fx:last-fill-min', { min: 60, max: 100, step: 5, note: 'הרווח הקטן ביותר, כששורה אחרונה קצרה נבלעת בשורות שלפניה. 100 = בלי לצמצם רווחים' }),
   K('last-line-fill-fallback', 'enum', 'center', P.TYPO, 'sel-last-fill-fallback', ['core/materialize'], 'fx:last-fill-fallback', { enum: ['center', 'right'], note: 'היישור של שורה אחרונה שלא היה אפשר למלא' }),
+  K('no-break-phrases', 'bool', false, P.TYPO, 'chk-no-break-phrases', ['line/line-items', 'layout/dp-planner', 'layout/notes-model', 'layout/note-lane-fill'], 'fx:no-break-phrases', { note: 'ביטוי אינו נשבר בין שורות: תואר ושם («רבי עקיבא»), מראה מקום ומספרו («סימן לז», «ס״ק ה»), דף ועמוד («כ״ב ע״א»). הכללים: noBreakAfter ב-line/breaks.js. חל על הגוף, הכותרות וההערות' }),
 
   // ---- כותרות 0–7 (HEADINGS) ----
   // **03.11(ד):** ברירות המחדל של המצבים נאמנות למקור: h3=span_1col ⇒ full-width

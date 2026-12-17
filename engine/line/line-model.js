@@ -369,7 +369,7 @@ function assembleLine(items, cut, maxWidthPx, wrap, opts, policy, sequence, line
   const isLastLine = cut.reason === 'final' || cut.reason === 'overflow-final';
   // עמודת השדה של המקור: סדר הפריטים והמפרידים כפי שנוצרו — לשחזור מדויק ולמיפוי מקור לכל פרגמנט
   const flow = seg.map((it) => it.role === 'glue'
-    ? { type: 'glue', itemId: it.itemId, sep: it.sep != null ? it.sep : ' ', gapChars: it.gapChars != null ? it.gapChars : (it.sep != null ? it.sep : ' '), internal: !!it.internal, noteRef: it.noteRef || null }
+    ? { type: 'glue', itemId: it.itemId, sep: it.sep != null ? it.sep : ' ', gapChars: it.gapChars != null ? it.gapChars : (it.sep != null ? it.sep : ' '), internal: !!it.internal, noteRef: it.noteRef || null, ...(it.noBreak ? { noBreak: true } : null) }
     : { type: 'box', itemId: it.itemId, kind: it.kind });
   // ה-glue שעל נקודת החיתוך שייך למקור בין שתי השורות — נשמר בעמודת השדה לשחזור מדויק
   // (שימור מקור §22), מסומן breakGlue ואינו נכנס לרוחב השורה או להקצאת ה-glue.

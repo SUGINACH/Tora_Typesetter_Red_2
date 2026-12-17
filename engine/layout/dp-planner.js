@@ -931,6 +931,7 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
       const inlineByWi = ln.inlineStyleSpans ? new Map(ln.inlineStyleSpans.map(s => [s.wi, s])) : null;
       const lineUnits = [];
       let curSteps = null, curFrags = null, curShaped = null, curW = 0;
+      let tied = false; // הרווח שלפני המילה הוא רווח בתוך ביטוי (no-break-phrases): שורה אינה נפתחת בה
       const flushU = () => {
         if (!curSteps || !curSteps.length) return;
         const wi = lineUnits.length;
@@ -938,6 +939,7 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
         if (text == null) { curSteps = null; return; }
         const inl = inlineByWi && inlineByWi.get(wi);
         lineUnits.push({
+          tied,
           text, flowSteps: curSteps, fragments: curFrags, shapedWords: curShaped, widthPx: curW,
           paren: !!(parenSet && parenSet.has(wi)),
           customStyleId: customByWi ? (customByWi.get(wi) || null) : null,
@@ -950,6 +952,7 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
           if (step.internal) { if (curSteps) curSteps.push(step); continue; }
           if (step.breakGlue) continue;
           flushU();
+          tied = step.noBreak === true;
           continue;
         }
         const f = fragById.get(step.itemId);
@@ -1005,7 +1008,7 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
         const minStart = (k - 1) * 2;
         const maxStart = j - 2; // לפחות 2 מילים בשורה (מונע שורת-מילה-בודדת / runt)
         for (let i = maxStart; i >= minStart; i--) {
-          if (dp[k - 1][i] >= INF) continue;
+          if (dp[k - 1][i] >= INF || units[i].tied) continue;
           const cnt = j - i;
           const sumW = prefW[j] - prefW[i];
           const natW = sumW + (cnt - 1) * spaceW;
@@ -1053,7 +1056,7 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
       let sumW = 0;
       for (let wi = 0; wi < seg.length; wi++) {
         const u = seg[wi];
-        if (wi > 0) flow.push({ type: 'glue' });
+        if (wi > 0) flow.push(u.tied ? { type: 'glue', noBreak: true } : { type: 'glue' });
         words.push(u.text);
         for (const st of u.flowSteps) flow.push(st);
         for (const fr of u.fragments) fragments.push(fr);

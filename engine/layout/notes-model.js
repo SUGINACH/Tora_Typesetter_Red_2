@@ -37,6 +37,7 @@ const { SZ_CORE } = require('../core/imud-geometry');
 // **P1 (D-107ג — תמונות בהערות שוליים תחתונות):** הפרסר הקנוני של ה-marker —
 // אותה הגדרת תחביר כמו בגוף (אין מנוע/פרסר שני).
 const { parseImagePayload } = require('../parser/inline-content');
+const { noBreakAfter } = require('../line/breaks');
 const NOTE_FONT_FACTORS = { 'David HB': 1.06, 'David': 1.04, 'Narkisim': 1.10, 'Nachlieli': 0.96, 'Alef': 1.02, 'Rubin': 1.05 };
 const SIDE_NOTE_FONT_FACTORS = { 'David HB': 1.06, 'David': 1.04, 'Narkisim': 1.10, 'Nachlieli': 0.96, 'Alef': 1.02, 'Rubin': 1.05 };
 
@@ -149,7 +150,7 @@ function measureContextFor(kind, settings, opts = {}, measure = null) {
  * @param {number} spaceW — רוחב הרווח בהקשר (כבר מחושב — מודדים פעם אחת)
  * @returns {{rows:Array}} שורות {wFrom,wTo,widthPx,wordW[]}
  */
-function wrapNoteWords(words, ctx, measure, prefixW, spaceW, imageUnits) {
+function wrapNoteWords(words, ctx, measure, prefixW, spaceW, imageUnits, tied) {
   const r3 = (v) => Math.round(v * 1000) / 1000;
   const rows = [];
   let rowW = Math.min(prefixW, ctx.widthPx); // קידומת בפינת השורה הראשונה
@@ -163,6 +164,7 @@ function wrapNoteWords(words, ctx, measure, prefixW, spaceW, imageUnits) {
     rowW = 0; rowWordW = [];
   };
   const IMG_ROW_PAD = 2; // px — נשימה מינימלית מעל/מתחת לתמונה בשורתה
+  let hold = 0; // כמה מהמילים הבאות הן המשך של ביטוי שכבר נמצא לו מקום בשורה
   for (let i = 0; i < words.length; i++) {
     const unit = imageUnits ? imageUnits.get(i) : null;
     if (unit) {
@@ -177,13 +179,20 @@ function wrapNoteWords(words, ctx, measure, prefixW, spaceW, imageUnits) {
     }
     const ww = measure(words[i], ctx.sizePt) * ctx.factor;
     const addW = (rowW > 0 ? spaceW : 0) + ww;
-    if (rowW + addW > ctx.widthPx && rowW > 0) {
+    // tied (no-break-phrases): מילה שפותחת ביטוי עוברת לשורה הבאה כשאין מקום לכולו. ביטוי רחב משורה, או שפותח את ההערה, נשבר כרגיל
+    let rest = 0, restWords = 0;
+    if (tied && !hold && rowWordW.length) {
+      for (let k = i + 1; k < words.length && tied[k]; k++) { rest += spaceW + measure(words[k], ctx.sizePt) * ctx.factor; restWords++; }
+      if (ww + rest > ctx.widthPx) { rest = 0; restWords = 0; }
+    }
+    if (!hold && rowW + addW + rest > ctx.widthPx && rowW > 0) {
       flushRow(i);
       wFrom = i; rowW = ww; rowWordW = [r3(ww)];
     } else {
       rowW += addW;
       rowWordW.push(r3(ww));
     }
+    hold = hold ? hold - 1 : restWords;
   }
   if (rowW > 0 || rowWordW.length || wFrom < words.length) {
     rows.push({ wFrom, wTo: words.length, widthPx: r3(rowW), wordW: rowWordW });
@@ -281,9 +290,16 @@ function stampNote(note, settings, measure, kind, opts = {}) {
   const cmGlyphW = cmTxt ? mFam(cmTxt, mCtx.sizePt) * mCtx.factor : 0;
   const counterMarkW = cmTxt ? cmGlyphW + spaceW : 0;
   const prefixW = contMarkW + markerW + counterMarkW;
-  const { rows } = wrapNoteWords(words, mCtx, mFam, prefixW, spaceW, imageUnits);
+  // no-break-phrases: tied[i] = המילה i היא המשך של ביטוי שהמילה שלפניה פתחה («סימן לז»)
+  let tied = null;
+  if (settings['no-break-phrases'] === true) {
+    const t = words.map((w, i) => i > 0 && noBreakAfter(words[i - 1], w));
+    if (t.includes(true)) tied = t;
+  }
+  const { rows } = wrapNoteWords(words, mCtx, mFam, prefixW, spaceW, imageUnits, tied);
   note.noteRows = rows;
   note.noteWords = words;
+  if (tied) note.noBreakAt = tied; else delete note.noBreakAt;
   // **P1 (D-107ג):** גובה ההערה = סכום גבהי השורות — שורת טקסט בפיץ' שלה,
   // שורת-תמונה בגובה התמונה (+ריפוד). בלי תמונות — הנוסחה ההיסטורית
   // מילולית (rows.length×lineH — אריתמטיקה זהה, A/B זהה-ביטים).
@@ -329,7 +345,7 @@ const RUNON_IMG_ROW_PAD = 2;
  * כמו wrapNoteWords, אך שורה 0 נפתחת בתקציב צר (budget0 = רוחב הנתיב
  * פחות ההיסק של החיבור) והשאר ברוחב הנתיב המלא. אין מדידה חוזרת.
  */
-function rewrapStampedRows(flatW, imgAt, prefixW, budget0, widthPx, spaceW) {
+function rewrapStampedRows(flatW, imgAt, prefixW, budget0, widthPx, spaceW, tied) {
   const r3 = (v) => Math.round(v * 1000) / 1000;
   const rows = [];
   let rowW = Math.min(prefixW, budget0); // קידומת בפינת השורה הראשונה (כמו wrapNoteWords)
@@ -340,6 +356,7 @@ function rewrapStampedRows(flatW, imgAt, prefixW, budget0, widthPx, spaceW) {
     rows.push({ wFrom, wTo, widthPx: r3(rowW), wordW: rowWordW });
     rowW = 0; rowWordW = []; rowIdx++;
   };
+  let hold = 0; // כמו ב-wrapNoteWords: המשך של ביטוי שכבר נמצא לו מקום
   for (let i = 0; i < flatW.length; i++) {
     const unit = imgAt ? imgAt.get(i) : null;
     if (unit) {
@@ -356,13 +373,19 @@ function rewrapStampedRows(flatW, imgAt, prefixW, budget0, widthPx, spaceW) {
     const cap = rowIdx === 0 ? budget0 : widthPx;
     const ww = flatW[i];
     const addW = (rowW > 0 ? spaceW : 0) + ww;
-    if (rowW + addW > cap && rowW > 0) {
+    let rest = 0, restWords = 0;
+    if (tied && !hold && rowWordW.length) {
+      for (let k = i + 1; k < flatW.length && tied[k]; k++) { rest += spaceW + flatW[k]; restWords++; }
+      if (ww + rest > widthPx) { rest = 0; restWords = 0; }
+    }
+    if (!hold && rowW + addW + rest > cap && rowW > 0) {
       flush(i);
       wFrom = i; rowW = ww; rowWordW = [ww];
     } else {
       rowW += addW;
       rowWordW.push(ww);
     }
+    hold = hold ? hold - 1 : restWords;
   }
   if (rowW > 0 || rowWordW.length || wFrom < flatW.length) {
     rows.push({ wFrom, wTo: flatW.length, widthPx: r3(rowW), wordW: rowWordW });
@@ -450,9 +473,10 @@ function repackNoteLane(notes, widthPx, opts = {}) {
       if (remain > 0) {
         const firstFit = prefixW + (prefixW > 0 ? spaceW : 0) + flatW[0];
         if (firstFit <= remain) {
-          const cand = rewrapStampedRows(flatW, imgAt, prefixW, remain, widthPx, spaceW);
-          // חיבור רק אם שורה 0 נושאת לפחות מילה אחת (לא קידומת בלבד)
-          if (cand.length && cand[0].wTo > cand[0].wFrom) {
+          const tied = Array.isArray(n.noBreakAt) ? n.noBreakAt : null;
+          const cand = rewrapStampedRows(flatW, imgAt, prefixW, remain, widthPx, spaceW, tied);
+          // חיבור רק אם שורה 0 נושאת לפחות מילה אחת (לא קידומת בלבד), ואינה נגמרת באמצע ביטוי
+          if (cand.length && cand[0].wTo > cand[0].wFrom && !(tied && tied[cand[0].wTo])) {
             rows = cand; offset = r3(off); joined = true;
           }
         }
