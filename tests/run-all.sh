@@ -15,4 +15,5 @@ t docx-import "$APP"; t open-bracket "$APP" "$R2"; t cross-refs "$APP" "$R2"; t 
 t note-page "$APP" "$R2"; t ornament-font "$APP" "$R2" "$OUT"; t pdf-background "$APP" "$R2" "$F/FrankReal-Bold.ttf" "$OUT/background.pdf"; t proof-pdf "$APP" "$C/no_long_test_text.txt" "$F/FrankReal-Bold.ttf" "$OUT/proof.pdf"
 t shaar-text-scale "$APP"; t shaar-art "$APP" "$R2"; t screen-view "$APP" "$R2"; t pdf-view "$APP" "$R2"; t last-line-fill "$APP" "$R2" "$OUT/fill.pdf"; t side-note-anchor "$APP" "$R2" "$OUT"; t editor-marks "$APP" "$R2"
 for n in book-index chapter-end page-sync paragraph-indent tension chapter-typeset; do t $n "$APP" "$R2" "$C/no_long_test_text.txt"; done
+t no-break "$APP" "$R2" "$C/mid_long_test_text.txt"
 exit $fail
