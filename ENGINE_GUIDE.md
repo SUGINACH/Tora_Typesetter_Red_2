@@ -1409,6 +1409,8 @@ function exportTextFromModel(model) {
 
 #### מה עובר ומה נעלם
 
+הטבלה מתארת את Red_Work_2. מעברי שורה, טאבים והערות סיום כבר תוקנו; ראה «מה נוסף למנוע מאז».
+
 | ב-Word | מה קורה | איפה |
 | --- | --- | --- |
 | כותרות 1-7, Title | «כותרת N - ...». Title הוא כותרת 0 | `headingLevelForPara`, 95 |
@@ -2094,6 +2096,7 @@ K('grid-block-gap-pct', 'number', 2, P.GRID, 'rng-block-gap', ['layout/candidate
 | מפת מתיחות, וכמה להוסיף או למחוק | לשונית «הגהה» | `audit/tension.js`, `edit-amounts.js`, `proof-runner.js` | `tension.test.js` |
 | PDF למגיה | כפתור בלשונית «הגהה» | `audit/proof-pdf.js` | `proof-pdf.test.js` |
 | דוח מהדורה | לשונית «הגהה», «מהדורה» | `audit/edition.js` | `edition.test.js` |
+| ייבוא Word: מעברי שורה, הערות סיום, מעקב שינויים, כותרות משנה מודגשות | כפתור הייבוא בעורך | `engine/import/docx-import.js` | `docx-import.test.js` |
 
 ### שתי מערכות הערות: איך זה עובד
 
@@ -2119,6 +2122,8 @@ K('grid-block-gap-pct', 'number', 2, P.GRID, 'rng-block-gap', ['layout/candidate
 | איפוס הערות לפי עמוד | כמה הערות באותה פסקה קיבלו אותו מספר, כי הזיהוי היה לפי הפסקה | `renumberPageScopedMarkers` מזהה לפי הסמן המקורי של כל הערה |
 | חץ קטן ב-PDF | תו כיוון בלתי נראה (בדרך כלל מהדבקה מ-Word) נכתב בגופן ההערות כחץ | `pdf-writer.js` אינו כותב תווי כיוון; העימוד לא השתנה |
 | עיטורים ב-PDF | חורים התמלאו, ו-300 עיטורי צד יצאו פי 10 מגודלם | `ornament-ink.js` ממלא את כל חלקי הצורה יחד, ומחשב את כל הקבוצות שהיא בתוכן |
+| רקע עמוד ותיבה מלאה ב-PDF | צוירו אחרי הטקסט וכיסו אותו | `isUnderText` ב-`pdf-writer.js`: רקע מצויר לפני הטקסט |
+| ייבוא Word | מילים נדבקו במעבר שורה ובטאב, והערות סיום נשמטו | `paraParts` ו-`readNotes`. שני מעברי שורה רצופים הם פסקה חדשה |
 
 ### פגמים ידועים שלא תוקנו
 

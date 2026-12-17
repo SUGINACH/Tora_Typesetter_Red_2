@@ -46,6 +46,6 @@ http.createServer((q, s) => {
     return;
   }
   let f = path.join(ROOT, u); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(ROOT, 'index.html');
-  s.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream', 'content-security-policy': CSP, 'cache-control': 'no-store' });
+  s.writeHead(200, { 'content-type': TYPES[path.extname(u) || '.html'] || 'application/octet-stream', 'content-security-policy': CSP, 'cache-control': 'no-store' });
   const b = fs.readFileSync(f); s.end(f.endsWith('index.html') ? b.toString('utf8').replace('<script src="tauri-bridge.js">', SHIM + '$&') : b);
 }).listen(Number(port), () => console.log(faces.length, 'פנים של גופנים; http://localhost:' + port));
