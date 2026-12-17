@@ -533,7 +533,7 @@ redistribute: spec.kind === 'paragraph' && settings['paragraph-redistribute'] !=
 | `prevent-orphans-bottom` | true | גם תיקון יתומה, גם המקום מתחת לפס |
 | `prevent-widows-top` | true | תיקון אלמנה |
 | `prevent-widows-bottom`, `prevent-orphans-top` | true | בדיקה ודיווח בלבד |
-| `fn-placement-mode` | `body-first` | הגוף ממלא את העמוד, ההערות נחתכות או נדחות |
+| `fn-placement-mode` | `same-page` | כל הערה נפתחת בעמוד של הסמן שלה. `body-first` היא ברירת המחדל המקורית של RED: הגוף ממלא את העמוד, וההערות נחתכות או נדחות |
 | `fn-bar-max-height-px` | 0 | 0 = תקרה של 50%. ערך חיובי הוא תקרה קשיחה |
 | `imbalance-max-delta-px` | 5 | הפרש הטורים שממנו מתחיל איזון |
 
@@ -598,7 +598,7 @@ if (blk.level === 2 && follower.kind === 'heading' && follower.fullWidth) {
 
 #### **להגביל את גובה הערות השוליים**
 
-- **איפה:** `fn-bar-max-height-px`. הערך 0 הוא ההתנהגות של היום. ההערה ברישום של `fn-layout-mode` אומרת שהתקרה אינה נאכפת במצב `continuous`. במצב `body-first`, שהוא ברירת המחדל, היא כן נאכפת (1439–1441).
+- **איפה:** `fn-bar-max-height-px`. הערך 0 הוא ההתנהגות של היום. ההערה ברישום של `fn-layout-mode` אומרת שהתקרה אינה נאכפת במצב `continuous`. במצבים `same-page` (ברירת המחדל) ו-`body-first` היא כן נאכפת.
 - **מה עוד מושפע:** יותר הערות יתחילו בעמוד אחד וימשיכו בבא.
 - **בדיקה:** סכום גובהי ההערות בעמוד אינו עובר את הערך. יש שני חריגים: העמוד האחרון מקבל את כל מה שנשאר (2623), והערה שהועברה לעמוד של הסמן שלה (2691) אינה נבדקת מול הערך.
 
@@ -2083,6 +2083,7 @@ K('grid-block-gap-pct', 'number', 2, P.GRID, 'rng-block-gap', ['layout/candidate
 
 | יכולת | איך משתמשים | קובץ ראשי | בדיקה |
 | --- | --- | --- | --- |
+| הערה בעמוד של הסמן | `fn-placement-mode` = `same-page` | `engine/layout/dp-planner.js` | `note-page.test.js` |
 | שתי מערכות הערות | `fn2-enabled`; בטקסט `[מקור: שבת לא ע"א]` | `engine/notes/series.js` | `two-series.test.js` |
 | הפניות בתוך הספר | `{{לקמן סימן: שם הכותרת}}`, ועוגן `{{עוגן: שם}}` | `engine/core/cross-refs.js` | `cross-refs.test.js` |
 | דיבור המתחיל בסימון | `dh-marks`; בטקסט `{מאימתי קורין}` | `engine/core/pipeline.js`, `materialize.js` | `header-ranges.test.js` |
@@ -2107,6 +2108,26 @@ K('grid-block-gap-pct', 'number', 2, P.GRID, 'rng-block-gap', ['layout/candidate
 
 כדי להוסיף מערכת שלישית מרחיבים את `series.js`: ערך `series` נוסף, קידומת משלו, וקבוצה נוספת ב-`seriesGroups`. התקציב והציור כבר עוברים על רשימת קבוצות; `placingOrder` ו-`finalizeBodyFirstNotes` ב-`dp-planner.js` כתובים לשתיים.
 
+### הערה בעמוד של הסמן: איך זה עובד
+
+ב-`same-page` הגוף ממלא את העמוד כמו ב-`body-first`, ולכל שורה שיש בה סמן נשמר מקום להערה לפני שהשורה מוצבת.
+
+1. `pushLines` מזהה את ההערות של השורה (`notesOfLine`) וקורא ל-`commitAtMarker`.
+2. `commitAtMarker` מנסה לשמור את כל הגובה של ההערות, עד חצי עמוד. אם אין מקום, הוא שומר את כל ההערות הקודמות בשלמותן ושורה אחת מהאחרונה. הגובה השמור נרשם ב-`page.fnHardPx`.
+3. `makeRoom` בודק אם השורה עוד נכנסת. אם לא, הוא ממלא מחדש את שני הטורים: שורות עוברות מסוף הטור הראשון לראש השני, בתפר נקי אם יש כזה.
+4. אם גם זה לא מספיק, השורה עוברת לעמוד הבא וההערות שלה עוברות איתה. העמוד הקודם נשאר כפי שהיה.
+5. המשך של הערה מהעמוד הקודם תופס עד חצי מהעמוד (`page.fnCarried`). החישוב נעשה בכל שאילתה, כי עמוד שנהפך לפתיחת חלק מתקצר.
+
+הערה גדולה כל כך שאין לה מקום גם בעמוד ריק נרשמת כ-`fn-degenerate`.
+
+| ספר | `body-first`: עמודים, והערות בעמוד אחר | `same-page` | `legacy` |
+| --- | --- | --- | --- |
+| no_long | 50, 3 | 50, 0 | 52, 0 |
+| mid_long | 129, 20 | 131, 0 | 137, 0 |
+| very_long | 658, 37 | 662, 0 | 673, 0 |
+
+החתימות של R2 נמדדו ב-`body-first`, ולכן `gate.sh` מעביר אותו במפורש.
+
 ### כללים שהתבררו בעבודה
 
 - **שדה חדש בהערה או בעיטור** לא יגיע לפלט עד שמוסיפים אותו לרשימה ב-`engine/core/page-model.js`.
@@ -2129,7 +2150,6 @@ K('grid-block-gap-pct', 'number', 2, P.GRID, 'rng-block-gap', ['layout/candidate
 ### פגמים ידועים שלא תוקנו
 
 - `tokOf` ב-`engine/layout/balancing.js` קורא `ln.tokenId`, שהוא ריק בשורות רגילות; הערך נמצא ב-`meta.tokenId`. תיקון ישנה עימוד קיים, ולכן הוא מחכה להחלטה.
-- במנגנון ההצבה הרגיל (`fn-placement-mode` = `body-first`) הערה יכולה להיפתח בעמוד שאחרי הסמן שלה: 20 מתוך 78 בספר הבדיקה הבינוני. ב-`legacy` המספר הוא 0, והספר ארוך ב-8 עמודים.
 
 ## מדריך שינוי
 

@@ -10,9 +10,10 @@ T="$OUT/tree/red-build"; rm -rf "$OUT/tree/red-build/src"; mkdir -p "$T/src"
 cp -r "$APP/engine" "$APP/audit" "$T/src/"
 [ -d "$T/ui" ] || { mkdir -p "$T/ui"; cp -r "$R2/red-build/ui/assets" "$T/ui/"; }
 cp -r "$APP/ui/public/assets/." "$T/ui/assets/"
-echo '{"measure-impl":"table"}' > "$OUT/table.json"; fail=0
+# טבלת הייחוס נמדדה בברירת המחדל של RED להצבת הערות. ברירת המחדל של התוכנה היא same-page מ-17.12.2026.
+echo '{"fn-placement-mode":"body-first"}' > "$OUT/shaped.json"; echo '{"measure-impl":"table","fn-placement-mode":"body-first"}' > "$OUT/table.json"; fail=0
 for c in $CORP; do for i in shaped table; do
-  ov=(); [ $i = table ] && ov=("$OUT/table.json")
+  ov=("$OUT/$i.json")
   node --max-old-space-size=6144 "$KIT/run.js" "$T" "$R2/audits/${c}_test_text.txt" "$OUT/${c}_$i" "${ov[@]}" --no-rec --pdf > "$OUT/${c}_$i.log" 2>&1 || true
   node -e '
 const fs=require("fs");const [o,c,i,ops]=process.argv.slice(1);
