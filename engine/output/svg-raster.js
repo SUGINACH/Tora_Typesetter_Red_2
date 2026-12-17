@@ -366,21 +366,24 @@ async function rasterizeSvgBackgroundInks(model, opts = {}) {
       // **D-14 (U-10):** עיטורי דיו-תמונה שאינם רקעי-עמוד (תמונות עמודים
       // מותאמים) — רסטוריזציה בתהליך הראשי (הכותב אינו יכול לפענח תמונה):
       // בסיס לבן + התמונה במתיחה מלאה לתיבתה — כמו שה-DOM מציב אותה.
-      else if (ink && ink.type === 'image' && typeof ink.uri === 'string' && ink.uri) {
-        const key = 'imgdeco|' + Math.round(w) + 'x' + Math.round(h) + '|' + ink.uri.length + '|' + simpleHash(ink.uri);
+      else if (ink && ink.type === 'image' && inkUri(d)) {
+        const uri = inkUri(d);
+        // ציור SVG חד בכל גודל: עד 8 נקודות לפיקסל בעיטור קטן, וכ-300dpi בעמוד שלם
+        const sc = uri.startsWith('data:image/svg') ? Math.max(scale, Math.min(8, 2400 / w)) : scale;
+        const key = 'imgdeco|' + Math.round(w) + 'x' + Math.round(h) + '|' + uri.length + '|' + simpleHash(uri);
         let r = cache.get(key);
         if (r === undefined) {
           r = await (async () => {
             try {
-              const img = await loadImg(ink.uri);
-              if (!img) return null;
-              const W = Math.max(1, Math.round(w * scale)), H = Math.max(1, Math.round(h * scale));
+              const img = await loadImg(uri);
+              if (!img) { fail(page.index, d.slot || d.kind, 'image-decode-failed'); return null; }
+              const W = Math.max(1, Math.round(w * sc)), H = Math.max(1, Math.round(h * sc));
               const canvas = new OffscreenCanvas(W, H);
               const ctx = canvas.getContext('2d');
               if (!ctx) return null;
               ctx.fillStyle = '#ffffff'; // בסיס = צבע העמוד ב-PDF (כמו הרכבת הרקעים)
               ctx.fillRect(0, 0, W, H);
-              ctx.drawImage(img, 0, 0, W, H);
+              drawInBox(ctx, img, uri, W, H);
               const blob = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.92 });
               const buf = await blob.arrayBuffer();
               return { jpeg: new Uint8Array(buf), w: W, h: H };
@@ -393,6 +396,22 @@ async function rasterizeSvgBackgroundInks(model, opts = {}) {
     }
   }
   return out;
+}
+
+/** כתובת הציור. עיטור מהספרייה נושא הפניה (imud:…) ולא כתובת, והיא נפתרת כאן כמו בתצוגה. */
+function inkUri(d) {
+  const { resolveAssetRef } = require('../decoration/asset-registry');
+  return resolveAssetRef(d.ink.ref || d.image || '').uri || d.ink.uri || null;
+}
+
+/** ציור לתיבה כמו בתצוגה: SVG שומר על היחס שלו ויושב במרכז, אלא אם ביקש להימתח; תמונה רגילה נמתחת. */
+function drawInBox(ctx, img, uri, W, H) {
+  const svg = uri.startsWith('data:image/svg') ? decodeDataUriSvgText(uri) : '';
+  const root = (/<svg[^>]*>/i.exec(svg || '') || [''])[0];
+  const nw = img.naturalWidth, nh = img.naturalHeight;
+  if (!/viewBox/i.test(root) || /preserveAspectRatio\s*=\s*["']\s*none/i.test(root) || !(nw > 0) || !(nh > 0)) { ctx.drawImage(img, 0, 0, W, H); return; }
+  const k = Math.min(W / nw, H / nh);
+  ctx.drawImage(img, (W - nw * k) / 2, (H - nh * k) / 2, nw * k, nh * k);
 }
 
 /** טעינת תמונה מכל URI שהדפדפן טוען (data: רסטר/SVG, http(s)) דרך

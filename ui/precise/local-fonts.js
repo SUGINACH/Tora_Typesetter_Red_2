@@ -10,9 +10,9 @@ const i18n = require('./i18n'); // **D-193:** תרגום ממשק
  *    נשמר בפרויקט ZIP (הפרויקט שומר הפניה בשם המשפחה בלבד).
  *  - רישום דו-צדדי כמו שאר הגופנים: ‏engine.registerFont ל-Worker (מדידה אמיתית
  *    לפני העימוד — D-119 — והטמעה בייצוא PDF) ‏+ FontFace לתצוגה.
- *  - **בדיקת fsType (‏C-08, בטעינה):** גופן שהטמעתו אסורה (Restricted/Preview-Print/
- *    Bitmap-only) נדחה **לפני המדידה** בהודעה עברית מפורשת; ‏Installable (‏0) ‏ו-Editable
- *    (‏8) מתקבלים; ‏No-subsetting (‏0x0100) מתקבל באזהרה. מדיניות רישוי מלאה במנוע —
+ *  - **בדיקת fsType (‏C-08, בטעינה):** גופן שהטמעתו אסורה (Restricted/Bitmap-only) נדחה
+ *    **לפני המדידה** בהודעה עברית מפורשת; ‏Installable (‏0), ‏Editable (‏8) ו-Preview & Print
+ *    (‏4) מתקבלים; ‏No-subsetting (‏0x0100) מתקבל באזהרה. מדיניות רישוי מלאה במנוע —
  *    מחוץ להיקף (‏D-130); כאן שער הקליטה של גופן המשתמש.
  *  - מגבלות מתועדות: ‏CFF/OTF (OTTO) ‏ו-WOFF/WOFF2 אינם מתקבלים (ציור/הטמעה
  *    או פענוח אינם נתמכים במנוע — רשימת המגבלות); ‏HTML עצמאי אינו מטמיע גופן מקומי.
@@ -21,6 +21,7 @@ const i18n = require('./i18n'); // **D-193:** תרגום ממשק
 const DB_NAME = 'imud-local-fonts';
 const DB_VERSION = 1;
 const STORE = 'fonts';
+const REGULAR = /^(regular|normal|book|roman|רגיל)$/i;
 
 /** פרסור sfnt מינימלי — משפחה (name ID 1/2) ‏+ fsType (‏OS/2+8). אין תלות במנוע. */
 function readSfntMeta(u8) {
@@ -79,13 +80,16 @@ function readSfntMeta(u8) {
   return { ok: true, family, subfamily, fsType: fsType & 0x0F0F, noSubsetting: !!(fsType & 0x0100) };
 }
 
-/** מדיניות fsType (‏C-08 בשער הקליטה): 0=מותקן, ‏8=ניתן לעריכה ⇒ מותר. */
+/**
+ * מדיניות fsType (‏C-08 בשער הקליטה), לפי מפרט OS/2 של OpenType: ‏Restricted אוסר רק כשהוא לבדו (2),
+ * וכשדולקות כמה סיביות קובעת המקלה שבהן. ‏Preview & Print (‏4) מתיר הטמעה במסמך לצפייה ולהדפסה, וזה
+ * ה-PDF. קובץ הגופן עצמו אינו נכנס לייצוא ה-HTML ולא לפרויקט.
+ */
 function fsTypeVerdict(meta) {
-  const t = meta.fsType;
-  if (t & 0x02) return { allowed: false, message: i18n.tF('הגופן «{family}» מוגבל (fsType: Restricted License) — הטמעה אסורה; הגופן לא נקלט.', { family: meta.family }) };
-  if (t & 0x04) return { allowed: false, message: i18n.tF('הגופן «{family}» מוגבל (fsType: Preview & Print) — הטמעה לצורך עריכה אסורה; הגופן לא נקלט.', { family: meta.family }) };
+  const t = meta.fsType, use = t & 0x0F;
+  if (use === 0x02) return { allowed: false, message: i18n.tF('הגופן «{family}» מוגבל (fsType: Restricted License) — הטמעה אסורה; הגופן לא נקלט.', { family: meta.family }) };
   if (t & 0x0200) return { allowed: false, message: i18n.tF('הגופן «{family}» מוגבל (fsType: Bitmap embedding only) — אין הטמעת קווים; הגופן לא נקלט.', { family: meta.family }) };
-  if (t !== 0 && !(t & 0x08)) return { allowed: false, message: i18n.tF('הגופן «{family}» מסמן fsType לא מוכר ({t}) — מתוך זהירות הוא לא נקלט.', { family: meta.family, t: String(t) }) };
+  if ((t & ~0x0100) && !(use & 0x0C)) return { allowed: false, message: i18n.tF('הגופן «{family}» מסמן fsType לא מוכר ({t}) — מתוך זהירות הוא לא נקלט.', { family: meta.family, t: String(t) }) };
   return { allowed: true, warn: meta.noSubsetting ? i18n.tF('הערה: הגופן «{family}» מסמן No-subsetting — הייצוא יטמיע את הגופן המלא (ללא צמצום).', { family: meta.family }) : null };
 }
 
@@ -130,7 +134,7 @@ function idbDelete(db, family) {
 
 /**
  * יצירת מנהל הגופנים המקומיים.
- * @param {object} opts — { engine, onNotice(msg), isFamilyTaken(family) → bool }
+ * @param {object} opts — { engine, onNotice(msg), isFamilyTaken(family) → Promise<bool> }
  *   engine — לקוח ה-Worker (‏registerFont); ‏onNotice — הודעות למשתמש;
  *   isFamilyTaken — בדיקת התנגשות מול הספרייה המוטמעת.
  */
@@ -185,7 +189,7 @@ function createLocalFonts(opts = {}) {
         say(i18n.tF('הגופן «{family}» כבר קיים ברשימה המקומית — כדי להחליפו יש להסירו קודם.', { family: meta.family }));
         return { ok: false, code: 'duplicate', family: meta.family };
       }
-      if (typeof opts.isFamilyTaken === 'function' && opts.isFamilyTaken(meta.family)) {
+      if (typeof opts.isFamilyTaken === 'function' && await opts.isFamilyTaken(meta.family)) {
         say(i18n.tF('המשפחה «{family}» קיימת כבר בספרייה המוטמעת — לא ניתן להוסיפה כגופן מקומי.', { family: meta.family }));
         return { ok: false, code: 'taken', family: meta.family };
       }
@@ -212,53 +216,36 @@ function createLocalFonts(opts = {}) {
     return addBytes(buf, file.name);
   }
 
-  /** ‏Local Font Access API — רשימת גופני המערכת (בהרשאת המשתמש). */
+  /** ‏Local Font Access API — גופני המערכת (בהרשאת המשתמש), פנים אחד לכל משפחה.
+   * נבחר הרגיל: הדפדפן ממיין לפי שם, ו-Bold מקדים את Regular. */
   async function querySystemFonts() {
     if (typeof window === 'undefined' || typeof window.queryLocalFonts !== 'function') return { ok: false, code: 'unavailable', message: i18n.t('‏Local Font Access אינו זמין בדפדפן זה (‏Chrome, בהרשאה).') };
     try {
-      const fonts = await window.queryLocalFonts();
-      const seen = new Map();
-      for (const fd of fonts || []) {
-        const key = String(fd.family || '');
-        if (!key || seen.has(key)) continue;
-        seen.set(key, fd); // ה-FontData המקורי — נדרש ל-blob (D-194)
+      const byFamily = new Map();
+      for (const fd of await window.queryLocalFonts()) {
+        const key = String(fd.family || ''), had = byFamily.get(key);
+        if (key && (!had || (!REGULAR.test(had.style) && REGULAR.test(fd.style)))) byFamily.set(key, fd); // ה-FontData המקורי — נדרש ל-blob (D-194)
       }
-      return { ok: true, fonts: Array.from(seen.values()) };
+      // דפדפן שחוסם את הגישה מחזיר רשימה ריקה, בלי שגיאה
+      if (!byFamily.size) return { ok: false, code: 'empty', message: i18n.t('הדפדפן לא מסר אף גופן: הגישה לגופני המערכת חסומה בו, ולכן שום גופן לא נטען. אפשר לבחור קובץ גופן, לאשר לאתר גישה לגופנים ולנסות שוב, או לעבוד בתוכנה המותקנת, שבה גופני Windows זמינים מעצמם.') };
+      return { ok: true, fonts: Array.from(byFamily.values()) };
     } catch (e) {
       return { ok: false, code: 'denied', message: i18n.tF('הגישה לגופני המערכת נדחתה או נכשלה: {err}', { err: e && e.message ? e.message : String(e) }) };
     }
   }
 
-  /** קליטת גופן מערכת לפי פריט מהרשימה (‏FontData.blob ⇒ בתים מקומיים). */
-  async function addSystemFont(fontData) {
-    if (!fontData || typeof fontData.blob !== 'function') return { ok: false, code: 'bad-fontdata' };
-    const blob = await fontData.blob();
-    return addBytes(await blob.arrayBuffer(), fontData.fullName || fontData.family);
-  }
-
   /** **D-194 (04.12 — בקשת משתמש):** טעינה אוטומטית של **כל** גופני המערכת
-   * בלחיצה אחת — לכל משפחה נקלט הפנים הראשון שמופיע ברשימת הדפדפן
-   * (הרישום במחסן ממילא לפי משפחה). קליטה שקטה (סיכום אחד בסוף)
+   * בלחיצה אחת — פנים אחד לכל משפחה (הרישום במחסן ממילא לפי משפחה). קליטה שקטה (סיכום אחד בסוף)
    * עם התקדמות חיה דרך onProgress(done, total, family). הסינון זהה
    * לקליטה בודדת: פורמט (CFF/WOFF נדחים), רישוי (fsType), כפילוּת
    * מקומית והתנגשות עם הספרייה המוטמעת — כל דחייה נספרת ומדווחת. */
   async function addAllSystemFonts(onProgress) {
-    if (typeof window === 'undefined' || typeof window.queryLocalFonts !== 'function') {
-      return { ok: false, code: 'unavailable', message: i18n.t('‏Local Font Access אינו זמין בדפדפן זה (‏Chrome, בהרשאה).') };
-    }
-    let fonts;
-    try { fonts = await window.queryLocalFonts(); }
-    catch (e) {
-      return { ok: false, code: 'denied', message: i18n.tF('הגישה לגופני המערכת נדחתה או נכשלה: {err}', { err: e && e.message ? e.message : String(e) }) };
-    }
-    const seen = new Set(); // משפחות שכבר נקלטו/נוסו בריצה זו
+    const found = await querySystemFonts();
+    if (!found.ok) return found;
     let added = 0, skipped = 0, failed = 0;
-    const total = (fonts || []).length;
+    const total = found.fonts.length;
     for (let i = 0; i < total; i++) {
-      const fd = fonts[i];
-      const fam = fd && fd.family ? String(fd.family) : '';
-      if (!fam || seen.has(fam)) { skipped++; continue; }
-      seen.add(fam);
+      const fd = found.fonts[i], fam = String(fd.family);
       try {
         if (typeof fd.blob !== 'function') { failed++; continue; }
         const blob = await fd.blob();
@@ -320,7 +307,7 @@ function createLocalFonts(opts = {}) {
     return state.fonts.get(f).bytes;
   }
 
-  return { addFromFile, addBytes, querySystemFonts, addSystemFont, addAllSystemFonts, remove, restore, has, list, entries, ensureRegistered, onChange, registerOne };
+  return { addFromFile, addBytes, querySystemFonts, addAllSystemFonts, remove, restore, has, list, entries, ensureRegistered, onChange, registerOne };
 }
 
 module.exports = { createLocalFonts, readSfntMeta, fsTypeVerdict };

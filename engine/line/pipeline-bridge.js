@@ -431,6 +431,7 @@ function layoutModelBlock(blk, spec) {
     // **C-06 / D-147:** פסקאות (גוף, הערות, הערות סיום) — פיזור המילים בתוך
     // הפסקה במספר שורות קבוע; כותרות ושורות מבניות — ללא שינוי.
     redistribute: spec.kind === 'paragraph',
+    ...(spec.lastLineFill ? { lastLineFill: spec.lastLineFill } : {}), // פסקאות הגוף בלבד (core/pipeline)
     // **Iteration-003 (מילת-חלון):** רוחב החלון מה-pipeline (פרופיל IMUD)
     // — השורות 0–1 נשברות ברוחב מוקטן והמילה מסומנת על שורה 0.
     ...(spec.window ? { window: spec.window } : {}),
@@ -636,6 +637,10 @@ function legacyViewOfLines(lines, extras = {}) {
       ...(ln.window ? { window: true } : {}),
       ...(ln.windowW != null ? { windowW: ln.windowW } : {}),
       ...(ln.windowWords ? { windowWords: ln.windowWords } : {}),
+      // מילוי השורה האחרונה: ההקרנה קוראת את שלושת הסימונים (materialize: lineAlignOf / projectLine)
+      ...(ln.tight ? { tight: true } : {}),
+      ...(ln.fillLast ? { fillLast: true } : {}),
+      ...(ln.openLast ? { openLast: true } : {}),
       // סמנטיקה (H3 — D-S2H3): מוצמדת לשורה; שום שלב אינו מוסיף רווח נוסף
       ...(ln.semantic ? { semantic: ln.semantic } : {})
     };

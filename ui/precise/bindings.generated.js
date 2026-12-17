@@ -886,12 +886,58 @@ const BINDINGS = [
     "enum": [
       "center",
       "right",
-      "stretch"
+      "stretch",
+      "fill"
     ],
     "min": null,
     "max": null,
     "step": null,
-    "note": "Unified: נקבע ב-LineModel.align ומוקרן מה-PageModel; שינוי מחייב עימוד מחדש"
+    "note": "Unified: נקבע ב-LineModel.align ומוקרן מה-PageModel; שינוי מחייב עימוד מחדש. fill = יישור לשני הצדדים עם איזון הרווחים בכל הפסקה (typography/last-line-fill.js)"
+  },
+  {
+    "id": "last-line-fill-max-gap",
+    "control": "rng-last-fill-max",
+    "panel": "טיפוגרפיה וגוף הטקסט",
+    "panelKey": "TYPO",
+    "labelHe": "מילוי שורה אחרונה: הרווח הגדול ביותר בין מילים (%)",
+    "type": "number",
+    "def": 250,
+    "enum": null,
+    "min": 150,
+    "max": 400,
+    "step": 10,
+    "note": "הרווח הגדול ביותר בין מילים בפסקה שהשורה האחרונה שלה מולאה. פסקה שאינה אפשרית בגבול הזה נשארת כפי שהיא"
+  },
+  {
+    "id": "last-line-fill-min-gap",
+    "control": "rng-last-fill-min",
+    "panel": "טיפוגרפיה וגוף הטקסט",
+    "panelKey": "TYPO",
+    "labelHe": "מילוי שורה אחרונה: הרווח הקטן ביותר בין מילים (%)",
+    "type": "number",
+    "def": 80,
+    "enum": null,
+    "min": 60,
+    "max": 100,
+    "step": 5,
+    "note": "הרווח הקטן ביותר, כששורה אחרונה קצרה נבלעת בשורות שלפניה. 100 = בלי לצמצם רווחים"
+  },
+  {
+    "id": "last-line-fill-fallback",
+    "control": "sel-last-fill-fallback",
+    "panel": "טיפוגרפיה וגוף הטקסט",
+    "panelKey": "TYPO",
+    "labelHe": "מילוי שורה אחרונה: יישור שורה שאי אפשר למלא",
+    "type": "enum",
+    "def": "center",
+    "enum": [
+      "center",
+      "right"
+    ],
+    "min": null,
+    "max": null,
+    "step": null,
+    "note": "היישור של שורה אחרונה שלא היה אפשר למלא"
   },
   {
     "id": "heading-0-mode",
@@ -2786,6 +2832,39 @@ const BINDINGS = [
     "max": null,
     "step": null,
     "note": null
+  },
+  {
+    "id": "side-note-anchor",
+    "control": "sel-snote-anchor",
+    "panel": "הערות שוליים וסיום",
+    "panelKey": "NOTES",
+    "labelHe": "גובה כותרת הצד מול הפסקה",
+    "type": "enum",
+    "def": "top",
+    "enum": [
+      "top",
+      "middle",
+      "bottom",
+      "line-box"
+    ],
+    "min": null,
+    "max": null,
+    "step": null,
+    "note": "ראש מול ראש, מרכז מול מרכז או תחתית מול תחתית, לפי האותיות שרואים"
+  },
+  {
+    "id": "side-note-offset-mm",
+    "control": "rng-snote-offset",
+    "panel": "הערות שוליים וסיום",
+    "panelKey": "NOTES",
+    "labelHe": "הזזת כותרת הצד (מ״מ; מינוס = למעלה)",
+    "type": "number",
+    "def": 0,
+    "enum": null,
+    "min": -30,
+    "max": 30,
+    "step": 0.5,
+    "note": "הזזה מנקודת העיגון: מספר חיובי = למטה, שלילי = למעלה"
   },
   {
     "id": "f-note-body-color",
@@ -4975,9 +5054,9 @@ const BINDINGS = [
     "type": "number",
     "def": 46,
     "enum": null,
-    "min": 20,
+    "min": 8,
     "max": 90,
-    "step": null,
+    "step": 0.1,
     "note": "מקור: s-sh-title=46"
   },
   {
@@ -5017,10 +5096,24 @@ const BINDINGS = [
     "type": "number",
     "def": 21,
     "enum": null,
-    "min": 10,
+    "min": 4,
     "max": 40,
-    "step": null,
+    "step": 0.1,
     "note": "מקור: s-sh-sub=21"
+  },
+  {
+    "id": "shaar-sub-subtitle-size-pt",
+    "control": "rng-shaar-sub-subtitle-size",
+    "panel": "ערכות נושא, שערים ורקעים",
+    "panelKey": "THEMES",
+    "labelHe": "שער משנה — גודל שורת ההמשך (pt)",
+    "type": "number",
+    "def": 21,
+    "enum": null,
+    "min": 4,
+    "max": 40,
+    "step": 0.1,
+    "note": "שורת ההמשך בשער המשנה. עד 17.12.2026 נקראה מ-shaar-subtitle-size-pt"
   },
   {
     "id": "shaar-desc-font",
@@ -5059,9 +5152,9 @@ const BINDINGS = [
     "type": "number",
     "def": 12,
     "enum": null,
-    "min": 8,
+    "min": 4,
     "max": 20,
-    "step": null,
+    "step": 0.1,
     "note": "מקור: s-sh-desc=12"
   },
   {
@@ -5101,9 +5194,9 @@ const BINDINGS = [
     "type": "number",
     "def": 11.5,
     "enum": null,
-    "min": 8,
+    "min": 4,
     "max": 20,
-    "step": null,
+    "step": 0.1,
     "note": "מקור: s-sh-sec=11.5"
   },
   {
@@ -5143,9 +5236,9 @@ const BINDINGS = [
     "type": "number",
     "def": 15,
     "enum": null,
-    "min": 8,
+    "min": 4,
     "max": 24,
-    "step": null,
+    "step": 0.1,
     "note": "מקור: s-sh-author=15"
   },
   {
@@ -5185,10 +5278,80 @@ const BINDINGS = [
     "type": "number",
     "def": 12,
     "enum": null,
-    "min": 8,
+    "min": 4,
     "max": 20,
-    "step": null,
+    "step": 0.1,
     "note": "מקור: s-sh-year=12"
+  },
+  {
+    "id": "shaar-back-header-size-pt",
+    "control": "rng-shaar-back-header-size",
+    "panel": "ערכות נושא, שערים ורקעים",
+    "panelKey": "THEMES",
+    "labelHe": "שער אחורי — גודל «כל הזכויות שמורות» (pt)",
+    "type": "number",
+    "def": 13.5,
+    "enum": null,
+    "min": 4,
+    "max": 30,
+    "step": 0.1,
+    "note": "שורת «כל הזכויות שמורות»"
+  },
+  {
+    "id": "shaar-back-copyright-size-pt",
+    "control": "rng-shaar-back-copyright-size",
+    "panel": "ערכות נושא, שערים ורקעים",
+    "panelKey": "THEMES",
+    "labelHe": "שער אחורי — גודל פרטי הזכויות (pt)",
+    "type": "number",
+    "def": 10,
+    "enum": null,
+    "min": 4,
+    "max": 30,
+    "step": 0.1,
+    "note": "פרטי הזכויות"
+  },
+  {
+    "id": "shaar-back-publishing-size-pt",
+    "control": "rng-shaar-back-publishing-size",
+    "panel": "ערכות נושא, שערים ורקעים",
+    "panelKey": "THEMES",
+    "labelHe": "שער אחורי — גודל פרטי ההוצאה (pt)",
+    "type": "number",
+    "def": 11,
+    "enum": null,
+    "min": 4,
+    "max": 30,
+    "step": 0.1,
+    "note": "פרטי ההוצאה לאור"
+  },
+  {
+    "id": "shaar-back-contact-size-pt",
+    "control": "rng-shaar-back-contact-size",
+    "panel": "ערכות נושא, שערים ורקעים",
+    "panelKey": "THEMES",
+    "labelHe": "שער אחורי — גודל פרטי הקשר (pt)",
+    "type": "number",
+    "def": 10,
+    "enum": null,
+    "min": 4,
+    "max": 30,
+    "step": 0.1,
+    "note": "פרטי הקשר"
+  },
+  {
+    "id": "shaar-back-extra-size-pt",
+    "control": "rng-shaar-back-extra-size",
+    "panel": "ערכות נושא, שערים ורקעים",
+    "panelKey": "THEMES",
+    "labelHe": "שער אחורי — גודל פרטים נוספים (pt)",
+    "type": "number",
+    "def": 9.5,
+    "enum": null,
+    "min": 4,
+    "max": 30,
+    "step": 0.1,
+    "note": "פרטים נוספים"
   },
   {
     "id": "shaar-back-text-font",

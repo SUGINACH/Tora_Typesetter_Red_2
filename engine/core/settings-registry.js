@@ -126,7 +126,11 @@ const registry = [
   K('heading-0-body-font', 'font', 'Frank Ruhl Libre', P.TYPO, 'sel-h0-body-font', ['core/legacy-settings-map'], 'fx:h0-body-font', { note: 'S6.3: גוף ההקדמה — מדידה (prefaceApi) ורינדור באותו גופן' }),
   K('heading-0-body-size-pt', 'number', 11.5, P.TYPO, 'rng-h0-body-size', ['core/pipeline', 'core/legacy-settings-map'], 'fx:h0-body-size', { min: 6, max: 40, step: 0.5, note: 'RC-2a (i004): גודל גוף ההקדמה — המקור s-h0-body=11.5; הפיץ׳ 11.5×1.34×4/3 = H0_LINE_H. עד כאן לא מופוה ייבוא ⇒ ההקדמה זרמה ב-12pt' }),
   K('endnote-title-font', 'font', 'David Libre', P.NOTES, 'sel-endnote-title-font', ['layout/structural-stamps', 'core/legacy-settings-map'], 'fx:endnote-title-font', { note: 'S6.3: גופן כותרת עמודי הערות' }),
-  K('body-last-line-align', 'enum', 'center', P.TYPO, 'sel-last-line-align', ['core/materialize', 'core/page-model', 'output/pagemodel-dom-renderer', 'output/export-api'], 'fx:last-line-align', { enum: ['center', 'right', 'stretch'], note: 'Unified: נקבע ב-LineModel.align ומוקרן מה-PageModel; שינוי מחייב עימוד מחדש' }),
+  K('body-last-line-align', 'enum', 'center', P.TYPO, 'sel-last-line-align', ['core/materialize', 'core/page-model', 'output/pagemodel-dom-renderer', 'output/export-api'], 'fx:last-line-align', { enum: ['center', 'right', 'stretch', 'fill'], note: 'Unified: נקבע ב-LineModel.align ומוקרן מה-PageModel; שינוי מחייב עימוד מחדש. fill = יישור לשני הצדדים עם איזון הרווחים בכל הפסקה (typography/last-line-fill.js)' }),
+  // מילוי השורה האחרונה (body-last-line-align = fill): הגבולות שבהם מותר לרווחים להשתנות, באחוזים מהרווח הרגיל.
+  K('last-line-fill-max-gap', 'number', 250, P.TYPO, 'rng-last-fill-max', ['typography/last-line-fill'], 'fx:last-fill-max', { min: 150, max: 400, step: 10, note: 'הרווח הגדול ביותר בין מילים בפסקה שהשורה האחרונה שלה מולאה. פסקה שאינה אפשרית בגבול הזה נשארת כפי שהיא' }),
+  K('last-line-fill-min-gap', 'number', 80, P.TYPO, 'rng-last-fill-min', ['typography/last-line-fill'], 'fx:last-fill-min', { min: 60, max: 100, step: 5, note: 'הרווח הקטן ביותר, כששורה אחרונה קצרה נבלעת בשורות שלפניה. 100 = בלי לצמצם רווחים' }),
+  K('last-line-fill-fallback', 'enum', 'center', P.TYPO, 'sel-last-fill-fallback', ['core/materialize'], 'fx:last-fill-fallback', { enum: ['center', 'right'], note: 'היישור של שורה אחרונה שלא היה אפשר למלא' }),
 
   // ---- כותרות 0–7 (HEADINGS) ----
   // **03.11(ד):** ברירות המחדל של המצבים נאמנות למקור: h3=span_1col ⇒ full-width
@@ -255,6 +259,9 @@ const registry = [
   // ימינה. ההכרעה במנוע (materialize — מיקומי מילים אבסולוטיים) ומוקרנת ללא
   // חישוב חדש; אין לבלבל עם D-120 (כותרות עליונות).
   K('side-note-align', 'enum', 'center', P.NOTES, 'sel-snote-align', ['core/materialize'], 'fx:snote-align', { enum: ['center', 'column'] }),
+  // הגובה של כותרת הצד מול הפסקה שלה. line-box = המיקום של RED המקורי, מעט מעל הפסקה (השער הרשמי מעביר אותו).
+  K('side-note-anchor', 'enum', 'top', P.NOTES, 'sel-snote-anchor', ['layout/side-notes'], 'fx:snote-anchor', { enum: ['top', 'middle', 'bottom', 'line-box'], note: 'ראש מול ראש, מרכז מול מרכז או תחתית מול תחתית, לפי האותיות שרואים' }),
+  K('side-note-offset-mm', 'number', 0, P.NOTES, 'rng-snote-offset', ['layout/side-notes'], 'fx:snote-offset', { min: -30, max: 30, step: 0.5, note: 'הזזה מנקודת העיגון: מספר חיובי = למטה, שלילי = למעלה' }),
   // **S73 (צבע פר-גופן — הערות):** ברירת מחדל שחורה (בקשת משתמש מפורשת:
   // "ברירת המחדל של כל הגופנים ללא יוצא מן הכלל = שחור"). האפור הקבוע
   // (#404040) של הערות-הצד הוחלף בהגדרה.
@@ -445,22 +452,29 @@ const registry = [
   // David Libre/Frank Ruhl Libre דרך ה-fallbacks, ואלה מוטמעים כעת בנכסים).
   K('shaar-title-font', 'font', 'Lia Sgula', P.THEMES, 'sel-shaar-title-font', ['output/shaar-content', 'output/dom-renderer'], 'fx:shaar-title-font', { note: "מקור: f-sh-title=\"'Lia Sgula', 'Bellefair', serif\" — **F-J4 (W-5, 27.11): Lia Sgula מוטמעת כעת בספרייה (Sgula-Regular.ttf; imud-fonts.json)** — resolveStack בוחר אותה כשהקטלוג נטען; ברירת המחדל נשארת Bellefair מטעמי מדידה-עקבית" }),
   K('shaar-title-color', 'color', '#000000', P.THEMES, 'inp-shaar-title-color', ['layout/structural-stamps', 'core/materialize', 'output/dom-renderer'], 'fx:shaar-title-color', { note: 'S73: צבע כותרת הספר בשער — שחור כברירת מחדל' }),
-  K('shaar-title-size-pt', 'number', 46, P.THEMES, 'rng-shaar-title-size', ['output/shaar-content', 'output/dom-renderer'], 'fx:shaar-title-size', { min: 20, max: 90, note: 'מקור: s-sh-title=46' }),
+  K('shaar-title-size-pt', 'number', 46, P.THEMES, 'rng-shaar-title-size', ['output/shaar-content', 'output/dom-renderer'], 'fx:shaar-title-size', { min: 8, max: 90, step: 0.1, note: 'מקור: s-sh-title=46' }),
   K('shaar-subtitle-font', 'font', 'Livorna', P.THEMES, 'sel-shaar-subtitle-font', ['output/shaar-content', 'output/dom-renderer'], 'fx:shaar-subtitle-font', { note: "מקור: f-sh-sub=\"'Livorna', 'David Libre', serif\"" }),
   K('shaar-subtitle-color', 'color', '#000000', P.THEMES, 'inp-shaar-subtitle-color', ['layout/structural-stamps', 'core/materialize', 'output/dom-renderer'], 'fx:shaar-subtitle-color', { note: 'S73: צבע כותרת-המשנה בשער — שחור כברירת מחדל' }),
-  K('shaar-subtitle-size-pt', 'number', 21, P.THEMES, 'rng-shaar-subtitle-size', ['output/shaar-content', 'output/dom-renderer'], 'fx:shaar-subtitle-size', { min: 10, max: 40, note: 'מקור: s-sh-sub=21' }),
+  K('shaar-subtitle-size-pt', 'number', 21, P.THEMES, 'rng-shaar-subtitle-size', ['output/shaar-content', 'output/dom-renderer'], 'fx:shaar-subtitle-size', { min: 4, max: 40, step: 0.1, note: 'מקור: s-sh-sub=21' }),
+  K('shaar-sub-subtitle-size-pt', 'number', 21, P.THEMES, 'rng-shaar-sub-subtitle-size', ['output/shaar-content'], 'fx:shaar-sub-subtitle-size', { min: 4, max: 40, step: 0.1, note: 'שורת ההמשך בשער המשנה. עד 17.12.2026 נקראה מ-shaar-subtitle-size-pt' }),
   K('shaar-desc-font', 'font', 'Livorna', P.THEMES, 'sel-shaar-desc-font', ['output/shaar-content', 'output/dom-renderer'], 'fx:shaar-desc-font', { note: "מקור: f-sh-desc=\"'Livorna', 'Frank Ruhl Libre', serif\"" }),
   K('shaar-desc-color', 'color', '#000000', P.THEMES, 'inp-shaar-desc-color', ['layout/structural-stamps', 'core/materialize', 'output/dom-renderer'], 'fx:shaar-desc-color', { note: 'S73: צבע התיאור בשער — שחור כברירת מחדל' }),
-  K('shaar-desc-size-pt', 'number', 12, P.THEMES, 'rng-shaar-desc-size', ['output/shaar-content', 'output/dom-renderer'], 'fx:shaar-desc-size', { min: 8, max: 20, note: 'מקור: s-sh-desc=12' }),
+  K('shaar-desc-size-pt', 'number', 12, P.THEMES, 'rng-shaar-desc-size', ['output/shaar-content', 'output/dom-renderer'], 'fx:shaar-desc-size', { min: 4, max: 20, step: 0.1, note: 'מקור: s-sh-desc=12' }),
   K('shaar-sections-font', 'font', 'David Libre', P.THEMES, 'sel-shaar-sections-font', ['output/shaar-content', 'output/dom-renderer'], 'fx:shaar-sections-font', { note: "מקור: f-sh-sec=\"'David Libre', serif\"" }),
   K('shaar-sections-color', 'color', '#000000', P.THEMES, 'inp-shaar-sections-color', ['layout/structural-stamps', 'core/materialize', 'output/dom-renderer'], 'fx:shaar-sections-color', { note: 'S73: צבע פרטי המהדורה בשער — שחור כברירת מחדל' }),
-  K('shaar-sections-size-pt', 'number', 11.5, P.THEMES, 'rng-shaar-sections-size', ['output/shaar-content', 'output/dom-renderer'], 'fx:shaar-sections-size', { min: 8, max: 20, note: 'מקור: s-sh-sec=11.5' }),
+  K('shaar-sections-size-pt', 'number', 11.5, P.THEMES, 'rng-shaar-sections-size', ['output/shaar-content', 'output/dom-renderer'], 'fx:shaar-sections-size', { min: 4, max: 20, step: 0.1, note: 'מקור: s-sh-sec=11.5' }),
   K('shaar-author-font', 'font', 'David Libre', P.THEMES, 'sel-shaar-author-font', ['output/shaar-content', 'output/dom-renderer'], 'fx:shaar-author-font', { note: "מקור: f-sh-author=\"'David Libre', serif\"" }),
   K('shaar-author-color', 'color', '#000000', P.THEMES, 'inp-shaar-author-color', ['layout/structural-stamps', 'core/materialize', 'output/dom-renderer'], 'fx:shaar-author-color', { note: 'S73: צבע שם המחבר בשער — שחור כברירת מחדל' }),
-  K('shaar-author-size-pt', 'number', 15, P.THEMES, 'rng-shaar-author-size', ['output/shaar-content', 'output/dom-renderer'], 'fx:shaar-author-size', { min: 8, max: 24, note: 'מקור: s-sh-author=15' }),
+  K('shaar-author-size-pt', 'number', 15, P.THEMES, 'rng-shaar-author-size', ['output/shaar-content', 'output/dom-renderer'], 'fx:shaar-author-size', { min: 4, max: 24, step: 0.1, note: 'מקור: s-sh-author=15' }),
   K('shaar-year-font', 'font', 'David Libre', P.THEMES, 'sel-shaar-year-font', ['output/shaar-content', 'output/dom-renderer'], 'fx:shaar-year-font', { note: "מקור: f-sh-year=\"'David Libre', serif\"" }),
   K('shaar-year-color', 'color', '#000000', P.THEMES, 'inp-shaar-year-color', ['layout/structural-stamps', 'core/materialize', 'output/dom-renderer'], 'fx:shaar-year-color', { note: 'S73: צבע בס״ד/מקום-ושנה בשער — שחור כברירת מחדל' }),
-  K('shaar-year-size-pt', 'number', 12, P.THEMES, 'rng-shaar-year-size', ['output/shaar-content', 'output/dom-renderer'], 'fx:shaar-year-size', { min: 8, max: 20, note: 'מקור: s-sh-year=12' }),
+  K('shaar-year-size-pt', 'number', 12, P.THEMES, 'rng-shaar-year-size', ['output/shaar-content', 'output/dom-renderer'], 'fx:shaar-year-size', { min: 4, max: 20, step: 0.1, note: 'מקור: s-sh-year=12' }),
+  // גדלי השער האחורי היו קבועים במנוע; ברירות המחדל הן אותם ערכים
+  K('shaar-back-header-size-pt', 'number', 13.5, P.THEMES, 'rng-shaar-back-header-size', ['output/shaar-content'], 'fx:shaar-back-header-size', { min: 4, max: 30, step: 0.1, note: 'שורת «כל הזכויות שמורות»' }),
+  K('shaar-back-copyright-size-pt', 'number', 10, P.THEMES, 'rng-shaar-back-copyright-size', ['output/shaar-content'], 'fx:shaar-back-copyright-size', { min: 4, max: 30, step: 0.1, note: 'פרטי הזכויות' }),
+  K('shaar-back-publishing-size-pt', 'number', 11, P.THEMES, 'rng-shaar-back-publishing-size', ['output/shaar-content'], 'fx:shaar-back-publishing-size', { min: 4, max: 30, step: 0.1, note: 'פרטי ההוצאה לאור' }),
+  K('shaar-back-contact-size-pt', 'number', 10, P.THEMES, 'rng-shaar-back-contact-size', ['output/shaar-content'], 'fx:shaar-back-contact-size', { min: 4, max: 30, step: 0.1, note: 'פרטי הקשר' }),
+  K('shaar-back-extra-size-pt', 'number', 9.5, P.THEMES, 'rng-shaar-back-extra-size', ['output/shaar-content'], 'fx:shaar-back-extra-size', { min: 4, max: 30, step: 0.1, note: 'פרטים נוספים' }),
   K('shaar-back-text-font', 'font', 'אסיסטנט קל מאוד', P.THEMES, 'sel-shaar-back-text-font', ['output/shaar-content'], 'fx:shaar-back-text-font', { note: 'S74 (בעיה 5): כל שורות השער האחורי ב-Assistant ExtraLight — ברירת המחדל של הגרסה הישנה בפועל (נמדד בייחוס עמ׳ 2: חמש השורות Assistant-ExtraLight 13.5/10/11/10/9.5pt). עד S74 ירשו את גוף המסמך' }),
   K('shaar-back-text-color', 'color', '#000000', P.THEMES, 'inp-shaar-back-text-color', ['layout/structural-stamps', 'core/materialize', 'output/dom-renderer'], 'fx:shaar-back-text-color', { note: 'S73: צבע טקסט השער האחורי — שחור כברירת מחדל' }),
   // נתוני הספר לשערים — ממופים מ-inp-book-* של המקור; בלי ערך — נופלים למטא-נתוני המסמך

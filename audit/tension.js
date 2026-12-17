@@ -75,7 +75,7 @@ function tensionMap(pages, opts = {}) {
         }
       }
       for (const ln of col) {
-        if (ln.kind === 'paragraph' && ln.isLast && !ln.windowWords && ln.measureW > 0 && ln.widthPx < SHORT_RATIO * ln.measureW) {
+        if (ln.kind === 'paragraph' && ln.isLast && ln.align !== 'justify' && !ln.windowWords && ln.measureW > 0 && ln.widthPx < SHORT_RATIO * ln.measureW) {
           add('short', c, 1, 0.3, { tokenId: tokOf(ln), head: paraHead.get(tokOf(ln)) || '', text: textOf(ln) });
         }
       }

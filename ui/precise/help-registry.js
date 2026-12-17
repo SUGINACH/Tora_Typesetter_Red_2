@@ -597,11 +597,41 @@ const HELP = {
  "body-last-line-align": {
   "he": {
    "what": "יישור השורה האחרונה בפסקה.",
-   "body": "בטקסט מיושר השורה האחרונה נשארת חופשית: «מרכז» — אופן מסורתי בספרי קודש (כמו סיום פסוק); «ימין» — פתיחה רגילה; «מתיחה» — השורה נפרשת על כל הטור (מראה גושי)."
+   "body": "בטקסט מיושר השורה האחרונה נשארת חופשית: «מרכז» — אופן מסורתי בספרי קודש (כמו סיום פסוק); «ימין» — פתיחה רגילה; «מתיחה» — השורה נפרשת על כל הטור, גם אם נשארה בה מילה אחת; «מילוי» — הרווחים בכל הפסקה משתנים מעט, כך שהשורה האחרונה מתמלאת או נבלעת בשורות שלפניה. פסקה שאי אפשר למלא בלי רווחים מוגזמים נשארת ממורכזת."
   },
   "en": {
    "what": "Alignment of the last line in a paragraph.",
-   "body": "In justified text the last line stays free: “center” — the traditional sacred-book ending (like a verse end); “right” — the normal opening; “stretch” — the line spreads across the column (a blocky look)."
+   "body": "In justified text the last line stays free: “center” — the traditional sacred-book ending (like a verse end); “right” — the normal opening; “stretch” — the line spreads across the column even if one word is left; “fill” — the spaces of the whole paragraph change slightly, so the last line is filled or absorbed by the lines before it. A paragraph that cannot be filled without excessive spaces stays centered."
+  }
+ },
+ "last-line-fill-max-gap": {
+  "he": {
+   "what": "עד כמה מותר לרווח בין מילים לגדול כדי למלא שורה אחרונה.",
+   "body": "באחוזים מהרווח הרגיל, ורק כשיישור השורה האחרונה הוא «מילוי». ערך גבוה ממלא יותר פסקאות, והרווחים בהן גדולים יותר. ב-250 מתמלאת בערך מחצית מהפסקאות."
+  },
+  "en": {
+   "what": "How far a space between words may grow to fill a last line.",
+   "body": "Percent of the normal space; used only when the last line alignment is “fill”. A higher value fills more paragraphs, with wider spaces. At 250 about half of the paragraphs are filled."
+  }
+ },
+ "last-line-fill-min-gap": {
+  "he": {
+   "what": "עד כמה מותר לרווח בין מילים להצטמצם כדי לבלוע שורה אחרונה קצרה.",
+   "body": "באחוזים מהרווח הרגיל, ורק כשיישור השורה האחרונה הוא «מילוי». 100 = בלי לצמצם רווחים."
+  },
+  "en": {
+   "what": "How far a space between words may shrink to absorb a short last line.",
+   "body": "Percent of the normal space; used only when the last line alignment is “fill”. 100 = never shrink."
+  }
+ },
+ "last-line-fill-fallback": {
+  "he": {
+   "what": "מה עושים בשורה אחרונה שאי אפשר למלא.",
+   "body": "בפסקה קצרה, או כשנשארו מעט מילים, אין דרך למלא את השורה בלי רווחים מוגזמים. השורה נשארת אז ממורכזת או צמודה לימין."
+  },
+  "en": {
+   "what": "What happens to a last line that cannot be filled.",
+   "body": "In a short paragraph, or when few words are left, the line cannot be filled without excessive spaces. It then stays centered or right-aligned."
   }
  },
  "heading-0-mode": {
@@ -927,11 +957,11 @@ const HELP = {
  "siman-reset-on-part": {
   "he": {
    "what": "איפוס מונה הסימנים בתחילת כל חלק (H1).",
-   "body": "כשמאופשר — הסימנים נספרים ברצף לאורך הספר כולו; כשכבוי — כל חלק מתחיל את הסימנים מחדש (א, ב, ג בכל מסכת, כנהוג בש״ס)."
+   "body": "כשפעיל — כל חלק מתחיל את הסימנים מחדש (א, ב, ג); כשכבוי — הסימנים נספרים ברצף לאורך הספר כולו."
   },
   "en": {
    "what": "Reset the siman counter at every part (H1).",
-   "body": "Enabled — simanim run continuously through the whole book; disabled — each part restarts them (Alef, Bet, Gimel per tractate, as in the Talmud)."
+   "body": "On — each part restarts the simanim (Alef, Bet, Gimel); off — they run continuously through the whole book."
   }
  },
  "siman-font": {
@@ -1547,11 +1577,11 @@ const HELP = {
  "footnote-reset-policy": {
   "he": {
    "what": "מתי מונה ההערות מתאפס.",
-   "body": "«לפי פרק» (ברירת המחדל) — ההערות נספרות מחדש בכל H2; «לפי עמוד» — איפוס בכל עמוד (מספרים נמוכים תמיד); «רציף» — מונה אחד לכל הספר; «לפי חלק» — איפוס בכל H1."
+   "body": "ברירת המחדל — ההערות נספרות מחדש בכל חלק (H1), ולא בכל סימן; «בכל עמוד» — המספרים נשארים נמוכים; «מונה רציף» — מספור אחד לכל הספר."
   },
   "en": {
    "what": "When the note counter resets.",
-   "body": "“Per chapter” (the default) — notes renumber at every H2; “Per page” — reset on every page (always small numbers); “Continuous” — one counter for the whole book; “Per part” — reset at every H1."
+   "body": "By default notes renumber at every part (H1), not at every siman; “every page” keeps the numbers small; “continuous” uses one counter for the whole book."
   }
  },
  "footnote-columns": {
@@ -1742,6 +1772,26 @@ const HELP = {
   "en": {
    "what": "“Side-note headings alignment” — the notes system — footnotes, endnotes and side notes.",
    "body": "Pick one of 2 options; every option and its meaning is listed below, with the active one marked. An unsupported value falls back gracefully to the default and is reported."
+  }
+ },
+ "side-note-anchor": {
+  "he": {
+   "what": "מול איזה חלק של הפסקה עומדת כותרת הצד.",
+   "body": "המדידה היא לפי האותיות: ראש האותיות בשורה הראשונה (או ראש המילה המוגדלת) ותחתית השורה האחרונה. פסקה שממשיכה לטור או לעמוד הבא נמדדת לפי החלק שבטור שבו היא נפתחת. כותרות שהיו עולות זו על זו מתרחקות, וכותרת שאין לה מקום עד תחתית העמוד עולה מעט."
+  },
+  "en": {
+   "what": "Which part of the paragraph the side heading is level with.",
+   "body": "Measured by the letters: the top of the first line (or of the enlarged first word) and the bottom of the last line. A paragraph that continues in the next column or page is measured by the part in the column where it opens. Headings that would overlap move apart, and a heading with no room before the page bottom moves up a little."
+  }
+ },
+ "side-note-offset-mm": {
+  "he": {
+   "what": "הזזת כותרת הצד מנקודת העיגון, במילימטרים.",
+   "body": "מספר חיובי מוריד את הכותרת, ומספר שלילי מעלה אותה. 0 = בדיוק מול הנקודה שנבחרה."
+  },
+  "en": {
+   "what": "Moves the side heading from its anchor point, in millimeters.",
+   "body": "A positive number moves the heading down, a negative number moves it up. 0 = exactly at the chosen point."
   }
  },
  "f-note-body-color": {
@@ -3217,11 +3267,11 @@ const HELP = {
  "shaar-title-size-pt": {
   "he": {
    "what": "«שער — גודל כותרת הספר (pt)» — ערכות הנושא — שערים, רקעים, עיצובים מוכנים מספריית IMUD וטקסטים קבועים.",
-   "body": "ערך מספרי — הטווח החוקי 20–90. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
+   "body": "ערך מספרי — הטווח החוקי 8–90. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
   },
   "en": {
    "what": "“Title page — book title size (pt)” — theme sets — title pages, backgrounds, ready-made IMUD designs and fixed texts.",
-   "body": "A numeric value — legal range 20–90. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
+   "body": "A numeric value — legal range 8–90. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
   }
  },
  "shaar-subtitle-font": {
@@ -3247,11 +3297,21 @@ const HELP = {
  "shaar-subtitle-size-pt": {
   "he": {
    "what": "«שער — גודל כותרת־משנה (pt)» — ערכות הנושא — שערים, רקעים, עיצובים מוכנים מספריית IMUD וטקסטים קבועים.",
-   "body": "ערך מספרי — הטווח החוקי 10–40. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
+   "body": "ערך מספרי — הטווח החוקי 4–40. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
   },
   "en": {
    "what": "“Title page — subtitle size (pt)” — theme sets — title pages, backgrounds, ready-made IMUD designs and fixed texts.",
-   "body": "A numeric value — legal range 10–40. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
+   "body": "A numeric value — legal range 4–40. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
+  }
+ },
+ "shaar-sub-subtitle-size-pt": {
+  "he": {
+   "what": "«שער משנה — גודל שורת ההמשך (pt)» — ערכות הנושא — שערים, רקעים, עיצובים מוכנים מספריית IMUD וטקסטים קבועים.",
+   "body": "ערך מספרי — הטווח החוקי 4–40. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
+  },
+  "en": {
+   "what": "“Part title page — second line size (pt)” — theme sets — title pages, backgrounds, ready-made IMUD designs and fixed texts.",
+   "body": "A numeric value — legal range 4–40. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
   }
  },
  "shaar-desc-font": {
@@ -3277,11 +3337,11 @@ const HELP = {
  "shaar-desc-size-pt": {
   "he": {
    "what": "«שער — גודל התיאור (pt)» — ערכות הנושא — שערים, רקעים, עיצובים מוכנים מספריית IMUD וטקסטים קבועים.",
-   "body": "ערך מספרי — הטווח החוקי 8–20. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
+   "body": "ערך מספרי — הטווח החוקי 4–20. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
   },
   "en": {
    "what": "“Title page — description size (pt)” — theme sets — title pages, backgrounds, ready-made IMUD designs and fixed texts.",
-   "body": "A numeric value — legal range 8–20. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
+   "body": "A numeric value — legal range 4–20. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
   }
  },
  "shaar-sections-font": {
@@ -3307,11 +3367,11 @@ const HELP = {
  "shaar-sections-size-pt": {
   "he": {
    "what": "«שער — גודל פרטי מהדורא (pt)» — ערכות הנושא — שערים, רקעים, עיצובים מוכנים מספריית IMUD וטקסטים קבועים.",
-   "body": "ערך מספרי — הטווח החוקי 8–20. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
+   "body": "ערך מספרי — הטווח החוקי 4–20. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
   },
   "en": {
    "what": "“Title page — edition details size (pt)” — theme sets — title pages, backgrounds, ready-made IMUD designs and fixed texts.",
-   "body": "A numeric value — legal range 8–20. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
+   "body": "A numeric value — legal range 4–20. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
   }
  },
  "shaar-author-font": {
@@ -3337,11 +3397,11 @@ const HELP = {
  "shaar-author-size-pt": {
   "he": {
    "what": "«שער — גודל שם המחבר (pt)» — ערכות הנושא — שערים, רקעים, עיצובים מוכנים מספריית IMUD וטקסטים קבועים.",
-   "body": "ערך מספרי — הטווח החוקי 8–24. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
+   "body": "ערך מספרי — הטווח החוקי 4–24. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
   },
   "en": {
    "what": "“Title page — author name size (pt)” — theme sets — title pages, backgrounds, ready-made IMUD designs and fixed texts.",
-   "body": "A numeric value — legal range 8–24. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
+   "body": "A numeric value — legal range 4–24. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
   }
  },
  "shaar-year-font": {
@@ -3367,11 +3427,61 @@ const HELP = {
  "shaar-year-size-pt": {
   "he": {
    "what": "«שער — גודל מקום ושנה (pt)» — ערכות הנושא — שערים, רקעים, עיצובים מוכנים מספריית IMUD וטקסטים קבועים.",
-   "body": "ערך מספרי — הטווח החוקי 8–20. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
+   "body": "ערך מספרי — הטווח החוקי 4–20. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
   },
   "en": {
    "what": "“Title page — place & year size (pt)” — theme sets — title pages, backgrounds, ready-made IMUD designs and fixed texts.",
-   "body": "A numeric value — legal range 8–20. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
+   "body": "A numeric value — legal range 4–20. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
+  }
+ },
+ "shaar-back-header-size-pt": {
+  "he": {
+   "what": "«שער אחורי — גודל «כל הזכויות שמורות» (pt)» — ערכות הנושא — שערים, רקעים, עיצובים מוכנים מספריית IMUD וטקסטים קבועים.",
+   "body": "ערך מספרי — הטווח החוקי 4–30. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
+  },
+  "en": {
+   "what": "“Back title page — “All rights reserved” size (pt)” — theme sets — title pages, backgrounds, ready-made IMUD designs and fixed texts.",
+   "body": "A numeric value — legal range 4–30. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
+  }
+ },
+ "shaar-back-copyright-size-pt": {
+  "he": {
+   "what": "«שער אחורי — גודל פרטי הזכויות (pt)» — ערכות הנושא — שערים, רקעים, עיצובים מוכנים מספריית IMUD וטקסטים קבועים.",
+   "body": "ערך מספרי — הטווח החוקי 4–30. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
+  },
+  "en": {
+   "what": "“Back title page — rights details size (pt)” — theme sets — title pages, backgrounds, ready-made IMUD designs and fixed texts.",
+   "body": "A numeric value — legal range 4–30. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
+  }
+ },
+ "shaar-back-publishing-size-pt": {
+  "he": {
+   "what": "«שער אחורי — גודל פרטי ההוצאה (pt)» — ערכות הנושא — שערים, רקעים, עיצובים מוכנים מספריית IMUD וטקסטים קבועים.",
+   "body": "ערך מספרי — הטווח החוקי 4–30. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
+  },
+  "en": {
+   "what": "“Back title page — publisher size (pt)” — theme sets — title pages, backgrounds, ready-made IMUD designs and fixed texts.",
+   "body": "A numeric value — legal range 4–30. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
+  }
+ },
+ "shaar-back-contact-size-pt": {
+  "he": {
+   "what": "«שער אחורי — גודל פרטי הקשר (pt)» — ערכות הנושא — שערים, רקעים, עיצובים מוכנים מספריית IMUD וטקסטים קבועים.",
+   "body": "ערך מספרי — הטווח החוקי 4–30. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
+  },
+  "en": {
+   "what": "“Back title page — contact size (pt)” — theme sets — title pages, backgrounds, ready-made IMUD designs and fixed texts.",
+   "body": "A numeric value — legal range 4–30. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
+  }
+ },
+ "shaar-back-extra-size-pt": {
+  "he": {
+   "what": "«שער אחורי — גודל פרטים נוספים (pt)» — ערכות הנושא — שערים, רקעים, עיצובים מוכנים מספריית IMUD וטקסטים קבועים.",
+   "body": "ערך מספרי — הטווח החוקי 4–30. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
+  },
+  "en": {
+   "what": "“Back title page — extra details size (pt)” — theme sets — title pages, backgrounds, ready-made IMUD designs and fixed texts.",
+   "body": "A numeric value — legal range 4–30. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
   }
  },
  "shaar-back-text-font": {
@@ -3771,6 +3881,10 @@ const OPT_HELP = {
   "he": "מתיחה — השורה האחרונה נפרשת על רוחב הטור (כיישור מלא).",
   "en": "Stretched — the last line spreads across the column (full justification)."
  },
+ "fill@body-last-line-align": {
+  "he": "מילוי: לשני הצדדים, עם איזון הרווחים בכל הפסקה.",
+  "en": "Fill: both edges, with the spaces balanced across the whole paragraph."
+ },
  "mirror": {
   "he": "יישור מראה — מותאם אוטומטית לצד העמוד (ימין/שמאל).",
   "en": "Mirror — flips automatically with the page side."
@@ -3912,8 +4026,8 @@ const OPT_HELP = {
   "en": "Inline — the note appears right after the marker (pamphlet style)."
  },
  "hebrew-geresh": {
-  "he": "אותיות עבריות בסוגריים (א).",
-  "en": "Hebrew letters in parentheses (Alef)."
+  "he": "אותיות עם גרש (א׳, י״א).",
+  "en": "Hebrew letters with geresh marks (א׳, י״א)."
  },
  "asterisk": {
   "he": "כוכביות — *, **, ***…",
@@ -3928,12 +4042,12 @@ const OPT_HELP = {
   "en": "Reset on every page."
  },
  "section": {
-  "he": "איפוס בכל פרק (H2).",
-  "en": "Reset on every chapter (H2)."
- },
- "part": {
   "he": "איפוס בכל חלק (H1).",
   "en": "Reset on every part (H1)."
+ },
+ "part": {
+  "he": "כמו «איפוס בכל חלק» — שתי האפשרויות עושות אותו דבר.",
+  "en": "Same as “Reset on every part” — the two options do the same thing."
  },
  "regular@footnote-separator-rule": {
   "he": "קו הפרדה רגיל מעל סרגל ההערות.",
@@ -4123,9 +4237,41 @@ const OPT_HELP = {
   "he": "מעוצב — מדידת HarfBuzz מלאה (מדויקת ביותר, כולל קירנינג וניקוד).",
   "en": "Shaped — full HarfBuzz measurement (most accurate, incl. kerning and niqqud)."
  },
+ "top@side-note-anchor": {
+  "he": "ראש הכותרת מול ראש הפסקה.",
+  "en": "Top of the heading at the top of the paragraph."
+ },
+ "middle@side-note-anchor": {
+  "he": "מרכז הכותרת מול מרכז הפסקה.",
+  "en": "Center of the heading at the center of the paragraph."
+ },
+ "bottom@side-note-anchor": {
+  "he": "תחתית הכותרת מול תחתית הפסקה.",
+  "en": "Bottom of the heading at the bottom of the paragraph."
+ },
+ "line-box@side-note-anchor": {
+  "he": "המיקום הקודם: מעט מעל ראש הפסקה.",
+  "en": "The previous position: slightly above the top of the paragraph."
+ },
  "column": {
   "he": "לפי הטור — יישור כלפי טור ההערות.",
   "en": "Column — aligned toward the notes column."
+ },
+ "1@footnote-columns": {
+  "he": "טור אחד.",
+  "en": "One column."
+ },
+ "2@footnote-columns": {
+  "he": "שני טורים.",
+  "en": "Two columns."
+ },
+ "1@endnote-columns": {
+  "he": "טור אחד.",
+  "en": "One column."
+ },
+ "2@endnote-columns": {
+  "he": "שני טורים.",
+  "en": "Two columns."
  },
  "page-num": {
   "he": "מספר העמוד הנוכחי.",
@@ -4214,6 +4360,9 @@ const EN_LABELS = {
  "heading-0-body-size-pt": "Foreword body size (pt)",
  "endnote-title-font": "Endnote pages title font",
  "body-last-line-align": "Last line alignment in a paragraph",
+ "last-line-fill-max-gap": "Last-line fill: widest space between words (%)",
+ "last-line-fill-min-gap": "Last-line fill: narrowest space between words (%)",
+ "last-line-fill-fallback": "Last-line fill: alignment of a line that cannot be filled",
  "heading-0-mode": "Heading 0 — mode",
  "heading-0-font": "Heading 0 — font",
  "heading-0-color": "Heading 0 — color",
@@ -4321,6 +4470,8 @@ const EN_LABELS = {
  "f-note-body-font": "Footnote body font",
  "s-note-body-font": "Side-note body font",
  "side-note-align": "Side-note headings alignment",
+ "side-note-anchor": "Side heading height against its paragraph",
+ "side-note-offset-mm": "Side heading offset (mm; minus = up)",
  "f-note-body-color": "Footnote body color",
  "s-note-body-color": "Side-note body color",
  "fn-bar-max-height-px": "Footnote bar max height (px)",
@@ -4491,6 +4642,12 @@ const EN_LABELS = {
  "shaar-year-font": "Title page — place & year font",
  "shaar-year-color": "Title page — place & year color",
  "shaar-year-size-pt": "Title page — place & year size (pt)",
+ "shaar-sub-subtitle-size-pt": "Part title page — second line size (pt)",
+ "shaar-back-header-size-pt": "Back title page — “All rights reserved” size (pt)",
+ "shaar-back-copyright-size-pt": "Back title page — rights details size (pt)",
+ "shaar-back-publishing-size-pt": "Back title page — publisher size (pt)",
+ "shaar-back-contact-size-pt": "Back title page — contact size (pt)",
+ "shaar-back-extra-size-pt": "Back title page — extra details size (pt)",
  "shaar-back-text-font": "Back title page — text font",
  "shaar-back-text-color": "Back title page — text color",
  "imud-book-desc": "Description (title page — detailed subject)",

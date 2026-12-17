@@ -14,7 +14,10 @@
 const ALLOWED_TAGS = new Set([
   'svg', 'g', 'defs', 'title', 'desc', 'path', 'rect', 'circle', 'ellipse', 'line',
   'polyline', 'polygon', 'text', 'tspan', 'linearGradient', 'radialGradient', 'stop',
-  'clipPath', 'mask', 'pattern', 'use', 'symbol', 'image', 'marker', 'style'
+  'clipPath', 'mask', 'pattern', 'use', 'symbol', 'image', 'marker', 'style',
+  // מסנני צל ומרקם. feImage אינו כאן: הוא טוען מקור חיצוני
+  'filter', 'feDropShadow', 'feTurbulence', 'feDisplacementMap', 'feColorMatrix', 'feComposite',
+  'feMerge', 'feMergeNode', 'feGaussianBlur', 'feOffset', 'feBlend', 'feFlood'
 ]);
 
 /** מאפיינים מותרים כללית (קידומות גם ב־xlink:). */
@@ -27,8 +30,17 @@ const ALLOWED_ATTRS = new Set([
   'clip-rule', 'mask', 'clipPathUnits', 'patternUnits', 'preserveAspectRatio',
   'font-family', 'font-size', 'font-weight', 'text-anchor', 'dominant-baseline',
   'dx', 'dy', 'rotate', 'textLength', 'lengthAdjust', 'xmlns', 'xmlns:xlink',
-  'version', 'xml:space', 'style'
+  'version', 'xml:space', 'style', 'letter-spacing', 'font-style', 'stroke-miterlimit',
+  'shape-rendering', 'vector-effect', 'paint-order', 'fx', 'fy', 'spreadMethod', 'patternContentUnits',
+  'patternTransform', 'maskUnits', 'maskContentUnits', 'refX', 'refY', 'markerWidth', 'markerHeight', 'orient',
+  'filter', 'filterUnits', 'primitiveUnits', 'in', 'in2', 'result', 'type', 'values', 'stdDeviation',
+  'flood-color', 'flood-opacity', 'baseFrequency', 'numOctaves', 'seed', 'stitchTiles', 'scale',
+  'xChannelSelector', 'yChannelSelector', 'operator', 'mode', 'k1', 'k2', 'k3', 'k4'
 ]);
+
+// ההשוואה באותיות קטנות, וברשימות יש גם שמות כמו viewBox ו-linearGradient
+const TAGS = new Set([...ALLOWED_TAGS].map((t) => t.toLowerCase()));
+const ATTRS = new Set([...ALLOWED_ATTRS, 'href'].map((a) => a.toLowerCase()));
 
 /** @returns {{ok:boolean, svg:string, removed:string[], reason?:string}} */
 function sanitizeSvg(svgText) {
@@ -47,7 +59,7 @@ function sanitizeSvg(svgText) {
   // 2) מעבר תג־תג: השמטת תגים שאינם ברשימת־ההיתרים (עם תוכנם ליחידים מסוכנים)
   out = out.replace(/<\/?([a-zA-Z:][-a-zA-Z0-9:_]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g, (whole, tag) => {
     const t = String(tag).toLowerCase();
-    if (ALLOWED_TAGS.has(t)) return whole;
+    if (TAGS.has(t)) return whole;
     removed.push(`tag:${t}`);
     return '';
   });
@@ -57,7 +69,7 @@ function sanitizeSvg(svgText) {
     const n = String(name).toLowerCase();
     const val = String(dq != null ? dq : sq);
     if (n.startsWith('on')) { removed.push(`attr:${n}`); return ''; }
-    if (!ALLOWED_ATTRS.has(n) && !n.startsWith('xlink:')) { removed.push(`attr:${n}`); return ''; }
+    if (!ATTRS.has(n) && !n.startsWith('xlink:')) { removed.push(`attr:${n}`); return ''; }
     const v = val.trim().toLowerCase();
     if (v.includes('javascript:') || v.includes('data:text/html') || v.startsWith('vbscript:')) {
       removed.push(`attr-url:${n}`);

@@ -419,7 +419,8 @@ function collectBundle(entryRel, excludeSet, skipNodeOnly) {
       modules.set(rel, `throw new Error('bundle: module ${rel} excluded from this bundle (by design — see tools/build-worker-bundle.js)');`);
       return;
     }
-    const src = fs.readFileSync(absFile, 'utf8');
+    const file = fs.readFileSync(absFile, 'utf8');
+    const src = rel.endsWith('.json') ? `module.exports = ${file.trim()};` : file; // פרופילים הם קובצי JSON
     modules.set(rel, src);
     const re = /require\(\s*['"]([^'"]+)['"]\s*\)/g;
     let m;

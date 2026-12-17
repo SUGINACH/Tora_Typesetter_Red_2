@@ -24,8 +24,13 @@ const MIGRATIONS = [
   } }
 ];
 
+/** שורת ההמשך בשער המשנה קיבלה גודל משלה. הגדרות ישנות ממשיכות להראות את הגודל שהיה לה. */
+function splitSubtitleSize(s) {
+  return 'shaar-subtitle-size-pt' in s && !('shaar-sub-subtitle-size-pt' in s) ? { ...s, 'shaar-sub-subtitle-size-pt': s['shaar-subtitle-size-pt'] } : s;
+}
+
 function migrate(raw) {
-  let s = { ...raw };
+  let s = splitSubtitleSize({ ...raw });
   const from = Number(s.settings_version || 1);
   for (const m of MIGRATIONS) {
     if (m.version > from) {
@@ -104,4 +109,4 @@ function importProject(json) {
   return { settings: merged, pages: raw.pages || [], meta: raw.meta || {}, unknownKeys, issues };
 }
 
-module.exports = { migrate, mergeWithDefaults, exportProject, importProject, MIGRATIONS };
+module.exports = { migrate, splitSubtitleSize, mergeWithDefaults, exportProject, importProject, MIGRATIONS };

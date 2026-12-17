@@ -50,6 +50,8 @@ const L = {
   'heading-0-body-font': 'גופן גוף ההקדמה (f-h0-body)',
   'endnote-title-font': 'גופן כותרת עמודי ההערות (f-note-title)',
   'body-last-line-align': 'יישור שורה אחרונה בפסקה',
+  'last-line-fill-max-gap': 'מילוי שורה אחרונה: הרווח הגדול ביותר בין מילים (%)', 'last-line-fill-min-gap': 'מילוי שורה אחרונה: הרווח הקטן ביותר בין מילים (%)',
+  'last-line-fill-fallback': 'מילוי שורה אחרונה: יישור שורה שאי אפשר למלא',
   // HEADINGS (משפחות מיוצרות להלן) + hdr-h1-title-mode
   'hdr-h1-title-mode': 'אופן כותרת H1 בכותרת עליונה',
   // HEADERS
@@ -70,6 +72,7 @@ const L = {
   'f-note-body-font': 'גופן גוף הערת־שוליים', 's-note-body-font': 'גופן גוף הערת־צד',
   // **P1 (29.11):** יישור כותרות-הצד — ממורזן (ברירת מחדל) או לפי הטור המארח.
   'side-note-align': 'יישור כותרות-הצד (ממורזן/לפי הטור)',
+  'side-note-anchor': 'גובה כותרת הצד מול הפסקה', 'side-note-offset-mm': 'הזזת כותרת הצד (מ״מ; מינוס = למעלה)',
   'fn-bar-max-height-px': 'תקרת גובה סרגל הערות (px)', 'long-footnote-policy': 'מדיניות הערה ארוכה',
   // QUALITY
   'prevent-widows-top': 'מנע אלמנות בראש עמוד', 'prevent-widows-bottom': 'מנע אלמנות בסוף עמוד',
@@ -105,6 +108,10 @@ const L = {
   'shaar-title-font': 'שער — גופן כותרת הספר', 'shaar-title-size-pt': 'שער — גודל כותרת הספר (pt)',
   'shaar-title-color': 'שער — צבע כותרת הספר',
   'shaar-subtitle-font': 'שער — גופן כותרת־משנה', 'shaar-subtitle-size-pt': 'שער — גודל כותרת־משנה (pt)',
+  'shaar-sub-subtitle-size-pt': 'שער משנה — גודל שורת ההמשך (pt)',
+  'shaar-back-header-size-pt': 'שער אחורי — גודל «כל הזכויות שמורות» (pt)', 'shaar-back-copyright-size-pt': 'שער אחורי — גודל פרטי הזכויות (pt)',
+  'shaar-back-publishing-size-pt': 'שער אחורי — גודל פרטי ההוצאה (pt)', 'shaar-back-contact-size-pt': 'שער אחורי — גודל פרטי הקשר (pt)',
+  'shaar-back-extra-size-pt': 'שער אחורי — גודל פרטים נוספים (pt)',
   'shaar-subtitle-color': 'שער — צבע כותרת־משנה',
   'shaar-desc-font': 'שער — גופן התיאור', 'shaar-desc-size-pt': 'שער — גודל התיאור (pt)',
   'shaar-desc-color': 'שער — צבע התיאור',

@@ -103,15 +103,16 @@ function boot() {
   const mount = document.getElementById('app');
   if (!mount) return;
   injectPageBaseCss();
-  const ASSET_VERSION = '2026-12-13-d29'; // cache-busting: מנע גרסה מיושנת מהמטמון אחרי פריסה
+  const ASSET_VERSION = '2026-12-17-d35'; // cache-busting: מנע גרסה מיושנת מהמטמון אחרי פריסה
   // **S5.2:** התעבורה מקבלת מפעל () => new Worker(url) במקום מופע קיים —
   // cancel/קריסה (terminate) נטרלו בעבר את המנוע לצמיתות; עכשיו הפוסט הבא
   // בונה מופע חדש מאותו URL (כולל ?v=). בלי זה כל בקשה אחרי ביטול הוחברה
   // ל-Worker מת והאפליקציה נתקעה ב"מנוע: עמל…".
   const engine = new WorkerEngineClient(workerTransport(() => new Worker(`engine-worker.bundle.js?v=${ASSET_VERSION}`)));
   const desktop = window.__toraDesktop || null; // המעטפת (shell/tauri-bridge.js)
+  const windowsFonts = desktop || window.__toraFonts || null; // שרת מקומי יכול להגיש רק את הגופנים, בלי שאר המעטפת
   let reportFonts = () => {};
-  const imud = createImudLibrary(engine, desktop ? createDesktopFonts(desktop, (r) => reportFonts(r)) : null);
+  const imud = createImudLibrary(engine, windowsFonts ? createDesktopFonts(windowsFonts, (r) => reportFonts(r)) : null);
   // **S6.1 (פער 2 — SRS §17.1):** השתמרות הגדרות ב-localStorage — מוגש רק כשיש
   // אחסון אמיתי (בדפדפן). בסביבות בלי אחסון המנגנון כבוי לגמרי (null).
   const settingsPersistence = (typeof window !== 'undefined' && window.localStorage)
@@ -128,6 +129,7 @@ function boot() {
     branchEngineProfile: BRANCH_ENGINE_PROFILE, // **ענף preview:** unified בנתיב החן; בַּאַתְרוֹ main השורה אינה קיימת
     branchBuildInfoPromise: buildInfoPromise, // **S1-ה/U-2:** מזהה גרסת הנכסים (שתי החבילות נבנות יחד) — מוצג במידע הריצה
     settingsPersistence, // **S6.1 (פער 2):** השתמרות הגדרות (SRS §17.1)
+    storage: window.localStorage || null, // הפרופילים, והבחירה בין הממשק הפשוט למדויק
     // **F-07 (AC-X8):** אישור לפני החלפת ערכה שתדרוס הגדרות שהמשתמש שינה בעצמו
     confirmAction: (msg) => (typeof window !== 'undefined' && typeof window.confirm === 'function') ? window.confirm(msg) : true,
     fontStatus: (typeof document !== 'undefined' && document.fonts) ? 'loading' : 'ready',
@@ -194,8 +196,8 @@ function boot() {
   });
   localFontsApi = app.localFonts || null; // **D-05:** לייצוא PDF בגופן גוף מקומי
   let recovery = null;
+  reportFonts = (replaced) => app.status.setFontsReplaced(replaced);
   if (desktop) {
-    reportFonts = (replaced) => app.status.setFontsReplaced(replaced);
     onSaved = (path, e) => app.status.setNotice(e ? i18n.tF('השמירה נכשלה: {err}', { err: (e && e.message) || String(e) }) : path ? i18n.tF('נשמר: {path}', { path }) : i18n.t('השמירה בוטלה.'));
     recovery = createRecovery(desktop, {
       getState: () => ({ text: app.getText() || '', stamp: app.documentStamp() }),
@@ -272,6 +274,7 @@ function boot() {
     // ההפרש השמור של המשתמש (אם קיים) לפני עימוד האתחול. כך ברירות המחדל
     // מוחלות תמיד (כלל הברזל) ובחירות המשתמש שורדות ריענון (SRS §17.1).
     const restored = app.restorePersistedSettings();
+    app.refitShaarText().catch(() => { /* ספריית השערים לא זמינה: הגדלים נשארים */ });
     if (restored && restored.restored > 0) {
       app.status.setNotice(i18n.tF('הוחלו {restored.restored} הגדרות שמורות מהסשן הקודם.', { 'restored.restored': restored.restored }));
     }

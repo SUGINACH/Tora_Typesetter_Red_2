@@ -38,6 +38,7 @@ const { scanBrackets } = require('../parser/bracket-scanner');
 const { MeasureAPI, resolveMeasureImpl, itemCacheStats, clearItemMeasureCache } = require('../typography/measure-api');
 const { createShapingProvider } = require('../typography/shaping-provider');
 const { applyDropWord } = require('../typography/dropword');
+const { lastLineFillOf } = require('../typography/last-line-fill');
 // **שלב 4 מקטע ב׳ (הוראה §§9-10):** מסלול השורות הקנוני — הגשר המרכזי היחיד
 // (DocumentModel → LineItems → מדידה יחידה → LineModel → תצוגה נגזרת). ארבע
 // נקודות השבירה של ה-pipeline (כותרות/הערות-סיום בגוף/פסקאות-הערה מוסגנות/
@@ -229,6 +230,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
   // **D-169 (EXT-ENDNOTE-CP-01):** סגנון מותאם במצב endnote אינו נתמך כאשר
   // מצב מיקום ההערות בספר אינו 'endnotes' — נדחה בהודעה עברית ברורה והתוכן
   // נשאר במקומו בגוף (0 אובדן תוכן).
+  const lastLineFill = lastLineFillOf(settings); // null = כבוי (ברירת המחדל)
   const customStyles = [];
   for (const st of (customStylesRes.styles || [])) {
     if (st && st.layoutMode === 'endnote' && notesMode !== 'endnotes') {
@@ -1118,6 +1120,10 @@ function _typesetCore(rawText, settingsIn, env = {}) {
       compactLineModel: true,
       measureCtx: { assetResolver: docAssets, measure: api, shapingProvider }
     };
+    // **מילוי השורה האחרונה** (כבוי כברירת מחדל): סף השורות של חלון הפתיחה נספר תמיד בלי המילוי,
+    // והמילוי אינו מוריד פסקה עם חלון אל מתחת לסף. כך ההחלטה אם יש חלון נשארת כפי שהיא.
+    const withFill = (minLines) => (lastLineFill ? { lastLineFill: { ...lastLineFill, minLines } } : {});
+    const fwMinLines = Math.max(1, Number(settings['first-word-threshold-lines']) || 4);
     let built;
     if (winSpec && winCountMin > 0) {
       // **D-160:** פסקה גבולית — עימוד בלי חלון; פחות מ-minLines שורות ⇒ זה
@@ -1126,8 +1132,8 @@ function _typesetCore(rawText, settingsIn, env = {}) {
       const plain = layoutModelBlock(plainBlk, paraSpec);
       const plainLines = (plain.view || []).length;
       built = plainLines >= winCountMin
-        ? layoutModelBlock(plainBlk, { ...paraSpec, window: winSpec })
-        : plain;
+        ? layoutModelBlock(plainBlk, { ...paraSpec, window: winSpec, ...withFill(fwMinLines) })
+        : (lastLineFill ? layoutModelBlock(plainBlk, { ...paraSpec, ...withFill(1) }) : plain);
     } else if (fwInlineSpan) {
       // **D-182 (E-07-FWMODES):** בדיקת סף השורות בפועל (D-160) ואז מדידה עם
       // first-word-mode='inline'|'bold' (מדידה = דיו).
@@ -1136,12 +1142,12 @@ function _typesetCore(rawText, settingsIn, env = {}) {
       const plainLines = (plain.view || []).length;
       if (plainLines >= fwInlineCountMin) {
         const allInline = baseInlineStyles ? [fwInlineSpan, ...baseInlineStyles] : [fwInlineSpan];
-        built = layoutModelBlock(applyBlockFamilies(mBlk, allInline), { ...paraSpec, inlineStyles: allInline });
+        built = layoutModelBlock(applyBlockFamilies(mBlk, allInline), { ...paraSpec, inlineStyles: allInline, ...withFill(fwMinLines) });
       } else {
-        built = plain;
+        built = lastLineFill ? layoutModelBlock(plainBlk, { ...paraSpec, ...withFill(1) }) : plain;
       }
     } else {
-      built = layoutModelBlock(applyBlockFamilies(mBlk, baseInlineStyles), { ...paraSpec, ...(winSpec ? { window: winSpec } : {}) });
+      built = layoutModelBlock(applyBlockFamilies(mBlk, baseInlineStyles), { ...paraSpec, ...(winSpec ? { window: winSpec } : {}), ...withFill(winSpec && !winSpec.indent ? fwMinLines : 1) });
     }
     const lines = built.view;
     // **RC-2a (i004):** התצוגה נושאת את גודל/גופן גוף ההקדמה — line-font.js
@@ -1443,7 +1449,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
   // (רשם שלב 5 — אותו רשם של ה-Planner; ספירות תמיד זמינות).
   const { placeSideNotes, verifyH7Conversion } = require('../layout/side-notes');
   for (const pg of pages) pg.isRecto = pg.index % 2 === 0;
-  const sideNotePlacement = placeSideNotes(pages, settings, measureWithImpl, { ledger, eventLog, trace: plannerTrace });
+  const sideNotePlacement = placeSideNotes(pages, settings, measureWithImpl, { ledger, eventLog, trace: plannerTrace, measure: api });
 
   // **S8 — פאס העיטורים (L5):** כל העיטורים overlay-rects על העמודים;
   // אסור לגעת בשורות (invariant T1 — מוכח מיד לאחר מכן ב‑bodyGeometryHash).
