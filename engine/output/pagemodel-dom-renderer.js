@@ -869,7 +869,7 @@ function renderModelPage(mp, settings, doc, opts = {}) {
 
   // (8) מרזב הערות — אריזת-תצוגה של כיסוי הרשומות (נגזרת מנתוני המודל בלבד);
   // הקו-המפריד (עיטור fn-rule מהמודל) מוצב בתוכה — כמו שהאודיט בודק.
-  const fnNotes = mp.footnotes || [];
+  const fnNotes = (mp.footnotes || []).filter((n) => n.area !== 'endnote-page'); // הערות הסיום כבר צוירו ב-(4.5)
   if (fnNotes.length) {
     const fnRules = decoAll.filter(d => d.kind === 'fn-rule');
     const xs = fnNotes.map(n => n.x).filter(v => v != null).concat(fnRules.map(r => r.x));

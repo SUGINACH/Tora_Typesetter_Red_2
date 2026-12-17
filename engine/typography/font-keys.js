@@ -14,10 +14,10 @@
 
 const { registeredFonts } = require('./measure-api');
 
-/** @param {string} fam — שם משפחה מההגדרות (heading-N-font וכו'); ריק ⇒ null */
+/** 'Frank Ruhl Libre' הוא המפתח של עצמו, ולא 'fnbody': ה-PDF כותב את fnbody בגופן שנבחר להערות (f-note-body-font).
+ * @param {string} fam — שם משפחה מההגדרות (heading-N-font וכו'); ריק ⇒ null */
 function familyFontKeyOf(fam) {
   if (!fam || !registeredFonts.has(fam)) return null;
-  if (fam === 'Frank Ruhl Libre') return 'fnbody';
   if (fam === 'Hadassah Friedlaender') return 'margin';
   if (fam === 'FrankReal-Bold' || fam === 'FrankReal') return 'window';
   if (fam === 'David Libre' || fam === 'DavidLibre-Bold') return 'heading';

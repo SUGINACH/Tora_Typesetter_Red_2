@@ -36,6 +36,7 @@ const { seriesGroups } = require('../notes/series');
 // **שלב 8 ביקורת §3.1:** המיפוי משפחה→מפתח גופן — מקור יחיד משותף (היה כפול
 // כאן וב-materialize); ה-scrub — מהמודול הניטרלי core/pua-text.
 const { familyFontKeyOf, literalFamilyKeyOf } = require('../typography/font-keys');
+const { hexColorToRgb } = require('../output/line-font');
 const { scrubPUAText } = require('../core/pua-text');
 const { createMeasureRegistry } = require('../core/measure-registry');
 
@@ -51,13 +52,15 @@ function measureOfFamily(baseMeasure, fam, settings, measureFor) {
 
 const TOC_SPREAD_MAX_PX = 24; // כמה רווח מותר להוסיף בין שני חלקים בתוכן
 
-/** צבע הגדרה '#RRGGBB' → [r,g,b] או null. */
+/** צבע הגדרה '#RRGGBB' → [r,g,b] בין 0 ל-1 (כמו שה-PDF והמסך קוראים אותו), או null. */
 function colorOfSetting(hex) {
-  if (!hex) return null;
-  const m = String(hex).match(/^#([0-9a-f]{6})$/i);
-  if (!m) return null;
-  const n = parseInt(m[1], 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  return hex ? hexColorToRgb(hex) : null;
+}
+
+/** צבע של כותרת עליונה. שחור נשאר כפי שנכתב: הוא ברירת המחדל, ושני הפלטים מדפיסים אותו שחור ממילא. */
+function headerColorOf(hex) {
+  const rgb = colorOfSetting(hex);
+  return rgb && rgb.some(Boolean) ? rgb : hex;
 }
 
 /**
@@ -559,7 +562,7 @@ function stampHeaderSlots(page, settings, measure, measureFor) {
     } catch (e) { /* נפילה מכוילת 0.75em */ }
     return { pos: s.pos, align: alignEffective, alignRaw: s.align, text: t, w, sizePt: slotSize, ascentEm,
       ...(hdrAnchor != null ? { baselineY: hdrAnchor } : {}),
-      ...(sKey ? { fontKey: sKey } : {}), ...(s.color ? { color: s.color } : {}) };
+      ...(sKey ? { fontKey: sKey } : {}), ...(s.color ? { color: headerColorOf(s.color) } : {}) };
   });
   // **RC-HDR2-20261127:** בסיס הכותרת בפרופיל IMUD = GEO.HEADER_BASELINE (71.9px —
   // מעל קו המפריד ב-82.67px, כמו הייחוס) — גם פר-סלוט (מקור יחיד ל-DOM ול-PDF)

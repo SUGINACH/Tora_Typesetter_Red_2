@@ -719,6 +719,7 @@ function writePdf(opts) {
     emitLines(pg.lines);
     // מרזב הערות — סמן + מילות ההערה (מימין לשמאל); בסיס מהמקרן
     for (const fn of pg.footnotes) {
+      if (fn.area === 'endnote-page') continue; // רישום בלבד: הערות הסיום כבר נדפסו עם השורות (area: 'endnotes')
       if (fn.words && fn.words.length) {
         // **D-89 (דיווח משתמש: "בהערות השוליים יש מילים אחת על השניה"):**
         // בסיס פר-מילה מהמקרן (פר-שורה) — בעבר baselineY אחד לכל ההערה
