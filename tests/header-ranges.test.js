@@ -1,0 +1,42 @@
+// node header-ranges.test.js <APP> <R2> — טווח מקום, טווח דיבורים, סימון דיבור המתחיל ורווח
+const path = require('path'), assert = require('assert');
+const APP = path.resolve(process.argv[2] || '.'), R2 = process.argv[3];
+const R = require(path.join(APP, 'engine/decoration/header-ranges'));
+const p = R.placeOf, r = R.placeRangeText;
+assert.deepEqual(p('דף ב ע"א'), { daf: 'ב', amud: 'א' });
+assert.deepEqual(p('דף קכ"ג:'), { daf: 'קכ"ג', amud: 'ב' });
+assert.deepEqual(p('(דף ב.) מאימתי'), { daf: 'ב', amud: 'א' });
+assert.deepEqual(p('סימן לז - הלכות תפילין'), { main: ['סימן', 'לז'] });
+assert.deepEqual(p('סעיף ב'), { sub: ['סעיף', 'ב'] });
+for (const t of ['אות היא לעולם', 'פרק זה', 'דף חדש', 'סימן טוב']) assert.equal(p(t), null, t);
+assert.equal(r(p('דף ב.'), p('דף ב:')), 'דף ב ע"א – ע"ב');
+assert.equal(r(p('דף ב:'), p('דף ג.')), 'דף ב ע"ב – דף ג ע"א');
+assert.equal(r({ main: ['סימן', 'לז'], sub: ['סעיף', 'ב'] }, { main: ['סימן', 'לז'], sub: ['סעיף', 'ד'] }), 'סימן לז, סעיפים ב – ד');
+assert.equal(r({ main: ['סימן', 'לז'] }, { main: ['סימן', 'לח'] }), 'סימנים לז – לח');
+assert.equal(r({ main: ['סימן', 'לז'] }, { main: ['סימן', 'לז'] }), 'סימן לז');
+assert.equal(R.diburRangeText('מאימתי קורין את שמע וכו\'', 'וחכמים אומרים', 2), 'מאימתי קורין – וחכמים אומרים');
+assert.equal(R.diburRangeText('מאימתי', 'מאימתי.', 3), 'מאימתי');
+
+(async () => {
+  const fill = (n, w) => Array.from({ length: n }, (_, i) => w[i % w.length]).join(' ');
+  const W = 'והנה יש לדקדק בלשון המשנה מדוע פתח דווקא בזמן הערב ולא בזמן הבוקר ונראה לבאר בזה טעם נכון'.split(' ');
+  const dib = ['מאימתי קורין', 'משעה שהכהנים', 'עד סוף', 'וחכמים אומרים', 'רבן גמליאל', 'מעשה ובאו', 'אם לא עלה', 'ולא זו בלבד', 'הקטר חלבים', 'וכל הנאכלין', 'אם כן למה', 'כדי להרחיק'];
+  const text = ['שם הספר - בדיקה', '', 'כותרת 1 - ברכות', 'כותרת 2 - פרק ראשון', ...dib.flatMap((d, i) => [i % 3 === 0 ? `כותרת 4 - דף ${'בגדה'[i / 3]} ע"א` : `(סעיף ${'אבגדהוזחטיכל'[i]}) פתיחה קצרה לפני הענין.`, `{${d}} ${fill(170, W)}.`]), 'כותרת 1 - שבת', 'כותרת 2 - פרק שני', fill(300, W) + '.'].join('\n');
+  const H = await require('./engine-harness')(APP, R2, {});
+  const src = { 'header-recto-right-source': 'place-range', 'header-recto-left-source': 'dibur-range', 'header-verso-right-source': 'place-range', 'header-verso-left-source': 'dibur-range' };
+  const run = (o) => H.typeset(text, { ...H.settings, ...src, ...o }, {});
+  const a = run({ 'dh-marks': true }), b = run({ 'dh-marks': true, 'dh-bold': true, 'dh-gap-em': 0.6 });
+  const heads = (x) => x.pageModel.pages.map((pg) => (pg.header ? pg.header.slots.map((s) => s.text).filter(Boolean) : []));
+  for (const [i, h] of heads(a).entries()) if (h.length) console.log(i, a.pageModel.pages[i].type, h.join(' | '));
+  const words = (x) => x.pageModel.pages.flatMap((pg) => pg.lines.flatMap((l) => l.words.map((w) => w.text)));
+  assert(a.contentPreserved && b.contentPreserved, 'תוכן');
+  assert(!words(a).some((w) => /[{}]/.test(w)), 'סימנים בפלט');
+  assert.deepEqual(words(a), words(b), 'הדגשה ורווח אינם משנים שבירה');
+  const L = (x) => x.pageModel.pages.flatMap((pg) => pg.lines.filter((l) => l.area === 'column' && l.words.some((w) => w.text === 'קורין')));
+  const [la, lb] = [L(a)[0], L(b)[0]];
+  const gap = (l) => { const i = l.words.findIndex((w) => w.text === 'קורין'); return l.words[i].x - (l.words[i + 1].x + l.words[i + 1].w); };
+  console.log('רווח אחרי הדיבור', gap(la).toFixed(1), '→', gap(lb).toFixed(1), 'מודגש', lb.words.filter((w) => w.bold).map((w) => w.text).join(' '));
+  assert(gap(lb) > gap(la) + 3);
+  assert(Math.abs(la.words.at(-1).x - lb.words.at(-1).x) < 0.1, 'קצה השורה זז');
+  console.log('עבר');
+})().catch((e) => { console.error(e); process.exit(1); });
