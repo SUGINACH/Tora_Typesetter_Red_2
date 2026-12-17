@@ -104,8 +104,13 @@ function glyphSymbolId(doc, sctx, key, d, scale) {
   return id;
 }
 
-/** צבע שאינו שחור — null אחרת (כמו הרנדרר הקיים; שחור ⇒ ירושת ברירת מחדל). */
+/** צבע שאינו שחור — null אחרת (כמו הרנדרר הקיים; שחור ⇒ ירושת ברירת מחדל).
+ * המודל נושא צבעים כ-[r,g,b] בטווח 0..1, כמו ב-PDF; ההגדרות הן מחרוזת. */
 function nonBlack(c) {
+  if (Array.isArray(c)) {
+    const v = c.slice(0, 3).map((x) => Math.round(Math.min(1, Math.max(0, Number(x) || 0)) * 255));
+    return v.length === 3 && v.some(Boolean) ? `rgb(${v.join(', ')})` : null;
+  }
   if (!c || typeof c !== 'string') return null;
   const s = c.trim().toLowerCase();
   if (s === '#000' || s === '#000000' || s === 'black' || s === 'rgb(0, 0, 0)') return null;
@@ -116,6 +121,12 @@ function nonBlack(c) {
 function familyOf(key) {
   const fam = familyOfFontKey(key);
   return fam ? fontStack(fam) : null;
+}
+
+/** גופן ההערות: המפתח שלהן במודל הוא 'fnbody', והמשפחה נקבעת ב-f-note-body-font — כמו ב-PDF (mkRoleFont ב-export-api). */
+function noteFamilyOf(key, settings) {
+  const fam = key === 'fnbody' && settings ? String(settings['f-note-body-font'] || '').trim() : '';
+  return (fam && fontStack(fam)) || familyOf(key);
 }
 
 // ─── שורת טקסט: תיבה ממוקמת מהמודל + מילים ממוקמות מהמודל ───
@@ -394,7 +405,7 @@ function renderModelLine(ml, doc, relX, relY, sctx) {
       span.style.fontSize = `${px2(wd.sizePt * PT_TO_PX)}px`;
     }
     if (wd.bold && !ml.bold) span.style.fontWeight = '700';
-    const fam = familyOf(wd.fontKey);
+    const fam = ml.area === 'endnotes' ? noteFamilyOf(wd.fontKey, sctx.settings) : familyOf(wd.fontKey);
     if (fam) {
       if (sctx.fontClasses) {
         let cls = sctx.fontClasses.get(fam);
@@ -584,7 +595,7 @@ function renderModelPage(mp, settings, doc, opts = {}) {
   // הצפה כשאותו גליף שגוי חוזר במילים רבות. ה-fallback עצמו פר-מילה.
   const sctx = {
     provider: typeof opts.shapedGlyphs === 'function' ? opts.shapedGlyphs : null,
-    sources: new Map(), missingGids: new Set(), outlineErrors: new Set(), diags,
+    sources: new Map(), missingGids: new Set(), outlineErrors: new Set(), diags, settings,
     // **M1.2:** רישום סמלים משותף — בייצוא מועבר מהמייצא (attach=false), בתצוגה החיה לפי doc.
     glyphRegistry: opts.glyphRegistry || registryForDoc(doc),
     exportMode: !!opts.glyphRegistry,
@@ -942,8 +953,9 @@ function renderModelPage(mp, settings, doc, opts = {}) {
           span.style.top = '0';
           span.style.whiteSpace = 'pre';
           if (wd.sizePt != null) span.style.fontSize = `${px2(wd.sizePt * PT_TO_PX)}px`;
-          const fam = familyOf(wd.fontKey);
+          const fam = noteFamilyOf(wd.fontKey, settings), col = nonBlack(wd.color);
           if (fam) span.style.fontFamily = fam;
+          if (col) span.style.color = col;
           span.textContent = scrubPUAText(wd.text);
           row.appendChild(span);
         }
