@@ -693,7 +693,7 @@ function stampPageBackgrounds(pages, settings) {
   // **D-13:** גבולות רצף עמודי תוכן-העניינים (ראשון/אחרון) — לתפקידי הרקע
   let firstToc = -1, lastToc = -1;
   for (let i = 0; i < pages.length; i++) {
-    if (pages[i] && /^toc-/.test(pages[i].type || '')) { if (firstToc < 0) firstToc = i; lastToc = i; }
+    if (pages[i] && /^toc-/.test(pages[i].type || '') && !(pages[i].toc && pages[i].toc.index)) { if (firstToc < 0) firstToc = i; lastToc = i; }
   }
   for (let i = 0; i < pages.length; i++) {
     const page = pages[i];

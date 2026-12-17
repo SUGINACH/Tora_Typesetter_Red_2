@@ -268,6 +268,9 @@ const EN_LABELS = {
   'toc-detail-level-6-size-pt': 'Detailed TOC — level 6 — line size (pt)',
   'toc-general-level-6-font': 'General TOC — level 6 — line font (empty = heading font)',
   'toc-detail-level-6-font': 'Detailed TOC — level 6 — line font (empty = heading font)',
+  'index-sources-enabled': 'Source index at the end', 'index-subjects-enabled': 'Subject index at the end',
+  'index-subjects-headings': 'Subject index — headings included', 'index-subjects-terms': 'Subject index — terms to find in the text',
+  'index-columns': 'Indexes — columns', 'index-size-pt': 'Indexes — size (pt)', 'index-font': 'Indexes — font (empty = as TOC level 3)',
   'toc-title-font': 'TOC title font (empty = as H2)',
   'toc-title-size-pt': 'TOC title size (pt)',
   // ---- THEMES: ערכות נושא, שערים ורקעים ----
@@ -475,6 +478,9 @@ const OPT_HELP = {
   'drop': { he: 'חלון פתיחה — המילה הראשונה מוגדלת ופורשת בראש הפסקה (כמליונית).', en: 'Drop — the first word is enlarged and spans the paragraph opening.' },
   'inline': { he: 'בשורה — המילה הראשונה מוגדלת בתוך השורה הראשונה.', en: 'Inline — the first word is enlarged within the first line.' },
   'bold': { he: 'הדגשה — המילה הראשונה מודגשת בלבד (1–2 מילים, יישור עליון).', en: 'Bold — only the first word(s) are bolded (1–2 words, cap-aligned).' },
+  // index-subjects-headings
+  'h3': { he: 'כותרת 3 בלבד.', en: 'Heading 3 only.' },
+  'h2-h3': { he: 'כותרות 2 ו-3.', en: 'Headings 2 and 3.' },
   'indent': { he: 'שורה ראשונה מוזחת — השורה הראשונה של כל פסקה נכנסת פנימה, ושאר השורות מלאות.', en: 'First-line indent — the first line of every paragraph is indented; the rest run full width.' },
   // siman-orn / chapter-end / h2-orn
   'pyramid': { he: 'עיטור מדורג בצורת פירמידה.', en: 'A stepped pyramid-shaped ornament.' },
@@ -702,6 +708,34 @@ const ID_HELP = {
     he: { what: 'סף מזערי של שורות בפסקה כדי שייפתח חלון.', body: 'פסקה קצרה מהסף לא תקבל מילה ראשונה מעוצבת — חלון בפסקה קצרה נראה כבד ומיותר. 4 שורות (ברירת המחדל) — איזון נוח בין יוקרה לרזרבה.' },
     en: { what: 'The minimum paragraph length (in lines) to open a window.', body: 'A paragraph shorter than the threshold gets no styled first word — a window in a short paragraph looks heavy and gratuitous. 4 lines (the default) balances grandeur and restraint.' }
   },
+  'index-sources-enabled': {
+    he: { what: 'רשימת מראי המקומות שבספר, עם העמוד שבו כל אחד נזכר.', body: 'תנ״ך, תלמוד בבלי, רמב״ם ושולחן ערוך, בסדר הספרים. המפתח נבנה מתוך הטקסט וההערות. דף שאין לידו שם מסכת, כמו «(נו:)», אינו נרשם, כדי שלא תיכנס הפניה שגויה. כדאי לעבור על המפתח לפני הדפסה.' },
+    en: { what: 'Every source cited in the book, with the page it appears on.', body: 'Tanakh, Babylonian Talmud, Rambam and Shulchan Aruch, in the order of those works. Built from the text and the notes. A folio without a tractate name is left out rather than guessed. Review the index before printing.' }
+  },
+  'index-subjects-enabled': {
+    he: { what: 'רשימת נושאים לפי א״ב, עם מספרי עמודים.', body: 'נבנה מכותרות הספר ומן הערכים שנרשמו בשדה «ערכים לחיפוש בטקסט». מספרי העמודים מתעדכנים בכל עימוד.' },
+    en: { what: 'An alphabetical list of subjects with page numbers.', body: 'Built from the headings and from the terms listed in the terms field. Page numbers update on every typesetting run.' }
+  },
+  'index-subjects-headings': {
+    he: { what: 'אילו כותרות נכנסות למפתח העניינים.', body: 'מספור בראש הכותרת, כמו «סימן ה -» או «א.», אינו נכלל, כדי שהסדר יהיה לפי הנושא.' },
+    en: { what: 'Which headings enter the subject index.', body: 'Numbering at the start of a heading is dropped, so entries sort by subject.' }
+  },
+  'index-subjects-terms': {
+    he: { what: 'הערכים שיחופשו בטקסט, אחד בכל שורה.', body: 'צורות נוספות של אותו ערך נרשמות אחרי סימן שווה: מוקצה = מוקצות, המוקצים. אותיות שימוש בראש המילה (ו, ה, ב, כ, ל, מ, ש, ד) מזוהות לבד.' },
+    en: { what: 'Terms to look for in the text, one per line.', body: 'Add other forms after an equals sign. Common Hebrew prefixes are recognised automatically.' }
+  },
+  'index-columns': {
+    he: { what: 'מספר הטורים בעמודי המפתחות.', body: '2 מתאים לרוב הספרים. 3 חוסך עמודים במפתח מקורות; 1 מתאים לערכים ארוכים.' },
+    en: { what: 'Number of columns on index pages.', body: '2 suits most books. 3 saves pages in a source index; 1 suits long entries.' }
+  },
+  'index-size-pt': {
+    he: { what: 'גודל האות במפתחות.', body: 'שמות הספרים ואותיות הא״ב גדולים ממנו במעט.' },
+    en: { what: 'Type size in the indexes.', body: 'Book names and alphabet letters are slightly larger.' }
+  },
+  'index-font': {
+    he: { what: 'גופן הערכים ומספרי העמודים במפתחות.', body: 'ריק — כמו רמה 3 בתוכן העניינים.' },
+    en: { what: 'Font of entries and page numbers in the indexes.', body: 'Empty — as level 3 in the table of contents.' }
+  },
   'first-line-indent-em': {
     he: { what: 'כמה השורה הראשונה נכנסת פנימה, ביחס לגודל האות.', body: 'פועל רק כשאופן פתיחת הפסקה הוא «שורה ראשונה מוזחת». 1 — כניסה ברוחב אות אחת בערך; 2 — כניסה כפולה. חל על כל פסקה, גם קצרה.' },
     en: { what: 'How far the first line is indented, relative to the type size.', body: 'Applies only when paragraph opening is “First-line indent”. 1 — about one em; 2 — twice that. Applies to every paragraph, short ones included.' }
@@ -876,8 +910,8 @@ const ID_HELP = {
     en: { what: 'Which parts of an H2 carry ornaments.', body: 'Ornaments (top/bottom/side) may accompany the chapter sign, the chapter title, or both. “None” — a completely clean H2; the choice applies to every chapter in the book.' }
   },
   'chapter-end-ornament': {
-    he: { what: 'העיטור שנחרת בסוף כל פרק.', body: 'סיום פרק בעיטור (פירמידה, שושנה, מגילה או תמונה) הוא מנהג ספרי הקודש — מסמן שהפרק נחתם ולא נפל כך. רוחבו וגובהו בהגדרות שלהלן.' },
-    en: { what: 'The ornament engraved at every chapter end.', body: 'Ending a chapter with an ornament (pyramid, rosette, scroll or image) is the sacred-book custom — it marks a deliberate close. Width and height in the settings below.' }
+    he: { what: 'העיטור שנחרת בסוף כל פרק.', body: 'העיטור עומד במרכז העמוד, צמוד לסוף הטקסט. פרק שנגמר בתחתית העמוד ואין מקום לעיטור — נשאר בלי עיטור. רוחבו וגובהו בהגדרות שלהלן.' },
+    en: { what: 'The ornament engraved at every chapter end.', body: 'Centred on the page, right below the last line. When a chapter ends at the bottom of the page with no room left, the ornament is skipped. Width and height in the settings below.' }
   },
   'heading-dividers-h3-h6': {
     he: { what: 'קו מפריד עדין מעל כותרות H3–H6.', body: 'מוסיף קו דק לפני הכותרות הבינוניות ומפריד בינן לבין הטקסט שקדם להן — מסייע בספרים עם מבנה עמוק ותתי-כותרות רבים.' },

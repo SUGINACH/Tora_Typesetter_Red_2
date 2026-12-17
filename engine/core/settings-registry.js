@@ -293,7 +293,7 @@ const registry = [
   K('h2-orn-fit-to-text', 'bool', false, P.ORNAMENTS, 'chk-h2-orn-fit', ['decoration/ornament-fit'], 'fx:h2-orn-fit', { note: 'REQ-ORN-01: התאמת רוחב לטקסט במדידת JS — CSS fit-content נכשל (V3/V4); המידות נקבעות בהזמנת הפריסה (F-08)' }),
   K('h3-side-orn', 'enum', 'none', P.ORNAMENTS, 'sel-h3-side-orn', ['decoration/ornament-plan'], 'fx:h3-side-orn', { enum: ['none', 'pyramid', 'lance', 'shoshanta', 'scroll'], note: 'REQ-ORN-01: עיטורי צד H3 — התאמת גובה לשורה' }),
   K('h3-side-orn-height-em', 'number', 1, P.ORNAMENTS, 'rng-h3-side-orn-h', ['decoration/ornament-plan'], 'fx:h3-side-orn-h', { min: 0.5, max: 2, step: 0.1, note: 'גובה ב־em; מקור שליטה יחיד — אין !important מול inline (F-09)' }),
-  K('chapter-end-ornament', 'enum', 'none', P.ORNAMENTS, 'sel-chapter-end-orn', ['decoration/ornament-plan'], 'fx:chapter-end-orn', { enum: ['none', 'pyramid', 'lance', 'shoshanta', 'scroll', 'image'], note: 'REQ-ORN-03: פירמידת וילנא/רומח/שושנתא/סלסול/תמונה — התאמה לתקציב הפנוי; לעולם לא דוחף תוכן. עיטורי סיום מעוצבים מהמקור — בפאנל "ספריית העיצובים של המקור"' }),
+  K('chapter-end-ornament', 'enum', 'none', P.ORNAMENTS, 'sel-chapter-end-orn', ['decoration/ornament-plan'], 'fx:chapter-end-orn', { enum: ['none', 'pyramid', 'lance', 'shoshanta', 'scroll', 'image'], note: 'REQ-ORN-03: פירמידת וילנא/רומח/שושנתא/סלסול/תמונה — צמוד לסוף הטקסט ובמרכז העמוד; אין מקום בסוף העמוד — בלי עיטור. עיטורי סיום מעוצבים מהמקור — בפאנל "ספריית העיצובים של המקור"' }),
   K('chapter-end-ornament-w-em', 'number', 4, P.ORNAMENTS, 'rng-chapter-end-w', ['decoration/ornament-plan'], 'fx:chapter-end-w', { min: 1, max: 12 }),
   K('chapter-end-ornament-h-em', 'number', 1.2, P.ORNAMENTS, 'rng-chapter-end-h', ['decoration/ornament-plan'], 'fx:chapter-end-h', { min: 0.3, max: 4 }),
   K('heading-dividers-h3-h6', 'bool', false, P.ORNAMENTS, 'chk-hdr-dividers', ['decoration/dividers', 'decoration/ornament-plan'], 'fx:hdr-dividers', { note: 'REQ-ORN-04: fits() נמדד בכל אתרי ההוספה; בלי עיטור בראש טור/עמוד ריק; rollback-aware (Orange)' }),
@@ -327,6 +327,15 @@ const registry = [
     K(`toc-general-level-${lvl}-font`, 'font', '', P.TOC, lvl === 7 ? null : `sel-gtoc-l${lvl}-font`, ['decoration/toc-builder'], lvl === 7 ? null : `fx:gtoc-l${lvl}-font`, { ...(lvl === 7 ? { internal: true } : {}), note: lvl === 7 ? 'D-173: מוסתר בלוח — תוכן כללי כולל רמות 1–6 בלבד; נשמר לתאימות ייבוא' : `D-11 / T-5: ריק = גופן הכותרת ברמה ${lvl} (heading-${lvl}-font), כמו היום` }),
     K(`toc-detail-level-${lvl}-font`, 'font', '', P.TOC, (lvl === 1 || lvl === 7) ? null : `sel-dtoc-l${lvl}-font`, ['decoration/toc-builder'], (lvl === 1 || lvl === 7) ? null : `fx:dtoc-l${lvl}-font`, { ...((lvl === 1 || lvl === 7) ? { internal: true } : {}), note: (lvl === 1 || lvl === 7) ? `D-173: מוסתר בלוח — תוכן מפורט כולל רמות 2–6 בלבד (רמה ${lvl} מסוננת); נשמר לתאימות ייבוא` : `D-11 / T-5: ריק = גופן הכותרת ברמה ${lvl} (heading-${lvl}-font), כמו היום` }),
   ]),
+  // ---- מפתחות בסוף הספר ---- כבויים כברירת מחדל; נבנים אחרי כל העמודים ואינם מזיזים דבר
+  K('index-sources-enabled', 'bool', false, P.TOC, 'chk-index-sources', ['index/book-index'], 'fx:index-sources', { note: 'מפתח מקורות בסוף הספר: תנ״ך, ש״ס, רמב״ם ושולחן ערוך, בסדר הספרים. דף בלי שם מסכת אינו נרשם' }),
+  K('index-subjects-enabled', 'bool', false, P.TOC, 'chk-index-subjects', ['index/book-index'], 'fx:index-subjects', { note: 'מפתח עניינים בסוף הספר לפי א״ב: כותרות הספר והערכים שנרשמו' }),
+  K('index-subjects-headings', 'enum', 'h2', P.TOC, 'sel-index-headings', ['index/book-index'], 'fx:index-headings', { enum: ['none', 'h2', 'h3', 'h2-h3'], note: 'אילו כותרות נכנסות למפתח העניינים' }),
+  K('index-subjects-terms', 'string', '', P.TOC, 'inp-index-terms', ['index/book-index'], 'fx:index-terms', { multiline: true, note: 'ערך בכל שורה. צורות נוספות אחרי סימן שווה, למשל: מוקצה = מוקצות, המוקצים' }),
+  K('index-columns', 'number', 2, P.TOC, 'rng-index-columns', ['index/book-index'], 'fx:index-columns', { min: 1, max: 3, step: 1 }),
+  K('index-size-pt', 'number', 10.5, P.TOC, 'rng-index-size', ['index/book-index'], 'fx:index-size', { min: 6, max: 18 }),
+  K('index-font', 'font', '', P.TOC, 'sel-index-font', ['index/book-index'], 'fx:index-font', { note: 'ריק = הגופן של רמה 3 בתוכן העניינים' }),
+
   // **D-11 (T-5) + D-154:** סגנון כותרת עמודי התוכן («תוכן עניינים כללי/מפורט») — «כמו H2»
   // כברירת מחדל: גופן ריק = גופן ה-H2, ‏17pt.
   K('toc-title-font', 'font', '', P.TOC, 'sel-toc-title-font', ['decoration/toc-builder'], 'fx:toc-title-font', { note: 'D-11 / D-154: ריק = כמו H2 (heading-2-font). עד D-154 — גופן הגוף' }),

@@ -408,49 +408,29 @@ function planPageOrnaments(pages, settings, measureFn, io = {}) {
       }
     }
 
-    // ---------- 5. עיטור סיום־פרק (REQ-ORN-03: התאמה לתקציב שנותר; לא חוסם) ----------
+    // ---------- 5. עיטור סיום־פרק (REQ-ORN-03) ----------
+    // ממורכז על רוחב שני הטורים וצמוד לסוף הטקסט. הפרק נגמר בתחתית העמוד ואין
+    // מקום לעיטור בגודלו המלא — מוותרים עליו: לא מכווצים, לא דוחפים תוכן ולא
+    // מדווחים על תקלה (הכרעת המשתמש).
     if (chapterEndPages.has(pi) && (settings['chapter-end-ornament'] || 'none') !== 'none') {
-      // הטור האחרון הלא־ריק — שם נותר התקציב
-      let last = -1;
-      for (let c = 0; c < Math.min(page.columns.length, tpl.columns.length); c++) if (page.columns[c].length) last = c;
-      if (last >= 0) {
-        const col = page.columns[last];
-        const used = colUsed(col);
-        // התקציב הפנוי בפועל — **RC-F3a (i005): קיבולת אחת (colCapacityOf)** —
-        // בכפוף לפס החוצה־טורים (FWD-1), לתקציב ההערות (U-8: המרזב חוצה-רוחב —
-        // עד כאן העיטור נחת בתוך המרזב; נמדד p260: עיטור y=636 מול הערות עד y=773)
-        // ולשמורות האחידות.
-        const cap = colCapacityOf(page, { colIndex: last });
-        const budget = cap - used - Math.round(fontPx * 0.5);
-        const wPx = Number(settings['chapter-end-ornament-w-em']) * fontPx || ORN_NATURAL_W_EM * fontPx;
-        const hPx = Number(settings['chapter-end-ornament-h-em']) * fontPx || ORN_NATURAL_H_EM * fontPx;
-        const fit = chapterEndOrnamentFit(settings['chapter-end-ornament'], wPx, hPx, budget);
-        if (fit.placed) {
-          const colX = tpl.columns[last].x, colW = tpl.columns[last].w;
-          // **RC-F3a (i005 — עוגן זרימה מתחת לפס):** הקיבולת מנכה את הפס החוצה-
-          // טורים (colCapacityOf) אך עוגן ה-y שכח להוסיף אותו — הטור מתחיל
-          // ב-contentBox.top + spanning.heightPx (כמו spanOffset בהקרנה).
-          // נמדד p260: עיטור ב-748px בעוד התוכן מסתיים ב-794 (פס 60px).
-          const flowTop = tpl.contentBox.top + (page.spanning && page.spanning.heightPx ? page.spanning.heightPx : 0);
-          pushOrnament(page, {
-            kind: 'chapter-end-ornament', slot: 'chapter-end', kindStyle: settings['chapter-end-ornament'],
-            x: Math.round(colX + (colW - fit.wPx) / 2), y: Math.round(flowTop + used + (budget - fit.hPx) / 2),
-            w: fit.wPx, h: fit.hPx
-          }, rejected, pi, settings, { ledger }, {
-            naturalW: wPx, naturalH: hPx,
-            scale: fit.scale, fitMode: 'fit-to-budget', fitReason: fit.reason,
-            anchorTokenId: null, semantic: 'column-end', relativeTo: 'column',
-            reservationMode: 'column-budget', reservedPx: fit.hPx, reservationWhere: 'remaining-column-budget'
-          });
-          planted.chapterEnd++;
-        } else if (fit.reason !== 'kind-none' && fit.reason !== 'kind-unknown') {
-          rejected.push({ page: pi, kind: 'chapter-end-ornament', why: fit.reason, budget: Math.round(budget) });
-          // דחייה מתועדת — לא גנוזה (כלל "אין השבתת אבחון"): ledger במקום ממצא עיטור
-          if (ledger) {
-            const rec = ledger.create('ornament-rejected', `p${pi}`, pi, { kind: 'chapter-end', reason: fit.reason, budgetPx: Math.round(budget) }, 'ornaments');
-            ledger.transition(rec.issue_id, 'persists', 'ornaments', `chapter-end ornament not placed: ${fit.reason}`);
-          }
-        }
+      const spot = chapterEndSpot(page, tpl, settings, fontPx);
+      if (spot.placed) {
+        // **RC-F3a (i005):** הזרימה מתחילה מתחת לפס החוצה־טורים.
+        const flowTop = tpl.contentBox.top + (page.spanning && page.spanning.heightPx ? page.spanning.heightPx : 0);
+        pushOrnament(page, {
+          kind: 'chapter-end-ornament', slot: 'chapter-end', kindStyle: settings['chapter-end-ornament'],
+          x: Math.round(spot.x + (spot.w - spot.wPx) / 2), y: Math.round(flowTop + spot.used + spot.gapPx),
+          w: spot.wPx, h: spot.hPx
+        }, rejected, pi, settings, { ledger }, {
+          naturalW: spot.wPx, naturalH: spot.hPx,
+          scale: 1, fitMode: 'fit-or-skip', fitReason: 'fit',
+          anchorTokenId: null, semantic: 'chapter-end', relativeTo: spot.span ? 'text-block' : 'column',
+          reservationMode: 'column-budget', reservedPx: spot.hPx, reservationWhere: 'remaining-column-budget'
+        });
+        planted.chapterEnd++;
+      } else if (spot.reason !== 'kind-none' && spot.reason !== 'kind-unknown') {
+        rejected.push({ page: pi, kind: 'chapter-end-ornament', why: spot.reason, budget: Math.round(spot.budget || 0) });
+        if (eventLog) eventLog.emit('decorations', 'chapter-end-ornament-skipped', { page: pi, reason: spot.reason, budgetPx: Math.round(spot.budget || 0) });
       }
     }
   }
@@ -467,6 +447,38 @@ function planPageOrnaments(pages, settings, measureFn, io = {}) {
     });
   }
   return { planted, rejected, counters, findings };
+}
+
+/**
+ * המקום של עיטור סוף הפרק: מתחת לטור הארוך, על רוחב כל הטורים. אם שם אין מקום
+ * אבל הפרק נגמר בטור קצר יותר — מתחת לשורה האחרונה, ברוחב אותו טור.
+ * טורים שיש בהם רק רשומות צל וזנב של פס H3 אינם טורי טקסט.
+ */
+function chapterEndSpot(page, tpl, settings, fontPx) {
+  const wPx = Number(settings['chapter-end-ornament-w-em']) * fontPx || ORN_NATURAL_W_EM * fontPx;
+  const hPx = Number(settings['chapter-end-ornament-h-em']) * fontPx || ORN_NATURAL_H_EM * fontPx;
+  const gapPx = Math.round(fontPx * 0.75);
+  const cols = [];
+  for (let c = 0; c < Math.min(page.columns.length, tpl.columns.length); c++) {
+    if (!page.columns[c].length) continue;
+    cols.push({ c, text: page.columns[c].some((l) => !l.synthetic), used: colUsed(page.columns[c]), cap: colCapacityOf(page, { colIndex: c }) });
+  }
+  if (!cols.length) return { placed: false, reason: 'empty-page' };
+  const at = (list, x, w, span) => {
+    const used = Math.max(...list.map((k) => k.used));
+    const budget = Math.min(...list.map((k) => k.cap)) - used - gapPx;
+    const fit = chapterEndOrnamentFit(settings['chapter-end-ornament'], wPx, hPx, budget);
+    if (!fit.placed) return { ...fit, budget };
+    if (fit.scale < 1 || wPx > w) return { placed: false, reason: 'no-room', budget };
+    return { ...fit, budget, used, gapPx, x, w, span };
+  };
+  const x0 = Math.min(...tpl.columns.map((k) => k.x)), x1 = Math.max(...tpl.columns.map((k) => k.x + k.w));
+  const wide = at(cols, x0, x1 - x0, true);
+  if (wide.placed) return wide;
+  const last = cols.filter((k) => k.text).pop();
+  if (!last || cols.length < 2) return wide;
+  const own = at([last], tpl.columns[last.c].x, tpl.columns[last.c].w, false);
+  return own.placed ? own : wide;
 }
 
 /** **03.11 (EXT-14):** הפניית תמונה לעיטור מסוג 'image' — מההגדרות לפי מיקום העיטור.

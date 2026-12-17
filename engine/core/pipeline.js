@@ -1288,6 +1288,8 @@ function _typesetCore(rawText, settingsIn, env = {}) {
   // **S9 — עמודי תוכן־העניינים (REQ-HDR-05):** הכנסה מבנית לפני צילום ה‑hash של CP4
   // (כמו שערי S8) — העמודים חלק מהבסיס שנמדד; תקציב איטרציה מונע תליה (F: TOC hanging).
   let tocPagesAll = [];
+  let bookIndex = null;
+  let indexHeadings = [];
   let tocInsertInfo = { inserted: 0, at: 0 };
   {
     const {
@@ -1324,6 +1326,8 @@ function _typesetCore(rawText, settingsIn, env = {}) {
     // שתלוי בסביבה (ICU/שפת הדפדפן). מזהי הטוקנים ASCII ("t123") — הסדר זהה.
     const cmpStr = (x, y) => (x < y ? -1 : x > y ? 1 : 0);
     headingsAll.sort((a, b) => (a.pageRef.index - b.pageRef.index) || cmpStr(String(a.tokenId), String(b.tokenId)));
+
+    indexHeadings = headingsAll;
 
     const measureToc = (t, sz) => api.measureTextWidth(t, sz);
     const lineHToc = (sz) => api.lineHeightPx(sz);
@@ -1429,6 +1433,15 @@ function _typesetCore(rawText, settingsIn, env = {}) {
     eventLog.emit('folio', 'endnote-pages-appended', {
       count: endnotePagesInfo.pages.length,
       numbered: settings['count-endnote-pages'] === true
+    });
+  }
+
+  // המפתחות שבסוף הספר — אחרי שכל העמודים במקומם. עימוד פרק יחיד אינו בונה אותם.
+  if (!chapterCtx) {
+    const { appendBookIndexes } = require('../index/book-index');
+    bookIndex = appendBookIndexes(pages, settings, {
+      headings: indexHeadings.map((h) => ({ level: h.level, text: h.text, page: h.pageRef.index })),
+      sideNotes: sideNotePlacement.placed, measure: api, measureFor, eventLog
     });
   }
 
@@ -2147,6 +2160,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
     toc, numbers,
     tocPages: tocPagesAll,          // **S9:** עמודי תוכן־העניינים האמיתיים (אובייקטים בתוך pages)
     tocInsert: tocInsertInfo,       // **S9:** היכן הוכנסו וכמה
+    bookIndex,                      // המפתחות שבסוף הספר, ומה לא זוהה
     numberingAudit,                 // **S9:** ממצאי pn-sequence/pn-overflow
     settings,
     contentHashIn: hashIn,

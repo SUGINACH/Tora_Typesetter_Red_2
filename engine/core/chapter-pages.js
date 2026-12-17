@@ -27,6 +27,7 @@ function rebasePage(page, index) {
   };
   const out = { ...page, index };
   for (const k of ['lines', 'footnotes', 'sideNotes', 'images', 'reservations']) if (Array.isArray(out[k])) out[k] = out[k].map(item);
+  if (Array.isArray(out.decorations)) out.decorations = out.decorations.map((d) => (typeof d.ornId === 'string' && d.ornId.startsWith(`orn-p${page.index}-`) ? { ...d, ornId: `orn-p${index}-` + d.ornId.slice(`orn-p${page.index}-`.length) } : d));
   return out;
 }
 

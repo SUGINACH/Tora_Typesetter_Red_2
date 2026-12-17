@@ -532,6 +532,6 @@ function svgInkBBox(paint, rectPx) {
 }
 
 module.exports = {
-  BUILTIN_SVGS, ornamentInk, svgToDataUri,
+  BUILTIN_SVGS, ornamentInk, svgToDataUri, decodeDataUriSvg,
   parseSvgPaint, svgToPdfOps, svgInkBBox, parsePathD, pathToSubpaths, parseColor
 };

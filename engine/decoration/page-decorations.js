@@ -29,6 +29,7 @@ const BACKGROUND_ROLES = ['regular', 'toc-first', 'toc-last', 'toc-regular', 'h0
  * עמודי שער נפסלים בחותמת עצמם (כמו הרקע הוותיק). */
 function backgroundRoleForPage(page, index, firstToc, lastToc) {
   const t = (page && page.type) || '';
+  if (page && page.toc && page.toc.index) return 'regular'; // מפתח בסוף הספר
   if (/^toc-/.test(t)) {
     if (firstToc >= 0 && index === firstToc) return 'toc-first';
     if (lastToc >= 0 && index === lastToc) return 'toc-last';

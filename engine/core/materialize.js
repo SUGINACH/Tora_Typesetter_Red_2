@@ -26,7 +26,7 @@ const { visualOrderOfLevels } = require('../typography/line-shaping');
 const { lineFontSizePt, hexColorToRgb } = require('../output/line-font'); // **03.11(ד):** מקור יחיד — נצרך גם ע"י dom-renderer (תצוגה חיה + ייצוא); מיוצא הלאה לצרכנים קיימים // **03.11(ג):** מקור יחיד — נצרך גם ע"י dom-renderer (תצוגה חיה + ייצוא); מיוצא הלאה לצרכנים קיימים
 // **S73:** גופן השערים לפי מחלקת בלוק — מקור יחיד לשני הנתיבים (DOM+PDF)
 const { buildShaarBlocks, shaarFontOf } = require('../output/shaar-content');
-const { ornamentInk, parseSvgPaint, svgToPdfOps, svgInkBBox } = require('../decoration/ornament-ink'); // **EXT-4:** הדיו — מקור יחיד לכל הנתיבים // **03.11(ד):** תוכן השערים — אותו מודל כמו ה-DOM
+const { ornamentInk, decodeDataUriSvg, parseSvgPaint, svgToPdfOps, svgInkBBox } = require('../decoration/ornament-ink'); // **EXT-4:** הדיו — מקור יחיד לכל הנתיבים // **03.11(ד):** תוכן השערים — אותו מודל כמו ה-DOM
 const { assignFootnoteLanes } = require('../layout/footnote-lanes'); // **שלב 5:** מקור-אמת יחיד לחלוקת נתיבי המרזב
 const { createMeasureRegistry } = require('./measure-registry');
 
@@ -527,7 +527,9 @@ function projectPage(page, settings, apiOrOpts) {
       let paint = null;
       let pdfOps = null;
       if (ink && ink.type === 'svg') {
-        paint = parseSvgPaint(ink.svg);
+        // עיטור שהדיו שלו נפתר בתכנון נושא רק כתובת (uri) ולא את ה-SVG עצמו. בלי הפענוח
+        // כאן הוא הוצג במסך ולא הגיע ל-PDF: סוף פרק, עיטורי H2 ו«סימן».
+        paint = parseSvgPaint(ink.svg || decodeDataUriSvg(ink.uri || ''));
         // **EXT-4:** פעולות הציור נחשבות כאן — ה-pdf-writer חף-תלויות
         // (אוסף אובייקטים טהור) ורק מקבל את הפעולות מוכנות (מקור יחיד).
         if (paint) pdfOps = svgToPdfOps(paint, d, hPt, PX_TO_PT);

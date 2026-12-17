@@ -15,6 +15,10 @@ const FONT_SAMPLE = 'בראשית ברא';
 
 /** שם קצר של ערך enum. ערכים שמשמעותם תלויה בהגדרה — לפי ההגדרה. */
 const OWN_LABELS = {
+  'index-subjects-headings': {
+    he: { none: 'בלי כותרות', h2: 'כותרת 2', h3: 'כותרת 3', 'h2-h3': 'כותרות 2 ו-3' },
+    en: { none: 'No headings', h2: 'Heading 2', h3: 'Heading 3', 'h2-h3': 'Headings 2 and 3' }
+  },
   'first-word-mode': {
     he: { drop: 'חלון פתיחה', inline: 'מילה מוגדלת בשורה', bold: 'מילה מודגשת', indent: 'שורה ראשונה מוזחת', none: 'פסקה רגילה' },
     en: { drop: 'Drop window', inline: 'Enlarged in line', bold: 'Bold word', indent: 'First-line indent', none: 'Plain' }

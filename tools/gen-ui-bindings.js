@@ -153,6 +153,9 @@ const L = {
   // **C-09 / D-131:** מפתחות שנוספו מערכי raw
   'footnote-body-size-pt': 'גודל גוף הערת שוליים (pt)', 'imud-theme-set': 'ערכת שערים בעלייה (מספר; 0 = בלי)',
   // **D-11 (T-5):** סגנון כותרת עמודי התוכן
+  'index-sources-enabled': 'מפתח מקורות בסוף הספר', 'index-subjects-enabled': 'מפתח עניינים בסוף הספר',
+  'index-subjects-headings': 'מפתח עניינים — אילו כותרות נכנסות', 'index-subjects-terms': 'מפתח עניינים — ערכים לחיפוש בטקסט',
+  'index-columns': 'מפתחות — מספר טורים', 'index-size-pt': 'מפתחות — גודל (pt)', 'index-font': 'מפתחות — גופן (ריק = כמו רמה 3 בתוכן)',
   'toc-title-font': 'כותרת התוכן — גופן (ריק = כמו H2)', 'toc-title-size-pt': 'כותרת התוכן — גודל (pt)',
   // **D-09 (H-2):** «סימן»
   'siman-enabled': '«סימן» אוטומטי מעל כל H2', 'siman-reset-on-part': '«סימן» — איפוס המונה בכל חלק',
@@ -236,7 +239,8 @@ const bindings = registry.filter(r => r.control).map(r => ({
   min: r.min != null ? r.min : null,
   max: r.max != null ? r.max : null,
   step: r.step != null ? r.step : null,
-  note: r.note || null
+  note: r.note || null,
+  ...(r.multiline ? { multiline: true } : {})
 }));
 
 const out = `// src/ui/bindings.generated.js — **נוצר אוטומטית** ע"י tools/gen-ui-bindings.js (אין לערוך ידנית)

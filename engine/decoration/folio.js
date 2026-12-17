@@ -161,7 +161,7 @@ function assignNumbers(pages, settings, ordinalStart = 0) {
     // (legacy-settings-map — לאחר תיקון הכפילות); עד כאן נקראו גם כאן
     // ישירות והמנייה דלפה גם לפרופיל DP (ברירת המחדל ברגיסטרי true).
     if (p.type === 'toc-general') counted = counted && settings['count-toc-pages'];
-    if (p.type === 'toc-detail') counted = counted && settings['count-toc-pages'];
+    if (p.type === 'toc-detail' && !(p.toc && p.toc.index)) counted = counted && settings['count-toc-pages']; // מפתח בסוף הספר ממשיך את המספור
     if (p.type === 'endnotes') counted = counted && (settings['count-endnote-pages'] === true);
     if (p.type === 'custom' && p.counted === false) counted = false; // PT-09: "האם נספר" — לפי ההגדרה
     if (!counted) return { page: null, ordinal: null, display: '', shown: false, counted: false };
@@ -184,7 +184,7 @@ function assignNumbers(pages, settings, ordinalStart = 0) {
     // פרק/סימן — היא אינה מוסרת עקב הגדרה זו).
     let showFlag = true;
     if (p.type === 'toc-general') showFlag = settings['general-toc-show-numbering'] !== false;
-    if (p.type === 'toc-detail') showFlag = settings['detailed-toc-show-numbering'] !== false;
+    if (p.type === 'toc-detail' && !(p.toc && p.toc.index)) showFlag = settings['detailed-toc-show-numbering'] !== false;
     if (p.type === 'shaar-main') showFlag = settings['show-folio-shaar-main'] === true;
     if (p.type === 'shaar-back') showFlag = settings['show-folio-shaar-back'] === true;
     if (p.type === 'shaar-sub') showFlag = settings['show-folio-shaar-sub'] === true;

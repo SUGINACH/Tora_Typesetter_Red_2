@@ -207,8 +207,8 @@ function buildControl(doc, b, value, onChange, previewFont) {
     el.addEventListener('change', () => onChange(el.value));
     if (previewFont) attachVisualSelect(doc, el, { kind: 'font', search: true, fontFace: previewFont });
   } else { // string / asset / ornament
-    el = doc.createElement('input');
-    el.setAttribute('type', 'text');
+    el = doc.createElement(b.multiline ? 'textarea' : 'input');
+    if (b.multiline) el.setAttribute('rows', '4'); else el.setAttribute('type', 'text');
     el.value = String(value != null ? value : '');
     el.addEventListener('change', () => onChange(el.value));
   }
