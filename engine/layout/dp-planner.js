@@ -17,7 +17,7 @@ const { fixDropWordInColumns } = require('../typography/protectors');
 const { MARK_TAG } = require('../notes/markers'); // markerFragmentOf אינו נדרש כאן — הזיהוי לפי MARK_TAG ישירות (תבנית D-53)
 const { moveLineForward } = require('./ordering');
 const { optimalSplit } = require('./balancing'); // **EXT-8:** חלוקה גלובלית אופטימלית
-const { getFootnotesReservedHeight, noteHeight, noteMetrics, stampNoteMetrics, bodyFirstCaps, bodyFirstBudgetPx, laneWidth } = require('./footnote-budget'); // **שלב 5:** noteMetrics — מקור יחיד למדדי ההערה (חילוץ מ-#16); **פרוסה 2:** stampNoteMetrics — מדידה אחת ביצירה; **S75-פורט (29.11):** bodyFirstCaps/bodyFirstBudgetPx — SSOT תקרת/תקציב body-first; **D-12ג:** laneWidth — רוחב נתיב המרזב לאריסת run-on
+const { getFootnotesReservedHeight, noteHeight, noteMetrics, stampNoteMetrics, bodyFirstCaps, bodyFirstStartsFloorPx, bodyFirstBudgetPx, laneWidth } = require('./footnote-budget'); // **שלב 5:** noteMetrics — מקור יחיד למדדי ההערה (חילוץ מ-#16); **פרוסה 2:** stampNoteMetrics — מדידה אחת ביצירה; **S75-פורט (29.11):** bodyFirstCaps/bodyFirstBudgetPx — SSOT תקרת/תקציב body-first; **D-12ג:** laneWidth — רוחב נתיב המרזב לאריסת run-on
 const { seriesGroups, runsOn, placingOrder, seriesGapPx } = require('../notes/series'); // מערכת הערות שנייה
 const { stampNote, makeNoteRecord, NOTE_KINDS, repackNoteLane } = require('./notes-model'); // **שלב 6 פרוסה 2:** מודל ההערות המאוחד — זהות/עוגן + חותמת הערות-צד ביצירה; **D-12ג:** repackNoteLane — אריסת run-on (אותו מקור לתקציב ולהקרנה)
 const CM = require('./constraint-matrix'); // **שלב 5:** מטריצת האילוצים המאוחדת (חילוץ שורש מ-#16/#17)
@@ -620,7 +620,15 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
   // (3) רצפת התחלות — הערה טרייה מתחילה בעמוד שבו סמנה הוצב, עד קיבולת פיזית;
   // (4) המשכים/נדחות זורמים בראש מרזב העמוד הבא **במקביל** למילוי הגוף.
   // 'legacy' = שער תקציב-ההערות של S74 — ללא שינוי כלשהו (נתיב קפוא ביט-לביט).
-  const fnBodyFirst = !!settings['footnotes-enabled'] && String(settings['fn-placement-mode']) === 'body-first';
+  //
+  // 'same-page' — גוף תחילה, והערה נפתחת תמיד בעמוד של הסמן שלה. ב-body-first רצפת
+  // ההתחלות (3) חתוכה לחלל שמתחת לגוף: סמן בטור השני מוצא טור ראשון מלא עד למטה,
+  // ונשאר להערות מקום לשורה אחת. כאן ההתחייבות נעשית בשורת הסמן עצמה: שני הטורים
+  // מתמלאים מחדש בגובה שמשאיר מקום לפתיחת ההערה, ורק אם אין לכך מקום השורה עוברת
+  // לעמוד הבא (commitAtMarker). כל ההערות מלבד האחרונה נכנסות אז בשלמותן.
+  const fnAtMarker = !!settings['footnotes-enabled'] && String(settings['fn-placement-mode']) === 'same-page';
+  const fnBodyFirst = fnAtMarker || (!!settings['footnotes-enabled'] && String(settings['fn-placement-mode']) === 'body-first');
+  const fnDue = new Map(); // same-page: tokenId → הערות שהסמן שלהן עוד לא הוצב
 
   // **S75-פורט:** תור ההמשכים/הנדחות — מועבר לראש המרזב של כל עמוד חדש ב-body-first
   // (ב-legacy נשאר כשהיה: ממתין ל-block הבא שנושא הערות). ההכרזה לפני newPage —
@@ -654,6 +662,7 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
     // **S75-port (29.11, body-first):** pending continuations/deferred from the previous page enter the new page's gutter head immediately ("the body keeps filling the next pages normally, in parallel with the notes continuing to flow in the gutters" — S75; legacy: pendingFootnotes pushed at every page head before column fill).
     if (fnBodyFirst && pendingBarNotes.length) {
       pg.footnotes.push(...pendingBarNotes.splice(0));
+      if (fnAtMarker) { pg.fnHardPx = getFootnotesReservedHeight(pg.footnotes, settings, measureFn); pg.fnCarried = true; } // עד חצי עמוד — נחתך ב-dynamicFnBudget
     }
     return pg;
   }
@@ -686,6 +695,8 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
   function dynamicFnBudget(page) {
     if (page.fnPlacementFinalized) return page.fnReservedHeightPx > 0 ? page.fnReservedHeightPx : 0;
     if (!settings['footnotes-enabled'] || !page.footnotes || !page.footnotes.length) return 0;
+    // המשכים בלבד: עד חצי מהשטח. מחושב בכל שאילתה, כי העמוד עשוי להפוך לפתיחת חלק או סימן ולהתקצר.
+    if (fnAtMarker && page.fnHardPx != null) return page.fnCarried ? Math.min(page.fnHardPx, bodyFirstCaps(settings, usableHeightOf(page), lineH).relCapPx) : page.fnHardPx;
     let maxUsed = 0;
     for (const c of page.columns) maxUsed = Math.max(maxUsed, usedHeight(c, page));
     // **S75 (רצפת ההתחלות):** ה-clamp קפוא מרגע ההתחייבות (reserveNotes) — כמו
@@ -1459,6 +1470,21 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
       // המערכת הקצרה משאירה לארוכה מקום לשורה אחת לפחות
       const room = oi < short ? avail - seriesGap - caps.lineH : avail;
       const h = n.heightPx != null ? n.heightPx : noteHeight(n, settings, measureFn);
+      if (fnAtMarker && twoLanes) { // שני טורים: כל התאמה נמדדת בחלוקה האמיתית לטורים
+        const fits = (x) => getFootnotesReservedHeight(placed.concat([x]), settings, measureFn) <= room + 0.01;
+        if (fits(n)) { placed.push(n); continue; }
+        let cut = null;
+        for (let k = (n.noteRows || []).length - 1; k >= 1; k--) { const c = splitNoteAtRow(n, k); if (c && fits(c.first)) { cut = c; break; } }
+        if (cut) {
+          placed.push(cut.first); splitCount++;
+          pendingBarNotes.push(stampNoteMetrics(cut.rest, settings, measureFn));
+          eventLog.emit('notes-budget', 'fn-split', { token: n.tokenId, marker: n.marker, at: 'body-first-finalize-lanes', firstRows: cut.first.linesCount }, page.index);
+        } else {
+          const isCont = n.isContinuation === true || n.mode === 'split-rest';
+          pendingBarNotes.push({ ...n, deferredToNextPage: true, mode: isCont ? n.mode : 'deferred' }); deferredCount++;
+        }
+        continue;
+      }
       // שתי מערכות הערות: מה שהמערכת האחרת תופסת, והרווח שביניהן
       const twoNow = seriesGroups(placed.concat([n]), settings).length > 1;
       const own = twoNow ? placed.filter((x) => x.series === n.series) : placed;
@@ -1622,10 +1648,118 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
     else if (ln && ln.isLast === true && run >= 2 && settings['prevent-widows-top'] !== false) move = run >= 3 ? 1 : 2;
     if (!move) return 0;
     const moved = col.slice(col.length - move);
-    if (moved.some(m => isBandRec(m) || m.kind === 'heading' || hasNoteAnchor(m))) return 0;
+    if (moved.some(m => isBandRec(m) || m.kind === 'heading' || (!fnAtMarker && hasNoteAnchor(m)))) return 0;
     const before = col[col.length - move - 1];
     if (before && (before.kind === 'heading' || isBandRec(before))) return 0; // ליווי הכותרת קודם
     return move;
+  }
+
+  // ---------- same-page: התחייבות ההערה בשורת הסמן ----------
+  /** ההערות שהסמנים שלהן בשורה, לפי סדר הסמנים. take=true מוציא אותן מהתור. */
+  function notesOfLine(ln, list, take) {
+    const out = [], left = take ? list : list.slice();
+    for (const w of (ln.words || [])) {
+      const parts = String(w).split(MARK_TAG);
+      for (let i = 1; i < parts.length && left.length; i++) {
+        const at = left.findIndex((n) => n.marker != null && parts[i].startsWith(String(n.marker)));
+        out.push(left.splice(Math.max(0, at), 1)[0]);
+      }
+    }
+    return out;
+  }
+  const twoLanes = settings['footnote-columns'] === 2;
+  /** הגובה שבו כל ההערות נכנסות בשלמותן, ומהאחרונה שורה אחת. בשני טורים — לפי החלוקה האמיתית לטורים. */
+  function startsPx(list) {
+    if (!twoLanes) return bodyFirstStartsFloorPx(list, settings, measureFn);
+    const order = placingOrder(list, settings, (n) => n.heightPx).order.map((i) => list[i]), last = order.pop(), cut = splitNoteAtRow(last, 1);
+    return getFootnotesReservedHeight([...order, cut ? cut.first : last], settings, measureFn);
+  }
+  const maxBarPx = (page) => { const e = Number(settings['fn-bar-max-height-px']), f = bodyFirstCaps(settings, usableHeightOf(page), lineH).fullCapPx; return Number.isFinite(e) && e > 0 ? Math.min(e, f) : f; };
+
+  /**
+   * האם שורה בגובה needPx נכנסת כשגובה הטורים הוא cap. אם לא — שני הטורים מתמלאים מחדש
+   * בגובה הזה: שורות עוברות מסוף הטור הראשון לראש השני, בתפר נקי אם יש כזה.
+   */
+  function makeRoom(cap, needPx, startCol) {
+    const cols = cur.columns, h = (x) => (x.heightPx || 0) * (x.aqStretch || 1) + (x.gapBeforePx || 0);
+    const within = (px) => px <= cap + CM.CAPACITY_EPS;
+    const from = Math.max(startCol, flowCol);
+    if (cols.every((c) => within(usedHeight(c, cur))) && cols.some((c, i) => i >= from && within(usedHeight(c, cur) + needPx))) return true;
+    if (cols.length !== 2) return false;
+    const s0 = tailStartOf(cols[0]), s1 = tailStartOf(cols[1]), n0 = cols[0].length - s0;
+    const seq = [...cols[0].slice(s0), ...cols[1].slice(s1)];
+    const top0 = usedHeight(cols[0].slice(0, s0), cur), top1 = usedHeight(cols[1].slice(0, s1), cur);
+    let H0 = top0 + seq.slice(0, n0).reduce((a, x) => a + h(x), 0), H1 = top1 + seq.slice(n0).reduce((a, x) => a + h(x), 0), best = -1;
+    for (let k = n0; k >= 0; k--) {
+      if (k < n0) { H0 -= h(seq[k]); H1 += h(seq[k]); }
+      if (!within(H1 - (seq[k] && seq[k].gapBeforePx || 0) + needPx)) break;
+      if (!within(H0)) continue;
+      if (best < 0) best = k;
+      if (CM.seamIsClean(seq, k) && CM.escortCleanBoundary(seq, k)) { best = k; break; }
+    }
+    if (best < 0) return false;
+    const low = seq.slice(best);
+    if (low.length && low[0].gapBeforePx) low[0] = { ...low[0], gapBeforePx: 0 };
+    cur.columns[0] = [...cols[0].slice(0, s0), ...seq.slice(0, best)];
+    cur.columns[1] = [...cols[1].slice(0, s1), ...low];
+    flowCol = low.length ? 1 : 0;
+    trace.emit(cur.index, 'fn-refill', { k: best, moved: n0 - best, capPx: Math.round(cap) });
+    return true;
+  }
+
+  /**
+   * מצרף לעמוד את ההערות של שורת סמן ושומר להן מקום: כל ההערות הקודמות בשלמותן, ומהאחרונה
+   * לפחות שורה. קודם מנסים לשמור את כל הגובה (עד חצי עמוד), כדי שההערה לא תיחתך.
+   * @returns {boolean} false = אין מקום; השורה צריכה לעבור לעמוד הבא, והעמוד לא השתנה
+   */
+  function commitAtMarker(notes, needPx, startCol, force) {
+    const snap = reserveNotes({ notes });
+    if (!snap) return true;
+    const page = cur, base = colCapacityOf(page, { fnBudget: false }), maxBar = maxBarPx(page);
+    const need = getFootnotesReservedHeight(page.footnotes, settings, measureFn), starts = Math.min(need, startsPx(page.footnotes));
+    const want = Math.max(starts, Math.min(need, bodyFirstCaps(settings, usableHeightOf(page), lineH).relCapPx));
+    if (starts <= maxBar + 0.5) {
+      for (const h of want > starts ? [Math.min(want, maxBar), starts] : [starts]) {
+        const px = h + CM.CAPACITY_EPS; // הצבת שורה מתירה חריגה של EPS; בלי התוספת היא נלקחת משורת ההערה
+        if (makeRoom(base - px, needPx, startCol)) { page.fnHardPx = px; page.fnCarried = false; recomputeFnBudget(page); return true; }
+      }
+    }
+    if (snap.clean && !force) { uncommitNotes(page, snap); return false; }
+    // הערות שאינן נכנסות גם בעמוד ריק (המשך של הערה בגודל עמוד): הגוף ממשיך, וההערה תיפתח אחריהן
+    page.fnCarried = false;
+    page.fnHardPx = Math.max(0, Math.min(starts, maxBar, base - Math.max(...page.columns.map((c) => usedHeight(c, page))) - needPx));
+    recomputeFnBudget(page);
+    ledger.create('fn-degenerate', notes[0].tokenId, page.index, { startsPx: Math.round(starts), maxPx: Math.round(maxBar) }, 'notes-budget');
+    return true;
+  }
+
+  /** הגובה שהמרזב יצטרך כדי ששורות הפתיחה של פסקה (עם הסמנים שבהן) ייכנסו לעמוד הנוכחי. */
+  function openingNeedPx(blk, count) {
+    const list = (blk.notes || []).slice(), first = blk.lines.slice(0, count).flatMap((ln) => notesOfLine(ln, list, true));
+    for (const n of first) if (n.heightPx == null) stampNoteMetrics(n, settings, measureFn);
+    const all = [...cur.footnotes, ...pendingBarNotes, ...first];
+    return all.length ? Math.max(dynamicFnBudget(cur), first.length ? startsPx(all) : 0) : 0;
+  }
+
+  /** סוף הפסקה: הערה שהסמן שלה לא נמצא בשורות (לא אמור לקרות) נכנסת לעמוד של השורה האחרונה, ולא נעלמת. */
+  function settleNotes(blk) {
+    const left = fnDue.get(blk.tokenId) || [];
+    fnDue.delete(blk.tokenId);
+    if (left.length) commitAtMarker(left, 0, 0, true);
+  }
+
+  /** שורות שעוברות מהעמוד הנוכחי לעמוד הבא: ההערות שלהן עוברות איתן. */
+  function takeNotesOfLines(lines) {
+    const out = [];
+    for (const ln of lines) {
+      const tok = ln.meta && ln.meta.tokenId, mine = cur.footnotes.filter((n) => n.tokenId === tok && !n.isContinuation && n.continuationOf == null);
+      out.push(...notesOfLine(ln, mine, false));
+    }
+    if (!out.length) return out;
+    cur.footnotes = cur.footnotes.filter((n) => !out.includes(n));
+    cur.fnHardPx = cur.footnotes.length ? Math.min(cur.fnHardPx, getFootnotesReservedHeight(cur.footnotes, settings, measureFn)) : null;
+    recomputeFnBudget(cur);
+    return out;
   }
 
   function pushLines(lines, meta = {}, opts = {}) {
@@ -1655,9 +1789,11 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
     };
     for (const ln of lines) {
       let placed = false;
+      const due = fnAtMarker && fnDue.has(meta.tokenId) ? notesOfLine(ln, fnDue.get(meta.tokenId), true) : [];
+      const onward = due.length > 0 && !commitAtMarker(due, ln.heightPx + (firstOfCall ? gap : 0), startCol, !cur.columns.some((c) => c.length));
       // **שלב 5 (סדר קריאה מבני):** החיפוש מתחיל בטור הזרימה הנוכחי — שום
       // שורה אינה חוזרת לטור מוקדם מהזרימה (ראה flowCol לעיל).
-      for (let c = Math.max(startCol, flowCol); c < cur.columns.length && !placed; c++) {
+      for (let c = Math.max(startCol, flowCol); c < cur.columns.length && !placed && !onward; c++) {
         // FX-6: החותמת — רק מתחת לתוכן קיים (דיכוי בראש טור/עמוד/אחרי פס).
         // **Iteration-001:** מתחת לפס H3 אין פער-כניסה נוסף — הזנב של הפס
         // (4+4px, בתוך heightPx של רשומת הפס) הוא ההפרדה, כמו openBlock של
@@ -1735,6 +1871,7 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
             trace.emit(cur.index, 'seam-fix-page', { token: meta.tokenId, moved: mv, movedSideNotes: carrySideNotes.length });
           }
         }
+        const carryNotes = fnAtMarker ? takeNotesOfLines(carry) : [];
         flushPage();
         cur = newPage(meta.forceType || PAGE_TYPES.REGULAR);
         cur.openedBy = meta.tokenId != null ? meta.tokenId : null; // מעבר עמוד — מי פתח
@@ -1744,7 +1881,12 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
           if (mi === 0 && copy.gapBeforePx) delete copy.gapBeforePx; // ראש עמוד — בלי פער
           cur.columns[0].push(copy);
         });
-        cur.columns[0].push({ ...ln, meta, seq: seqCounter++ }); // טור חדש/עמוד חדש → ללא gap (ראש טור)
+        if (carryNotes.length) commitAtMarker(carryNotes, ln.heightPx, 0, true);
+        if (onward && !commitAtMarker(due, ln.heightPx, 0, !carry.length)) {
+          flushPage(); cur = newPage(PAGE_TYPES.REGULAR); cur.openedBy = meta.tokenId;
+          commitAtMarker(due, ln.heightPx, 0, true);
+        }
+        cur.columns[flowCol].push({ ...ln, meta, seq: seqCounter++ }); // טור חדש/עמוד חדש → ללא gap (ראש טור)
         firstOfCall = false;
         flushPendingSideFor(); // 9b.3: גם בפתיחת עמוד חדש — העוגן כאן
       }
@@ -1859,7 +2001,7 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
     // חייבת להיות הפיכה כל עוד הפסקה עודנה בהכרעת מיקום. snap.clean=false
     // אחרי פעולות בעלות תופעות לוואי (פיצול/העברה/החזרה לגוף) — אין שחזור
     // אחריהן (המשכים שנוצרו, מצב הבלוק וה-ledger אינם הפיכים בבטחה).
-    const snap = { clean: true, footLenBefore: cur.footnotes.length, fnBefore: cur.fnReservedHeightPx || 0, pendingBefore: pendingBarNotes.slice(), clampBefore: cur.fnBodyFirstClampPx != null ? cur.fnBodyFirstClampPx : null };
+    const snap = { clean: true, footLenBefore: cur.footnotes.length, fnBefore: cur.fnReservedHeightPx || 0, pendingBefore: pendingBarNotes.slice(), hardBefore: cur.fnHardPx, clampBefore: cur.fnBodyFirstClampPx != null ? cur.fnBodyFirstClampPx : null };
     // המשכים מהעמוד הקודם קודם כל (שמירת סדר ההערות)
     const queue = [...pendingBarNotes.splice(0), ...notes];
     const barMax = settings['fn-layout-mode'] === 'continuous'
@@ -1945,6 +2087,7 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
       const clampNow = Math.max(caps.lineH, uh - mu - lineH);
       cur.fnBodyFirstClampPx = cur.fnBodyFirstClampPx != null ? Math.min(cur.fnBodyFirstClampPx, clampNow) : clampNow;
     }
+    if (fnAtMarker) cur.fnHardPx = null; // עד ש-commitAtMarker קובע: תקציב body-first
     recomputeFnBudget(cur); // probe==reserved — פונקציה אחת (unified) לשני הצרכים
     return snap;
   }
@@ -1956,6 +2099,7 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
   function uncommitNotes(page, snap) {
     page.footnotes.length = snap.footLenBefore;
     page.fnReservedHeightPx = snap.fnBefore;
+    if (fnAtMarker) page.fnHardPx = snap.hardBefore;
     if (fnBodyFirst) {
       if (snap.clampBefore != null) page.fnBodyFirstClampPx = snap.clampBefore;
       else delete page.fnBodyFirstClampPx;
@@ -2336,7 +2480,9 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
           const fm = firstMarkerLineOf(follower);
           if (fm >= 0 && fm < Math.min(4, follower.lines.length)) {
             const combinedNotes = [...cur.footnotes, ...pendingBarNotes, ...follower.notes];
-            if (fnBodyFirst) {
+            if (fnAtMarker) {
+              effCapAfterBand = colCapacityOf(cur, { fnBudget: false }) - openingNeedPx(follower, 4);
+            } else if (fnBodyFirst) {
               const uh = usableHeightOf(cur);
               const caps = bodyFirstCaps(settings, uh, lineH);
               const clampAfter = Math.min(
@@ -2487,7 +2633,7 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
         // הפתיחה של הפסקה נותרת בודדת (orphan-bottom שנסיגת האיזון נתקעה
         // עליו בתנודה). הערכה עליונה שמרנית — גובה ההערות החתום של הפסקה.
         if (settings['footnotes-enabled'] && (follower.notes || []).length) {
-          escortStack += follower.notes.reduce((s, n) => s + noteHeight(n, settings, null), 0);
+          escortStack += fnAtMarker ? Math.max(0, openingNeedPx(follower, escortN) - dynamicFnBudget(cur)) : follower.notes.reduce((s, n) => s + noteHeight(n, settings, null), 0);
         }
         let pushed = false;
         let room = ensureRoomFor(escortStack);
@@ -2507,6 +2653,8 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
         }
       }
     }
+
+    if (fnAtMarker && blk.kind === 'paragraph' && (blk.notes || []).length) fnDue.set(blk.tokenId, blk.notes.slice());
 
     // REQ-BAL-01: candidate search עם capacityBefore/capacityAfter + הקשר הבלוק הבא
     // **FX-5 (דוח 06, שלב 5):** הקיבולת נמדדת ב-yPx אמיתיים (גבהים + פער כניסה)
@@ -2536,7 +2684,7 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
         if (splitAt > 0) {
           // **FX-3:** ההערות מחויבות לעמוד של החלק שבו שורת הסמן:
           // הסמן בחלק הראשון ⇒ כאן; הסמן בהמשך ⇒ בעמוד החדש (לאחר ה-flush).
-          const splitMIdx = (blk.kind === 'paragraph' && (blk.notes || []).length && settings['footnotes-enabled'])
+          const splitMIdx = (!fnAtMarker && blk.kind === 'paragraph' && (blk.notes || []).length && settings['footnotes-enabled'])
             ? firstMarkerLineOf(blk) : -1;
           const minFirstEff = settings['prevent-orphans-bottom'] === false ? 1 : (simBefore.freshTwoColSeg ? 4 : 2);
           const minLastEff = settings['prevent-widows-top'] === false ? 1 : 2;
@@ -2588,6 +2736,7 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
             }
             if (blk.kind === 'paragraph' && splitMIdx >= splitAt) reserveNotes(blk);
             pushLines(blk.lines.slice(splitAt), { tokenId: blk.tokenId, part: 'rest', docPart: blk.part });
+            if (fnAtMarker) settleNotes(blk);
             continue;
           }
         }
@@ -2607,13 +2756,14 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
     // בפועל. שורות שלפני הסמן ממלאות את העמודים הקודמים בלי תקציב (ההערה
     // לא תשהה שם); התקציב נסגר בטרם שורת הסמן ושארית השורות — F-17 נשמר
     // לעמוד ההערה.
-    const hasNotes = blk.kind === 'paragraph' && (blk.notes || []).length && settings['footnotes-enabled'];
+    const hasNotes = !fnAtMarker && blk.kind === 'paragraph' && (blk.notes || []).length && settings['footnotes-enabled'];
     const mIdx = hasNotes ? Math.max(0, firstMarkerLineOf(blk)) : 0;
     if (hasNotes && mIdx > 0) {
       pushLines(blk.lines.slice(0, mIdx), { tokenId: blk.tokenId, firstOfBlock: true, docPart: blk.part }, { startCol: escortLockCol });
     }
     if (hasNotes) reserveAtMarker(blk, mIdx > 0 ? blk.lines[mIdx] : null);
     pushLines(blk.lines.slice(mIdx), { tokenId: blk.tokenId, docPart: blk.part, ...(mIdx > 0 ? {} : { firstOfBlock: true }) }, { startCol: escortLockCol });
+    if (fnAtMarker) settleNotes(blk);
 
     if (blk.sideNoteText) pushAnchoredMarginItem({ text: blk.sideNoteText, anchorToken: blk.tokenId, ownToken: blk.tokenId, itemKind: 'side-note' });
   }
@@ -2639,6 +2789,9 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
   if (cur.columns.some(c => c.length) || cur.footnotes.length
     || (cur.spanning && cur.spanning.lines && cur.spanning.lines.length)
     || (cur.sideNotes && cur.sideNotes.length) || pages.length === 0) flushPage();
+
+  // same-page: הספר נגמר וההערות עוד לא — הן ממשיכות לעמוד נוסף, ולא נדחסות על הטקסט של האחרון
+  while (fnAtMarker && pendingBarNotes.length) { cur = newPage(PAGE_TYPES.REGULAR); flushPage(); }
 
   // המשכים שנותרו בתור בסוף המסמך — לא ראוי לגנוז (BRZ-15): נדחפים לעמוד האחרון
   if (pendingBarNotes.length) {

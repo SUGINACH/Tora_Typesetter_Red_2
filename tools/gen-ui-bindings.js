@@ -65,8 +65,7 @@ const L = {
   'footnote-marker-style': 'סגנון סמן הערה', 'footnote-reset-policy': 'מדיניות איפוס מונה הערות',
   'footnote-columns': 'מספר טורי הערות שוליים', 'footnote-separator-rule': 'קו הפרדה של סרגל הערות',
   'fn-layout-mode': 'אופן פריסת הערות (בלוק/רציף)',
-  // **S75 (בקשה 1):** בחירת מנגנון הצבת ההערות — body-first (ברירת המחדל) / legacy.
-  'fn-placement-mode': 'מנגנון הצבת הערות (גוף תחילה / ישן)',
+  'fn-placement-mode': 'היכן נפתחת הערה',
   'endnote-title-text': 'כותרת עמודי הערות', 'endnote-columns': 'מספר טורי הערות־סיום',
   'f-note-body-font': 'גופן גוף הערת־שוליים', 's-note-body-font': 'גופן גוף הערת־צד',
   // **P1 (29.11):** יישור כותרות-הצד — ממורזן (ברירת מחדל) או לפי הטור המארח.
