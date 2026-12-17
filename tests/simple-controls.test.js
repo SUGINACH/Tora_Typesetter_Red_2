@@ -42,7 +42,8 @@ const DOC = ['כותרת 0 - הקדמה', P.repeat(3), ...['ראשון', 'שני
         : def.type === 'number' ? (now ? [now * 0.8, now * 1.2] : [-2, 2]).map((v) => Math.min(def.max, Math.max(def.min, v)))
           : def.type === 'font' ? ['Livorna', 'FrankReal'] : ['טקסט לבדיקה'];
     for (const v of tries) assert(isLegal(def, v), `${name}=${v} חוקי`);
-    const extra = name === 'index-subjects-enabled' ? { 'index-subjects-headings': 'h2' } : {};
+    // בספר הבדיקה הקצר ההערות הרציפות נכנסות תמיד בעמוד של הסמן, ולכן המקום נבדק כשכל הערה בשורה משלה
+    const extra = name === 'index-subjects-enabled' ? { 'index-subjects-headings': 'h2' } : name === 'fn-placement-mode' ? { 'footnote-run-on': false, 'footnote-rule-gap-px': 0 } : {};
     const at = (v) => book({ ...ctx, ...extra, ...Object.fromEntries(keys.map((k) => [k, v])) });
     const shown = tries.map(at);
     values += tries.length;

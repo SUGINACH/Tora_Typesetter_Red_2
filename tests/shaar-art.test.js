@@ -16,6 +16,10 @@ const [, , APP, R2] = process.argv;
     registerAssets('shaar-' + r, libs[r]);
     for (const d of libs[r]) {
       assert(d.box || /^ext_40_/.test(d.id), 'שער בלי תיבת טקסט: ' + d.id);
+      // הרקע של הציור מכסה את כל העמוד. ב-18 ציורים נשמר הגודל של עורך הציורים (788×600) במקום 100%, והרקע כיסה חצי עמוד
+      const [, , W, HH] = /viewBox="([^"]+)"/.exec(d.svg)[1].split(/\s+/).map(Number), bg = (/<rect\b[^>]*\/>/.exec(d.svg.slice(Math.max(0, d.svg.lastIndexOf('</defs>')))) || [''])[0];
+      const size = (k) => Number((new RegExp(`\\s${k}="([\\d.]+)"`).exec(bg) || [])[1]);
+      assert(!(/fill="#f[0-9a-f]f[0-9a-f]f[0-9a-f]"/i.test(bg) && !/rx=|stroke=/.test(bg) && size('height') < HH * 0.6 && size('height') > HH * 0.4 && size('width') > W * 0.4), 'רקע על חצי עמוד: ' + d.name + ' ' + r);
       const { svg } = sanitizeSvg(d.svg);
       for (const k of ['viewBox', 'preserveAspectRatio', 'linearGradient', 'clipPath', '<filter', 'href=']) assert.strictEqual(svg.split(k).length, d.svg.split(k).length, `${k} נמחק מ-${d.id}`);
     }
@@ -36,5 +40,17 @@ const [, , APP, R2] = process.argv;
     for (const [got, mm] of [[at.x, b.left], [at.y, b.top], [p.geometry.width - at.x - at.w, b.right], [p.geometry.height - at.y - at.h, b.bottom]]) assert(Math.abs(got - mm * k) <= 1.5, `${r}: ${got} מול ${mm} מ״מ`);
   }
   assert(run({ ...set(12), 'imud-shaar-main': 'none' })[0].decorations.length === 0, '«ללא» אינו מצייר דבר');
+  // קו מפריד: בתוך תיבת הטקסט ובמרכזה, ואינו חוצה מילים. קודם הוא נפל על מסגרת הציור
+  for (const d of libs.main) {
+    const s = { 'shaar-main-divider': 'double', 'shaar-sub-divider': 'thin' };
+    for (const r of ['main', 'sub']) { const art = libs[r].find((x) => x.id.split('_')[1] === d.id.split('_')[1]); if (art) s['imud-shaar-' + r] = `imud:shaar-${r}:${art.id}`; }
+    for (const p of run(s).filter((x) => x.shaar.variant !== 'back')) {
+      const L = p.decorations.filter((x) => x.kind === 'shaar-divider'), b = p.shaar.box, [l] = L, builtIn = !p.decorations.some((x) => x.slot === 'shaar-art');
+      assert.strictEqual(L.length, 1, `${d.id} ${p.shaar.variant}: ${L.length} קווים`);
+      if (builtIn) continue; // העיצוב המובנה: המקום נבדק ב-editor-marks
+      assert(l.y >= b.y && l.y + l.h <= b.y + b.h && Math.abs(l.x + l.w / 2 - b.x - b.w / 2) <= 1, `${d.id}: הקו מחוץ לתיבת הטקסט`);
+      for (const n of p.lines) for (const w of n.words || []) { const px = (w.sizePt || n.sizePt) * 96 / 72; assert(l.y > n.baselineY + 0.2 * px || l.y + 3 < n.baselineY - 0.72 * px, `${d.id}: הקו חוצה את «${w.text}»`); }
+    }
+  }
   console.log('shaar-art: הכול עבר');
 })().catch((e) => { console.error(e); process.exit(1); });

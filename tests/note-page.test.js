@@ -27,13 +27,14 @@ const fs = require('fs'), path = require('path');
     try { r = H.typeset(text, { ...H.settings, 'fn-placement-mode': 'same-page', 'footnote-reset-policy': 'continuous', ...over }, {}); } catch (e) { bad++; console.log('נכשל', name, e.message.slice(0, 200)); return; }
     const P = r.pageModel.pages, at = new Map(), open = new Map(), last = {}; let cont = 0;
     if (!r.contentPreserved) err.push('התוכן לא נשמר');
+    const bare = (m) => String(m).replace(/\.$/, ''); // סמן עילי מודפס בלי הנקודה שברשימה
     const key = (s, m) => `${s}${m}`, two = !!(over && over['fn2-enabled']);
     P.forEach((p, i) => {
       const L = p.lines.filter((l) => l.words.length && l.kind !== 'side-note'), fn = p.footnotes || [], ys = fn.flatMap((n) => n.words.map((w) => w.baselineY)), bottom = p.geometry.contentBox.bottom;
-      for (const l of p.lines) for (const w of l.words) if (w.mk) at.set(String(w.text), i);
+      for (const l of p.lines) for (const w of l.words) if (w.mk) at.set(bare(w.text), i);
       for (const n of fn) {
         if (n.continuationOf) { cont++; continue; }
-        if (!open.has(String(n.marker))) open.set(String(n.marker), i);
+        if (!open.has(bare(n.marker))) open.set(bare(n.marker), i);
         if (!n.words.length) err.push(`עמ' ${i + 1}: הערה ריקה`);
       }
       if (ys.length && L.length && Math.max(...L.map((l) => l.baselineY)) > Math.min(...ys) - 8) err.push(`עמ' ${i + 1}: הגוף חופף להערות`);
@@ -47,7 +48,7 @@ const fs = require('fs'), path = require('path');
     if (err.length) { bad++; console.log('נכשל', name, err.slice(0, 5).join(' | ')); } else if (!quiet) console.log('עבר', name, `${P.length} עמודים, ${at.size} הערות, ${cont} המשכים${apart.length ? `, ${apart.length} פשרות מתועדות` : ''}`);
     return { pages: P.length, apart: apart.length, notes: at.size };
   }
-  const forms = { 'רגיל': {}, 'ברצף': { 'footnote-run-on': true }, 'שני טורים': { 'footnote-columns': 2 }, 'שני טורים ברצף': { 'footnote-columns': 2, 'footnote-run-on': true }, 'יתומות מחמירה': { 'widow-strictness': 'strict' }, 'תקרה 200': { 'fn-bar-max-height-px': 200 }, 'סימן בעמוד אי-זוגי': { 'odd-start-h2': true } };
+  const forms = { 'רגיל': { 'footnote-run-on': false }, 'סמן על קו הבסיס': { 'footnote-run-on': false, 'footnote-marker-superscript': false, 'footnote-rule-gap-px': 0 }, 'ברצף': { 'footnote-run-on': true }, 'שני טורים': { 'footnote-columns': 2, 'footnote-run-on': false }, 'שני טורים ברצף': { 'footnote-columns': 2, 'footnote-run-on': true }, 'יתומות מחמירה': { 'widow-strictness': 'strict' }, 'תקרה 200': { 'fn-bar-max-height-px': 200 }, 'סימן בעמוד אי-זוגי': { 'odd-start-h2': true } };
   for (const [n, o] of Object.entries(forms)) check(`mid_long, ${n}`, corpus('mid_long'), o);
   check('no_long', corpus('no_long'));
   let sum = { books: 0, pages: 0, notes: 0, apart: 0 };

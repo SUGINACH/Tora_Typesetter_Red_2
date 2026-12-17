@@ -11,8 +11,8 @@ const [, , APP, R2, OUT] = process.argv;
   const items = (r) => r.pageModel.pages.flatMap((p) => (p.sideNotes || []).map((s) => {
     const own = p.lines.filter((l) => l.area === 'column' && String(l.sourceTokenId) === String(s.anchorId)), half = (l) => l.x + l.w / 2 > 397; // אמצע הדף
     const col = own.filter((l) => half(l) === half(own[0])), rows = p.lines.filter((l) => l.kind === 'side-note' && Math.abs(l.x - s.x) < 1 && l.y > s.yTop - 1 && l.y < s.yTop + s.heightPx - 1);
-    const win = own.length && own[0].words.find((w) => w.fontKey === 'window'), px = (pt) => pt * 96 / 72;
-    const top = own.length && Math.min(own[0].baselineY - em(H.settings['body-font']) * px(own[0].sizePt), win ? win.baselineY - em(H.settings['first-word-font']) * px(win.sizePt) : Infinity);
+    const px = (pt) => pt * 96 / 72;
+    const top = own.length && own[0].baselineY - em(H.settings['body-font']) * px(own[0].sizePt); // ראש האותיות הרגילות, גם כשהמילה הראשונה מוגדלת
     return { page: p.index, side: s.x, id: s.noteId, yTop: s.yTop, h: s.heightPx, own: own.length, top, bottom: own.length && col[col.length - 1].baselineY,
       nTop: rows[0].baselineY - em(s.stampCtx && s.stampCtx.fontName || 'Hadassah Friedlaender') * px(rows[0].sizePt), nBottom: rows[rows.length - 1].baselineY };
   }));
