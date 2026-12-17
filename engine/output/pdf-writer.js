@@ -827,6 +827,14 @@ function writePdf(opts) {
         }
       }
     }
+    // PDF למגיה (audit/proof-pdf.js): מספרי שורות וסימוני מקומות. אינו קיים בייצוא להדפסה.
+    if (pg.proof) {
+      for (const b of pg.proof.bars) {
+        emitFill(b.color);
+        ops.push(`${round2(b.x * PX_TO_PT)} ${round2(hPt - (b.y + b.h) * PX_TO_PT)} ${round2(b.w * PX_TO_PT)} ${round2(b.h * PX_TO_PT)} re f`);
+      }
+      for (const t of pg.proof.texts) emitWord(t.text, t.x, t.y, t.sizePt, null, t.color);
+    }
     // כותרת עליונה — סלוטים לפי מיקום פיזי מהקרן (D-81); נפילה מתועדת לנוסחה הישנה
     if (pg.header) {
       for (const s of pg.header.slots) {

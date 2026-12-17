@@ -155,7 +155,7 @@ async function handleExportRequest(msg, post) {
         docImages = await buildDocumentImageRasters(_lastTypesetResult.pageModel, _lastDocAssets);
       } catch (e) { docImages = null; }
       const res = exportPdfFromModel(_lastTypesetResult.pageModel, msg.settings, u8, msg.fontName,
-        { ...(rasters ? { rasters } : {}), ...(docImages && docImages.size ? { docImages } : {}) });
+        { ...(rasters ? { rasters } : {}), ...(msg.proof ? { proof: require('../../audit/proof-pdf').proofMarks(_lastTypesetResult.pageModel, require('../../audit/proof-runner').bookTension(_lastTypesetResult)) } : {}), ...(docImages && docImages.size ? { docImages } : {}) });
       if (!res.ok) { post({ type: 'export-result', jobId: msg.jobId, kind: 'pdf', ok: false, error: res.error }); return; }
       // **W-8 אבחון:** סטטיסטיקת רסטרים בפועל בתוך info (לא בהודעת משתמש) —
       // אבחון פערי דיו DOM↔PDF בלי השתקה שקטה; לא חוזה ממשק.
@@ -270,6 +270,31 @@ async function handleRecommendationsRequest(msg, post, getTypographyRuntime, ens
   }
 }
 
+/** הגהת העימוד: מפת המתיחות, או חיפוש הצעה לממצא אחד (ניסיונות על הפרק בלבד). */
+async function handleProofRequest(msg, post, typeset, getTypographyRuntime, ensureTypographyRuntime) {
+  const jobId = msg.jobId, snap = _lastTypesetResult, input = _lastTypesetInput;
+  const done = (result) => { cancelledJobs.delete(jobId); post({ type: 'proof-result', jobId, ok: true, result }); };
+  const cancelled = () => cancelledJobs.has(jobId) || _lastTypesetResult !== snap;
+  try {
+    if (!snap || !input) { post({ type: 'proof-result', jobId, ok: false, error: 'no-result', message: 'הספר עוד לא עומד' }); return; }
+    const { bookTension, createProofRunner } = require('../../audit/proof-runner');
+    if (msg.type === 'proof-map') { done(bookTension(snap)); return; }
+    if (input.settings['measure-impl'] === 'shaped' && !getTypographyRuntime() && ensureTypographyRuntime) await ensureTypographyRuntime();
+    const runner = createProofRunner({
+      text: input.text, result: snap, settings: input.settings, typeset, abbreviations: msg.abbreviations,
+      env: { assets: _lastDocAssets, typographyRuntime: getTypographyRuntime() || null }
+    });
+    done(await runner.suggest(msg.item, {
+      shouldCancel: cancelled,
+      onProgress: (info) => post({ type: 'proof-progress', jobId, ...info })
+    }));
+  } catch (e) {
+    if (e && e.cancelled) { done({ ok: false, reason: 'cancelled', suggestions: [] }); return; }
+    cancelledJobs.delete(jobId);
+    post({ type: 'proof-result', jobId, ok: false, error: 'proof-failed', message: e && e.message ? e.message : String(e) });
+  }
+}
+
 /** מטפל הודעות — pure, מקבל post חיצוני (מבודד לבדיקות). */
 function createEngineWorkerMain(post, options = {}) {
   if (typeof post !== 'function') throw new Error('engine-worker-main: post(message) required');
@@ -307,6 +332,7 @@ function createEngineWorkerMain(post, options = {}) {
     if (msg.type === 'export-request') { handleExportRequest(msg, post); return; }
     if (msg.type === 'import-project-zip') { handleImportProjectZip(msg, post); return; }
     if (msg.type === 'recommendations') { handleRecommendationsRequest(msg, post, getTypographyRuntime, ensureTypographyRuntime, computeRecommendations); return; }
+    if (msg.type === 'proof-map' || msg.type === 'proof-suggest') { handleProofRequest(msg, post, typeset, getTypographyRuntime, ensureTypographyRuntime); return; }
     const jobId = msg.jobId;
     // **עריכה מיידית:** פרק אחד. אינו נוגע בתוצאה המלאה השמורה לייצוא ולהמלצות.
     const runChapterJob = () => {

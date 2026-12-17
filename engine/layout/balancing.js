@@ -298,6 +298,11 @@ function alignColumnBottoms(pages, settings, eventLog, opts = {}) {
     // **U-10:** מהגבהים הגולמיים — הפקטור אבסולוטי.
     const afterShort = partsS.gaps + fixedS + rawS * factor;
     const afterTall = shared ? (partsT.gaps + fixedT + rawT * fTallUse) : Math.max(h0, h1);
+    // מפת המתיחות: כמה מהטווח המותר נוצל, וכמה הפרש נשאר (רישום בלבד)
+    page.aqAlign = {
+      col: shortI, used: Math.max((factor - 1) / (hi - 1 || 1), shared ? (1 - fTallUse) / (1 - lo || 1) : 0),
+      left: Math.abs(afterShort - afterTall)
+    };
     eventLog.emit('balance', 'bottom-align', {
       page: page.index, col: shortI, factor: Number(factor.toFixed(4)),
       factorTall: shared ? Number(fTallUse.toFixed(4)) : null,
@@ -409,6 +414,8 @@ function autoQualityPass(pages, settings, eventLog) {
             if (g0 > 0) gapRoom = Math.max(0, 9 - g0);
             const lhRoom = n * 3;
             const room = Math.min(deficit - 2, gapRoom + lhRoom);
+            // מפת המתיחות (audit/tension.js): רישום בלבד — אינו נקרא במנוע ואינו נכנס למודל
+            (page.aqTail = page.aqTail || [])[c] = { used: Math.max(0, room), limit: gapRoom + lhRoom, left: deficit - 2 - Math.max(0, room) };
             if (room > 0.5) {
               const gapTake = Math.min(gapRoom, room);
               const lhTake = room - gapTake;

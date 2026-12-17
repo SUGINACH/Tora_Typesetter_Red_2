@@ -112,6 +112,7 @@ class WorkerEngineClient {
     // **03.11:** הודעות עבודות צד — לפי מזהה במפת ההמתנה
     if (m && m.jobId && this.pending.has(m.jobId)) {
       const p = this.pending.get(m.jobId);
+      if (m.type === 'proof-progress') { if (p.onProgress) p.onProgress(m); return; }
       this.pending.delete(m.jobId);
       if (m.type === 'export-error') p.reject(new Error(`export: ${m.message}`));
       else if (m.type === 'export-result' && m.ok === false) p.reject(new Error(`export: ${m.error || 'failed'}`));
@@ -201,10 +202,10 @@ class WorkerEngineClient {
    * **29.11 (השלמת D-121 — §7.4.1):** docAssets — מערך {path,bytes} של
    * נכסי תמונות המסמך, לשמירה בחבילת הפרויקט (ZIP בלבד; PDF מוסיף
    * לשלם דרך המודל+resolver). */
-  requestExport({ kind, text, settings, fontBytes, fontName, extensions, svgRasters, docAssets, localFonts }) {
+  requestExport({ kind, text, settings, fontBytes, fontName, extensions, svgRasters, docAssets, localFonts, proof }) {
     this._maybeReplayRegistrations(); // **S70 (R8-M2):** הייצוא מודד כמו העימוד — גופנים חייבים להיות רשומים
     const { jobId, promise } = this._newPendingJob('export');
-    this.transport.post({ type: 'export-request', jobId, kind, text, settings, fontBytes: fontBytes || null, fontName: fontName || null, extensions: extensions || null, svgRasters: svgRasters || null, docAssets: docAssets || null, localFonts: localFonts || null });
+    this.transport.post({ type: 'export-request', jobId, kind, text, settings, fontBytes: fontBytes || null, fontName: fontName || null, extensions: extensions || null, svgRasters: svgRasters || null, docAssets: docAssets || null, localFonts: localFonts || null, ...(proof ? { proof: true } : {}) });
     return promise;
   }
 
@@ -215,6 +216,21 @@ class WorkerEngineClient {
     const { jobId, promise } = this._newPendingJob('chapter');
     this.transport.post({ type: 'typeset-chapter', jobId, req, assets: ser && ser.ok === true ? ser : null });
     return promise.then((m) => m.result);
+  }
+
+  /** הגהת העימוד: מפת המתיחות של העימוד האחרון. */
+  requestProofMap() {
+    const { jobId, promise } = this._newPendingJob('proof-map');
+    this.transport.post({ type: 'proof-map', jobId });
+    return promise.then((m) => m.result);
+  }
+
+  /** הגהת העימוד: חיפוש הצעה לממצא אחד. cancel עוצר אחרי הניסיון שרץ כעת, בלי להרוג את ה-Worker. */
+  requestProofSuggest(item, { abbreviations = null, onProgress = null } = {}) {
+    const { jobId, promise } = this._newPendingJob('proof');
+    this.pending.get(jobId).onProgress = onProgress;
+    this.transport.post({ type: 'proof-suggest', jobId, item, abbreviations });
+    return { promise: promise.then((m) => m.result), cancel: () => this.transport.post({ type: 'cancel', jobId }) };
   }
 
   /** **29.11 (השלמת D-121 — §7.4.1):** פתיחת חבילת פרויקט ZIP במנוע ה-Worker

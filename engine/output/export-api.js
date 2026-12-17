@@ -300,9 +300,10 @@ function exportPdfFromModel(model, settingsIn, fontBytes, fontName, opts = {}) {
   try {
     const settings = { ...getDefaultSettings(), ...settingsIn, 'body-font': profileName };
     // ---- עמודי הכותב: התאמה טהורה של עמודי המודל לצורת הכותב (אפס החלטות) ----
-    const pages = model.pages.map(mp => ({
+    const pages = model.pages.map((mp, pi) => ({
       width: mp.geometry.width, height: mp.geometry.height,
       type: mp.type,
+      ...(opts.proof && opts.proof[pi] ? { proof: opts.proof[pi] } : {}), // PDF למגיה בלבד
       // **D-121 (הכרעה #4 — תמונות מסמך):** תמונות ה-inline מהמודל (מיקום
       // סופי + assetId) — הכותב מטמיע ומצייר לפי מפת docImages (assetId→JPEG).
       images: mp.images || [],
@@ -327,6 +328,7 @@ function exportPdfFromModel(model, settingsIn, fontBytes, fontName, opts = {}) {
       for (const fn of pg.footnotes) for (const w of (fn.words || [])) drawnParts.push(w.text);
       if (pg.folio && pg.folio.text) drawnParts.push(pg.folio.text);
       if (pg.header) for (const s of pg.header.slots) drawnParts.push(s.text);
+      if (pg.proof) for (const t of pg.proof.texts) drawnParts.push(t.text);
     }
     const font = reg.profile;
     const inventory = charInventory(drawnParts.join(' '));

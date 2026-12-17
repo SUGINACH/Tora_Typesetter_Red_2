@@ -1,4 +1,4 @@
-// ui/precise/proof-tab.js — לשונית «הגהה» (שלב 1: בדיקות טקסט, בלי עימוד)
+// ui/precise/proof-tab.js — לשונית «הגהה»: בדיקות הטקסט, ומתחתיהן הגהת העימוד (proof-layout.js)
 //
 // הלשונית מציגה את ממצאי audit/proof-text על הטקסט שבעורך. היא אינה מפעילה את
 // המנוע: תיקון משנה את הטקסט בלבד, והעימוד נשאר בלחיצה על ⚡ כמו בכל שינוי טקסט.
@@ -6,6 +6,7 @@
 
 const i18n = require('./i18n');
 const { createUiIcon } = require('./appearance-manager');
+const { buildProofLayout } = require('./proof-layout');
 const { checkText, applyFixes, PROOF_KINDS } = require('../../audit/proof-text');
 
 const SEV_LABEL = { stop: 'עוצר', severe: 'חמור', medium: 'בינוני', light: 'קל' };
@@ -16,7 +17,7 @@ const PAGE = 200; // שורות בכל הצגה
  * @param {Document} doc
  * @param {{getText:()=>string, getOptions:()=>object, getAccepted:()=>string[],
  *   setAccepted:(keys:string[])=>void, onGoto:(start:number,end:number)=>void,
- *   onReplaceText:(next:string, message:string)=>void}} opts
+ *   onReplaceText:(next:string, message:string)=>void, layout:object}} opts — layout = הפרמטרים של proof-layout
  */
 function buildProofTab(doc, opts) {
   const el = (tag, cls, text) => {
@@ -38,6 +39,10 @@ function buildProofTab(doc, opts) {
   const root = el('section', 'tab-panel');
   root.setAttribute('role', 'tabpanel');
   root.dataset.tab = 'proof';
+  const modes = el('div', 'proof-modes');
+  modes.setAttribute('role', 'group');
+  modes.setAttribute('aria-label', i18n.t('מה להגיה'));
+  root.appendChild(modes);
   const sec = el('div', 'testing-section');
   root.appendChild(sec);
   sec.appendChild(el('h3', null, i18n.t('הגהת הטקסט')));
@@ -73,6 +78,32 @@ function buildProofTab(doc, opts) {
   const moreBtn = button('', 'proof-more', () => { shown += PAGE; render(); });
   sec.appendChild(moreBtn);
 
+  const layoutSec = el('div', 'testing-section');
+  layoutSec.appendChild(el('h3', null, i18n.t('הגהת העימוד')));
+  root.appendChild(layoutSec);
+  const layout = buildProofLayout(doc, {
+    ...opts.layout, el, button,
+    onParagraph: (s) => { opts.onGoto(s.start, s.end); opts.layout.onEditGoal(s); },
+    onApply: (s) => {
+      const t = String(opts.getText() || '');
+      if (t.slice(s.start, s.end) !== s.before) { refresh(); return; } // הטקסט השתנה בינתיים
+      swap(t, t.slice(0, s.start) + s.text + t.slice(s.end), i18n.t('הוחלף. כדי לראות את הספר אחרי השינוי יש לעמד מחדש.'));
+    }
+  });
+  layoutSec.appendChild(layout.root);
+  const modeBtns = [['text', 'טקסט', sec], ['layout', 'עימוד', layoutSec]].map(([id, he, target]) => {
+    const b = el('button', 'proof-mode', i18n.t(he));
+    b.type = 'button'; b.dataset.action = 'proof-mode-' + id;
+    b.addEventListener('click', () => setMode(target));
+    modes.appendChild(b);
+    return [b, target];
+  });
+  function setMode(target) {
+    for (const [b, t] of modeBtns) { t.hidden = t !== target; b.setAttribute('aria-pressed', String(t === target)); }
+    if (target === layoutSec) layout.refresh();
+  }
+  setMode(sec);
+
   let checkedText = null;  // הטקסט שעליו חושבו הממצאים
   let checkedOpts = '';
   let findings = [];
@@ -97,12 +128,15 @@ function buildProofTab(doc, opts) {
       shown = PAGE;
     }
     render();
+    if (!layoutSec.hidden) layout.refresh();
   }
 
   function replace(fixes, message) {
     if (String(opts.getText() || '') !== checkedText) { refresh(); return; } // הטקסט השתנה בינתיים
-    const before = checkedText;
-    const after = applyFixes(before, fixes);
+    swap(checkedText, applyFixes(checkedText, fixes), message);
+  }
+
+  function swap(before, after, message) {
     if (after === before) return;
     history.push({ before, after });
     if (history.length > 20) history.shift();
@@ -196,7 +230,7 @@ function buildProofTab(doc, opts) {
     return card;
   }
 
-  return { root, refresh, getFindings: () => findings.slice() };
+  return { root, refresh, onTypeset: layout.reset, getFindings: () => findings.slice() };
 }
 
 module.exports = { buildProofTab };

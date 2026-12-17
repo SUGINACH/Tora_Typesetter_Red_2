@@ -28,6 +28,7 @@ const { buildPreviewTab } = require('./preview-tab');
 const { createShaarBoxEditor } = require('./shaar-box-editor');
 const { buildTestingTab } = require('./testing-tab');
 const { buildProofTab } = require('./proof-tab'); // מצב הגהה
+const { buildEditGoal } = require('./edit-goal');
 const { WorkerEngineClient, RESTART_ERROR } = require('./worker-client');
 const { classifyChange, getDebounceMs } = require('./retypeset-policy'); // **D-186:** policyTable ירד — עזרת «מדיניות עדכון» נמחקה מהממשק
 const { receivePageModel } = require('./page-model-transport'); // **שלב 8 פרוסה 2 (§4.3):** קליטת PageModel מעבר לגבול ה-Worker
@@ -84,6 +85,7 @@ function createApp(doc, opts = {}) {
   const branchProfile = opts.branchEngineProfile === 'unified' ? 'unified' : null;
   const branchBuildInfo = opts.branchBuildInfo || null; // { commit, builtAt } — מוזרק מ־build-info.json בזמן פריסה
   let text = '';
+  let typesetInput = null;      // הטקסט וההגדרות של העימוד האחרון
   let result = null;            // תוצאה מסוריאליזת פרוטוקול (D-65)
   let pageModelObj = null;      // **שלב 8 פרוסה 2 (§4.4):** PageModel שהתקבל מה-Worker — מאומת וקפוא מחדש
   // **T1.2 (30.11 — AC-T5):** צבירת אבחוני הקרנה (pmr-*) למונה גלוי בפס המצב;
@@ -433,7 +435,7 @@ function createApp(doc, opts = {}) {
   // **ענף preview:** הצ'יפ מוצג מיד בעליה —   }
 
   const editor = buildEditorTab(doc, {
-    onTextChange: (t) => { text = t; markHeavyDirty('טקסט השתנה'); live.onEdit(t); },
+    onTextChange: (t) => { text = t; markHeavyDirty('טקסט השתנה'); live.onEdit(t); editGoal.update(t); },
     onDocumentAction: (action, payload) => onDocumentAction(action, payload),
     onImportTxt: () => opts.onRequestTxtImport && opts.onRequestTxtImport(),
     onImportDocx: () => opts.onRequestDocxImport && opts.onRequestDocxImport(),
@@ -704,6 +706,8 @@ function createApp(doc, opts = {}) {
   });
 
   // ================= מצב הגהה =================
+  const editGoal = buildEditGoal(doc, { getText: () => editor.getText() });
+  editor.countersRow.after(editGoal.root);
   // סימוני «בסדר כך» נשמרים במפתח פנימי: עוברים בשמירת הפרויקט, והמנוע אינו קורא אותם.
   const proof = buildProofTab(doc, {
     getText: () => editor.getText(),
@@ -722,8 +726,24 @@ function createApp(doc, opts = {}) {
       markHeavyDirty('הטקסט תוקן בהגהה'); // F-06: אין עימוד אוטומטי
       live.onEdit(next);
       status.setNotice(message);
+    },
+    layout: {
+      onProofPdf: () => onExportRequest('pdf', true),
+      onEditGoal: (s) => editGoal.start(s),
+      state: () => ({ ready: !!result, fresh: !!typesetInput && text === typesetInput.text && !heavyDirty && !lightDirty }),
+      requestMap: () => engine.requestProofMap(),
+      requestSuggest: (item, o) => engine.requestProofSuggest(item, { ...o, abbreviations: proofAbbreviations().on ? proofAbbreviations().text : '' }),
+      pageLabel: (i) => { const p = canonicalPages()[i]; return String((p && (p.folioDisplay || p.pageNumber)) || i + 1); },
+      onPage: (i) => { onActivatePage(i); preview.scrollToPage(i); },
+      getAbbreviations: proofAbbreviations,
+      setAbbreviations: (a) => { settings._proofAbbreviations = JSON.stringify(a); schedulePersistSettings(); }
     }
   });
+  /** רשימת ראשי התיבות להצעות ההגהה. כבויה עד שהכותב עבר עליה והפעיל אותה. */
+  function proofAbbreviations() {
+    try { const a = JSON.parse(settings._proofAbbreviations || ''); if (a && typeof a.text === 'string') return { on: !!a.on, text: a.text }; } catch (e) { /* עוד לא נשמרה */ }
+    return { on: false, text: require('../../audit/abbreviations').DEFAULT_LIST };
+  }
 
   // ================= בניית שלד =================
   const root = doc.createElement('div');
@@ -1535,7 +1555,7 @@ function createApp(doc, opts = {}) {
     if (preview && typeof preview.setExportBusy === 'function') preview.setExportBusy(!!busy);
   }
 
-  async function runRemotePdfExport() {
+  async function runRemotePdfExport(proof) {
     try {
       const font = await opts.getExportFont(settings['body-font']);
       if (!font || !font.bytes) {
@@ -1559,8 +1579,8 @@ function createApp(doc, opts = {}) {
           if (!svgRasters || !Object.keys(svgRasters).length) svgRasters = null;
         } catch (e) { svgRasters = null; }
       }
-      const res = await engine.requestExport({ kind: 'pdf', text, settings, fontBytes: font.bytes, fontName: font.name, svgRasters });
-      if (opts.onExportFile) opts.onExportFile('pdf', res.bytes, 'book.pdf');
+      const res = await engine.requestExport({ kind: 'pdf', text, settings, fontBytes: font.bytes, fontName: font.name, svgRasters, proof });
+      if (opts.onExportFile) opts.onExportFile('pdf', res.bytes, proof ? 'book-proof.pdf' : 'book.pdf');
       const fbNote = font.fallbackFor
         ? i18n.tF(' (הגופן «{font.fallbackFor}» אינו בספרייה — הוטמע «{font.name}» במקומו)', { 'font.fallbackFor': font.fallbackFor, 'font.name': font.name })
         : '';
@@ -1619,7 +1639,7 @@ function createApp(doc, opts = {}) {
     return n;
   }
 
-  function onExportRequest(kind) {
+  function onExportRequest(kind, proof) {
     if (!result) { status.setNotice(i18n.t('אין תוצאה לייצוא — העמוד עוד לא בוצע.')); return null; }
     // **S5.2 (3):** ייצוא = צילום מצב אחד. בעבר, PDF/ZIP הוזרמו למנוע עם הטקסט/ההגדרות
     // **הנוכחיים** בזמן ש-HTML רינדר את **התוצאה האחרונה** — שני קבצים סותרים
@@ -1666,7 +1686,7 @@ function createApp(doc, opts = {}) {
           status.setNotice(i18n.t('מייצא PDF במנוע (Worker)…'));
           setExportBusy(true);
           // fire-and-forget — ההורדה וההודעות בסיום; **S5.2 (3):** שחרור הנעילה בסיום/כשל
-          runRemotePdfExport().then(() => setExportBusy(false), () => setExportBusy(false));
+          runRemotePdfExport(proof).then(() => setExportBusy(false), () => setExportBusy(false));
           return { ok: true, kind, pending: true };
         }
         if (typeof Buffer === 'undefined') {
@@ -1738,10 +1758,13 @@ function createApp(doc, opts = {}) {
     scheduleBackgroundRecommendations(); // **B-01 (D-134):** תצוגה מיידית + חישוב ברקע/ידני בלי לחסום עימוד
     // מפרידי העמודים בעורך, לפי הטקסט שנשלח לעימוד (ייתכן שהוקלד עוד בינתיים)
     const src = input || { text, settings };
+    typesetInput = src;
     live.setFull(src.text, result, pageModelObj, src.settings);
     if (text !== src.text) live.onEdit(text);
     status.setPages(pages.length);
     status.setPending({ light: lightDirty, heavy: heavyDirty });
+    editGoal.clear();
+    proof.onTypeset();
   }
 
   // ================= סנכרונים והפעלות =================

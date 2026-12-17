@@ -212,6 +212,11 @@ function validateRequest(msg) {
     if (msg.force != null && typeof msg.force !== 'boolean') throw new Error('protocol: force must be boolean');
     return true;
   }
+  if (msg.type === 'proof-map' || msg.type === 'proof-suggest') { // הגהת העימוד, על התוצאה האחרונה ב-Worker
+    if (typeof msg.jobId !== 'string' || !msg.jobId) throw new Error('protocol: jobId required');
+    if (msg.type === 'proof-suggest' && (!msg.item || !Number.isInteger(msg.item.page) || typeof msg.item.kind !== 'string')) throw new Error('protocol: proof item required');
+    return true;
+  }
   throw new Error(`protocol: unknown message type ${msg && msg.type}`);
 }
 

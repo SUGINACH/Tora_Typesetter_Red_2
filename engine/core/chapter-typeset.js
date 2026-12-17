@@ -50,6 +50,7 @@ function typesetChapter(req, env = {}, typeset = defaultTypeset) {
       parityKept: pages[first].isRecto === (req.firstPage % 2 === 0),
       spills: !!next && carriesFromPrevious(pages, next, pages.length)
     };
+    if (env.keepRaw) cand.raw = { result: r, first, last }; // להגהה (audit/proof-runner.js): עמודי המנוע עצמם
     if (!best || cand.parityKept) best = cand;
     if (cand.parityKept) break;
   }
