@@ -25,12 +25,12 @@ let key = null; const log = [];
 const CMD = {
   system_fonts: () => ({ fonts: faces.map(({ path: _, ...f }) => f), table: JSON.parse(fs.readFileSync(path.join(APP, 'shell/font-replacements.json'), 'utf8')) }),
   font_bytes: (a) => { const f = pick(a.family, a.bold); if (!f) throw new Error('not installed'); return fs.readFileSync(f.path); },
-  data_read: (a) => (fs.existsSync(path.join(DATA, a.path)) ? fs.readFileSync(path.join(DATA, a.path)) : Buffer.alloc(0)),
+  data_read: (a) => (/\.\.|[\\/:]/.test(a.path) ? (() => { throw new Error('נתיב אסור'); })() : fs.existsSync(path.join(DATA, a.path)) ? fs.readFileSync(path.join(DATA, a.path)) : Buffer.alloc(0)),
   data_write: (a, h, body) => { fs.writeFileSync(path.join(DATA, decodeURIComponent(h.path)), body); return null; },
   data_remove: (a) => { fs.rmSync(path.join(DATA, a.path), { force: true }); return null; },
   save_as: (a, h, body) => { const p = path.join(DATA, 'saved-' + decodeURIComponent(h.name)); fs.writeFileSync(p, body); return p; },
   ai_key_status: () => key !== null, ai_key_set: (a) => { if (!/^\S+$/.test(a.key)) throw new Error('המפתח אינו תקין'); key = a.key; return null; }, ai_key_clear: () => { key = null; return null; },
-  ai_generate: (a) => { if (!key) throw new Error('לא נשמר מפתח Gemini'); log.push(a.prompt.length); return JSON.stringify({ summary: 'תקציר לדוגמה מספר ' + log.length }); }
+  ai_generate: (a) => { if (!key) throw new Error('לא נשמר מפתח Gemini'); if (key === 'not-a-real-key') throw new Error('Gemini (400)'); log.push(a.prompt.length); return JSON.stringify({ summary: 'תקציר לדוגמה מספר ' + log.length }); }
 };
 const SHIM = `<script>window.__TAURI__={core:{invoke:async(c,a,o)=>{const raw=a instanceof ArrayBuffer||ArrayBuffer.isView(a);const h=raw?Object.fromEntries(Object.entries(o.headers).map(([k,v])=>['x-'+k,v])):{};const r=await fetch('/__ipc/'+c,{method:'POST',headers:{...h,'x-raw':raw?'1':''},body:raw?a:JSON.stringify(a||{})});if(r.status===500)throw await r.text();return /octet/.test(r.headers.get('content-type'))?r.arrayBuffer():r.json();}}}</script>`;
 http.createServer((q, s) => {

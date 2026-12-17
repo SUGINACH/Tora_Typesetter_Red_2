@@ -15,7 +15,7 @@ $o -join [char]10`;
   try { return execFileSync('powershell', ['-NoProfile', '-Command', ps], { encoding: 'utf8', timeout: 60000 }); } catch (e) { return String(e.stdout || e); }
 }
 async function start() {
-  const child = spawn(path.resolve(EXE), { env: { ...process.env, IMUDIFY_DATA_DIR: DATA, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}` }, stdio: 'inherit' });
+  const child = spawn(...(EXE.endsWith('.js') ? [process.execPath, [path.resolve(EXE)]] : [path.resolve(EXE), []]), { env: { ...process.env, IMUDIFY_DATA_DIR: DATA, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}` }, stdio: 'inherit' });
   let page = null;
   for (let i = 0; i < 60 && !page; i++) { await wait(1000); try { page = (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).find((t) => t.type === 'page'); } catch (e) { /* עוד לא עלה */ } }
   if (!page) { const d = diagnose(); for (let i = 0; i < d.length && i < 9900; i += 3300) note('warning', 'diagnose', d.slice(i, i + 3300)); throw new Error(`החלון לא עלה (exit ${child.exitCode})`); }
@@ -24,18 +24,27 @@ async function start() {
   ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) { waiting.get(d.id)(d); waiting.delete(d.id); } else if (d.method === 'Log.entryAdded' && d.params.entry.level === 'error') errors.push(d.params.entry.text.slice(0, 200)); };
   const send = (method, params = {}) => new Promise((r) => { waiting.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
   await send('Log.enable');
+  for (let i = 0; i < 60; i++) { const d = await send('Runtime.evaluate', { expression: 'location.href + " " + document.readyState', returnByValue: true }); if (!d.error && /(tauri|smoke).*complete$/.test(d.result.result.value)) break; await wait(500); }
   const run = async (f, ...args) => {
-    const r = (await send('Runtime.evaluate', { expression: `(${f})(...${JSON.stringify(args)})`, awaitPromise: true, returnByValue: true })).result;
+    let d = null;
+    for (let i = 0; i < 40; i++) { // הדף עוד נטען ⇒ אין הקשר להרצה, או שההקשר התחלף באמצע
+      d = await send('Runtime.evaluate', { expression: `(${f})(...${JSON.stringify(args)})`, awaitPromise: true, returnByValue: true });
+      if (!d.error) break;
+      await wait(500);
+    }
+    if (d.error) throw new Error(d.error.message);
+    const r = d.result;
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
     return r.result.value;
   };
-  return { child, page, run, errors, stop: async () => { ws.close(); child.kill(); await wait(3000); } };
+  return { child, page, run, errors, stop: async () => { ws.close(); try { execFileSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore' }); } catch (e) { child.kill(); } await wait(3000); } };
 }
 const ready = async () => { const t = Date.now(); while (!(window.__toraApp && __toraApp.getState().hasResult) && Date.now() - t < 90000) await new Promise((r) => setTimeout(r, 300)); return { ms: Date.now() - t, state: window.__toraApp && __toraApp.getState(), strip: document.querySelector('.status-strip')?.innerText, fonts: document.querySelector('.chip--fonts')?.title, text: window.__toraApp?.getText().slice(0, 80) }; };
+let a = null;
 (async () => {
-  let a = await start();
+  a = await start();
   const boot = await a.run(ready);
-  note('notice', 'boot', { url: a.page.url, ...boot, errors: a.errors.slice(0, 5) });
+  note('notice', 'boot', { url: await a.run(() => location.href), ...boot, errors: a.errors.slice(0, 5) });
   assert(boot.state && boot.state.hasResult, 'לא הושלם עימוד');
   const shell = await a.run(async () => {
     const d = window.__toraDesktop, out = { fonts: (await d.getFonts()).fonts.length };
@@ -54,7 +63,7 @@ const ready = async () => { const t = Date.now(); while (!(window.__toraApp && _
   const pdf = await a.run(async () => {
     const saved = new Promise((r) => { window.__toraDesktop.saveAs = async (n, b) => { r([n, new TextDecoder('latin1').decode(b.slice(0, 5)), b.byteLength]); return n; }; });
     [...document.querySelectorAll('[role=tab]')].find((b) => b.textContent.includes('הגדרות') && !b.textContent.includes('מראה')).click(); await new Promise((r) => setTimeout(r, 1500));
-    [...document.querySelectorAll('button')].find((x) => /ייצוא PDF עם טקסט/.test(x.title) || /^PDF/.test(x.textContent.trim())).click();
+    [...document.querySelectorAll('button')].find((x) => /ייצוא PDF עם טקסט/.test(x.title)).click();
     return Promise.race([saved, new Promise((r) => setTimeout(() => r(['לא נשמר', document.querySelector('.status-strip').innerText]), 60000))]);
   });
   note('notice', 'pdf', pdf); assert.strictEqual(pdf[1], '%PDF-');
@@ -67,4 +76,4 @@ const ready = async () => { const t = Date.now(); while (!(window.__toraApp && _
   const again = await a.run(ready); note('notice', 'recovery', { before: before.layoutHash, after: again.state.layoutHash, text: again.text });
   assert.strictEqual(again.state.layoutHash, before.layoutHash); assert(again.text.startsWith('כותרת 1 - חלק ראשון'));
   await a.stop(); process.exit(0);
-})().catch((e) => { note('error', 'smoke', e.stack || String(e)); process.exit(1); });
+})().catch(async (e) => { note('error', 'smoke', e.stack || String(e)); if (a) await a.stop(); process.exit(1); });
