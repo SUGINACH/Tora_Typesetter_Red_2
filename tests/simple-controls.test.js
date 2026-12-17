@@ -9,8 +9,8 @@ const { BINDINGS } = require(path.join(APP, 'ui/precise/bindings.generated'));
 const P = 'ומבואר מדברי הראשונים דיש לחלק בין הדבקים, דהיכא דאיכא תרתי לטיבותא אזלינן לקולא (עיין שם באריכות גדולה), ובזה יש ליישב את דברי הרמב"ם והשולחן ערוך בדוחק. ';
 // מסמך קטן שיש בו כל מה שהפקדים נוגעים בו: שני חלקים, סימנים, כותרות משנה, הערות, מקורות, סוגריים ומפתח
 const DOC = ['כותרת 0 - הקדמה', P.repeat(3), ...['ראשון', 'שני'].flatMap((part) => [`כותרת 1 - חלק ${part}`,
-  ...[1, 2, 3].flatMap((i) => [`כותרת 2 - דיני מחיצה ${part} ${i}`, `${P.repeat(4)}[הערה ${i} ${P.repeat(3)}]`, `כותרת 3 - בגדר שחיטה ${i}`,
-    `${P.repeat(5)}[מקור: שבת לא ע"א] ${P}[עוד הערה ${P.repeat(5)}]`, P.repeat(6)])])].join('\n');
+  ...[1, 2, 3].flatMap((i) => [`כותרת 2 - דיני מחיצה ${part} ${i}`, `${P.repeat(4)}[הערה ${i} ${P.repeat(3)}]`, `כותרת 3 - בגדר שחיטה ${i}`, `כותרת 7 - ביאור הדברים ${i}`,
+    `${P.repeat(5)}[מקור: שבת לא ע"א] ${P}[עוד הערה ${P.repeat(5)}]`, P.repeat(6), `${P.repeat(5)}ועיין שם`])])].join('\n');
 
 (async () => {
   const base = await require('./engine-harness')(APP, R2, { 'imud-book-title': 'שם הספר' });
@@ -39,7 +39,7 @@ const DOC = ['כותרת 0 - הקדמה', P.repeat(3), ...['ראשון', 'שני
     const now = { ...base.settings, ...ctx }[name], list = c.options ? Object.keys(c.options) : def.enum;
     const tries = list ? list.map((v) => (def.type === 'number' ? Number(v) : v))
       : def.type === 'bool' ? [true, false]
-        : def.type === 'number' ? [now * 0.8, now * 1.2].map((v) => Math.min(def.max, Math.max(def.min, v)))
+        : def.type === 'number' ? (now ? [now * 0.8, now * 1.2] : [-2, 2]).map((v) => Math.min(def.max, Math.max(def.min, v)))
           : def.type === 'font' ? ['Livorna', 'FrankReal'] : ['טקסט לבדיקה'];
     for (const v of tries) assert(isLegal(def, v), `${name}=${v} חוקי`);
     const extra = name === 'index-subjects-enabled' ? { 'index-subjects-headings': 'h2' } : {};
