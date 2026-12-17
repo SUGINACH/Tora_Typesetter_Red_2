@@ -28,6 +28,7 @@ const { isImudProfile } = require('../layout/page-templates'); // **C-09 / D-131
 
 const MM_TO_PX = 96 / 25.4;
 const PT = (v) => v * (96 / 72); // "mm-ish" units of the legacy calibration → px
+const { shaarArtOf } = require('../decoration/shaar-art');
 const { resolveShaarBox, clampShaarBox } = require('../decoration/shaar-boxes'); // **D-03:** גיאומטריה טהורה — מקור יחיד
 
 /** **D-03:** מזהה שער פרטני לשמירת מיקום — ראשי/אחורי קבועים; משנה לפי החלק
@@ -67,15 +68,22 @@ function shaarBoxOf(pageOrType, settings) {
   if (type === 'shaar-main') dflt = { top: mm(20), bottom: mm(16), right: mm(15), left: mm(15), mode: mode || 'between' };
   else if (type === 'shaar-sub') dflt = { top: mm(20), bottom: mm(20), right: mm(95), left: mm(15), mode: mode || 'center' };
   else dflt = { top: mm(22), bottom: mm(18), right: mm(15), left: mm(95), mode: mode || 'center' };
-  const saved = parseSavedShaarPositions(settings['shaar-box-positions']);
+  // לציור מהספרייה יש מסגרת משלו, והטקסט מתחלק בתוכה במקום לשבת במיקומים של העיצוב המובנה
+  const art = shaarArtOf(type, settings, pageOrType && pageOrType.template);
+  const builtin = dflt;
+  if (art) dflt = { ...dflt, ...art.box, mode: type === 'shaar-main' ? 'between' : 'center' };
+  let saved = parseSavedShaarPositions(settings['shaar-box-positions']);
   const category = type === 'shaar-main' ? 'main' : type === 'shaar-sub' ? 'sub' : 'back';
+  // מיקום שמור שזהה לעיצוב המובנה לא נבחר עבור הציור הזה
+  const own = art && saved && saved[category] && saved[category][shaarIdOf(pageOrType)];
+  if (own && ['top', 'bottom', 'right', 'left'].every((k) => Number(own[k]) === builtin[k])) saved = null;
   if (saved) {
     const tpl = pageOrType && pageOrType.template;
     let { box } = resolveShaarBox(category, shaarIdOf(pageOrType), null, saved, dflt);
     if (tpl && Number.isFinite(tpl.width) && Number.isFinite(tpl.height)) {
       box = clampShaarBox(box, tpl.width, tpl.height); // הגנה לעריכת יד/פרויקט חיצוני
     }
-    const shiftY = mode === 'fixed' ? (box.top - dflt.top) : 0;
+    const shiftY = dflt.mode === 'fixed' ? (box.top - dflt.top) : 0;
     return { ...box, mode: dflt.mode, shiftY };
   }
   return { ...dflt, shiftY: 0 };

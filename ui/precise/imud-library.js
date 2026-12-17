@@ -551,12 +551,12 @@ function createImudLibrary(engine, systemFonts) {
       { collection: 'shaar-sub', setting: 'imud-shaar-sub' },
       { collection: 'shaar-back', setting: 'imud-shaar-back' }
     ];
-    const prefix = new RegExp(`^\\s*${Number(setNo)}\\s+`);
+    const prefix = `ext_${Number(setNo)}_`; // המספר במזהה; השם חופשי לעריכה
     const out = {};
     for (const { collection, setting } of ROLES) {
       try {
         const items = await listDesigns(collection);
-        const hit = items.find((it) => prefix.test(String(it.name || '')));
+        const hit = items.find((it) => it.id.startsWith(prefix));
         if (!hit) continue;
         const ref = await ensureDesign(collection, hit.id);
         if (ref) out[setting] = ref;

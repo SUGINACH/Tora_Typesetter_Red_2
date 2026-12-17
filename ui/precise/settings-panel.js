@@ -754,6 +754,7 @@ function buildSettingsTab(doc, opts) {
     for (const { pick, sel } of imudPickerSelects) {
       if (only && !only.has(pick.setting)) continue;
       const ref = String(settings[pick.setting] || '');
+      if (pick.themeSet) { sel.value = themeSetId(sel, ref); continue; }
       const id = ref.startsWith(`imud:${pick.collection}:`) ? ref.split(':')[2] : '';
       const known = Array.from(sel.options).some((o) => o.getAttribute('value') === id);
       sel.value = known ? id : '';
@@ -825,6 +826,9 @@ function buildSettingsTab(doc, opts) {
 /** **03.11 (EXT-14):** בורר עיצובי IMUD — שערים/עיטורים/מפרידים + ברירות המקור.
  * בחירה ⇒ רישום העיצוב בשני הצדדים (UI+Worker) ואז onSettingChanged עם ההפניה
  * המלאה. הפעלת מצב תמונה לעיטורים אוטומטית (h2-orn-*=image). */
+const setNoOf = (id) => Number((/^ext_(\d+)_/.exec(id) || [])[1] || 0);
+const themeSetId = (sel, n) => (Array.from(sel.options).find((o) => o.value && setNoOf(o.value) === Number(n)) || { value: '' }).value;
+
 function buildImudPicker(doc, opts) {
   const wrap = doc.createElement('div');
   wrap.className = 'imud-picker';
@@ -834,6 +838,7 @@ function buildImudPicker(doc, opts) {
   wrap.appendChild(note);
 
   const PICKS = [
+    { label: 'ערכת שערים (שלושת השערים יחד)', collection: 'shaar-main', setting: 'imud-theme-set', themeSet: true },
     { label: 'שער ראשי', collection: 'shaar-main', setting: 'imud-shaar-main' },
     { label: 'שער משנה', collection: 'shaar-sub', setting: 'imud-shaar-sub' },
     { label: 'שער אחורי', collection: 'shaar-back', setting: 'imud-shaar-back' },
@@ -858,7 +863,9 @@ function buildImudPicker(doc, opts) {
     sel.appendChild(Object.assign(doc.createElement('option'), { textContent: i18n.t('— ללא —'), value: '' }));
     sel.addEventListener('change', async () => {
       const id = sel.value;
-      if (!id) { opts.onSettingChanged(pick.setting, ''); return; }
+      if (pick.themeSet) { opts.onSettingChanged(pick.setting, setNoOf(id)); return; }
+      // ערך ריק של שער הוא העיצוב המובנה של RED, ולכן «ללא» נשמר במפורש
+      if (!id) { opts.onSettingChanged(pick.setting, pick.collection.startsWith('shaar') ? 'none' : ''); return; }
       try {
         const ref = await opts.imudLibrary.ensureDesign(pick.collection, id);
         if (!ref) throw new Error('העיצוב לא נמצא בספרייה');
@@ -946,15 +953,17 @@ function buildImudPicker(doc, opts) {
           byCollection.set(pick.collection, await opts.imudLibrary.listDesigns(pick.collection));
         }
         const items = byCollection.get(pick.collection);
-        for (const it of items) {
+        const shown = pick.themeSet ? items.filter((it, i) => items.findIndex((x) => setNoOf(x.id) === setNoOf(it.id)) === i) : items;
+        for (const it of shown) {
           const o = doc.createElement('option');
           o.setAttribute('value', it.id);
-          o.textContent = `${it.name} (${it.id})`;
+          o.textContent = pick.themeSet ? it.name.replace(/\s*\(\d+\)$/, '') : it.name;
           sel.appendChild(o);
         }
         // **S6.2:** הצגת הערך הפעיל — ההגדרה מחזיקה הפניה מלאה imud:<collection>:<id>
         const activeRef = String(settingsNow[pick.setting] || '');
         const activeId = activeRef.startsWith(`imud:${pick.collection}:`) ? activeRef.split(':')[2] : '';
+        if (pick.themeSet) { sel.value = themeSetId(sel, activeRef); continue; }
         if (activeId && items.some((it) => it.id === activeId)) sel.value = activeId;
       }
       note.textContent = i18n.tF('{selects.length} בוררי עיצוב מהספרייה המוטמעת.', { 'selects.length': selects.length });

@@ -20,6 +20,7 @@ const { isImudProfile } = require('../layout/page-templates'); // **C-09 / D-131
  */
 
 const { GEO } = require('../core/imud-geometry');
+const { shaarArtOf, planShaarArt } = require('./shaar-art');
 
 /** המרווח שמתחת לנושא עד לעיטור, כמו במיקום המכויל של שורת נושא אחת. */
 const GATE_ORNAMENT_GAP = 9.7;
@@ -30,6 +31,8 @@ const GATE_ORNAMENT_GAP = 9.7;
 function planGateDesign(page, settings) {
   if (!page || !page.type) return [];
   if (!isImudProfile(settings)) return [];
+  const art = shaarArtOf(page.type, settings);
+  if (art) return planShaarArt(page, art);
   const out = [];
   const dec = (o) => out.push(o);
   const raw = (settings && settings._imudRaw) || {};

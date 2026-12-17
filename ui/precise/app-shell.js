@@ -1248,6 +1248,7 @@ function createApp(doc, opts = {}) {
     }
     if (!keys.length) return;
     // **F-07b (ערכת שערים — אושר לתיקון 02.12):** הערכה מוחלת מיד — שלושת השערים.
+    for (const role of ['main', 'sub', 'back']) if (changes['imud-shaar-' + role]) forgetShaarBoxes([role]);
     if (changes['imud-theme-set']) {
       applyThemeSetChange(changes['imud-theme-set'].from, changes['imud-theme-set'].to).catch(() => { /* הודעה בתוך הפונקציה */ });
     }
@@ -1321,6 +1322,15 @@ function createApp(doc, opts = {}) {
     return true;
   }
 
+  /** מיקום שנגרר בשער אחד אינו מתאים לציור אחר: לכל ציור יש מסגרת משלו. */
+  function forgetShaarBoxes(roles) {
+    let saved;
+    try { saved = JSON.parse(settings['shaar-box-positions'] || '{}'); } catch (e) { return; }
+    if (!roles.some((r) => saved[r])) return;
+    for (const r of roles) delete saved[r];
+    store.set('shaar-box-positions', Object.keys(saved).length ? JSON.stringify(saved) : '', 'theme-set');
+  }
+
   /**
    * **F-07b (ערכת שערים):** החלת ערכת השערים n על שלושת תפקידי השער (ראשי/משנה/
    * אחורי) — אותו ensureThemeSet של העלייה (העיצובים נרשמים לתצוגה ול-Worker).
@@ -1346,8 +1356,8 @@ function createApp(doc, opts = {}) {
     }
     if ((Number(settings['imud-theme-set']) || 0) !== n) return; // הוחלפה שוב בינתיים — הבקשה האחרונה קובעת
     const updates = {};
-    for (const k of ROLE_KEYS) updates[k] = next[k] || '';
-    const own = ROLE_KEYS.filter(k => (settings[k] || '') !== (prev[k] || '') && (settings[k] || '') !== updates[k]);
+    for (const k of ROLE_KEYS) updates[k] = next[k] || 'none';
+    const own = ROLE_KEYS.filter(k => (settings[k] || 'none') !== (prev[k] || 'none') && (settings[k] || 'none') !== updates[k]);
     if (own.length && typeof opts.confirmAction === 'function') {
       const ok = opts.confirmAction(`החלפת ערכת השערים תחליף ${own.length === 1 ? 'עיצוב שער שבחרת' : `${own.length} עיצובי שער שבחרת`} בעצמך: ${own.map(k => ROLE_HE[k]).join(', ')}.\nלהמשיך?`);
       if (!ok) {
@@ -1357,6 +1367,7 @@ function createApp(doc, opts = {}) {
       }
     }
     store.setMany(updates, 'theme-set');
+    forgetShaarBoxes(['main', 'sub', 'back']);
     markHeavyDirty();
     scheduleApplyRefresh('imud-shaar-main');
     const missing = n > 0 ? ROLE_KEYS.filter(k => !next[k]).map(k => ROLE_HE[k]) : [];
