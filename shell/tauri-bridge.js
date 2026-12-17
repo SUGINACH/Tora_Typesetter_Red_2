@@ -24,12 +24,18 @@
       generate: function (prompt, models) { return call('ai_generate', { prompt: prompt, models: models }); }
     }
   };
-  // Tauri מחזיר את index.html במקום קובץ חסר. הממשק מצפה ל-404.
+  // Tauri מחזיר את index.html במקום קובץ חסר, עם סוג התוכן של הקובץ שביקשו. הממשק מצפה ל-404.
   var nativeFetch = window.fetch.bind(window);
   window.fetch = function (input, init) {
     return nativeFetch(input, init).then(function (r) {
-      var html = /text\/html/i.test(r.headers.get('content-type') || ''), path = new URL(r.url || location.href, location.href).pathname;
-      return html && !/(\/|\.html?)$/i.test(path) ? new Response(null, { status: 404 }) : r;
+      var url = new URL(r.url || location.href, location.href);
+      if (!r.ok || !r.body || url.origin !== location.origin || /(\/|\.html?)$/i.test(url.pathname)) return r;
+      var reader = r.clone().body.getReader();
+      return reader.read().then(function (part) {
+        reader.cancel();
+        var head = part.value ? new TextDecoder().decode(part.value.subarray(0, 64)) : '';
+        return /^\s*<!doctype html/i.test(head) ? new Response(null, { status: 404 }) : r;
+      });
     });
   };
 })();
