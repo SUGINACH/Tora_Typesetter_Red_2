@@ -1377,14 +1377,27 @@ function _typesetCore(rawText, settingsIn, env = {}) {
     // לשורות — כבוי (המקור מציג תווית גימטריה בלבד; המפתחות הכלליים
     // general/detailed-toc-count-numbering פירושם מניית עמודי התוכן בפוליו —
     // לא מספרי שורות. נצרך ב-legacy-settings-map ל-count-toc-pages).
-    if (settings['toc-general-enabled'] !== false) {
+    const { buildStyledToc } = require('../decoration/toc-styles');
+    const styledIo = { measureOf: (fam) => (fam && registeredFontsToc.has(fam) ? measureFor(fam, 'font-metrics') : { measureTextWidth: (t, s, l) => api.measureTextWidth(t, s, l || 0) }), ledger, eventLog };
+    const tocStyleOf = (k) => (settings[`toc-${k}-style`] && settings[`toc-${k}-style`] !== 'classic' ? settings[`toc-${k}-style`] : null);
+    if (settings['toc-general-enabled'] !== false && tocStyleOf('general')) {
+      tocPagesAll = tocPagesAll.concat(buildStyledToc(headingsAll.filter((h) => h.level >= 1 && h.level <= 6), tocStyleOf('general'), 'toc-general', 'תוכן העניינים', settings, styledIo).pages);
+    } else if (settings['toc-general-enabled'] !== false) {
       const model = buildTocModel(headingsAll.filter(h => h.level >= 1 && h.level <= 6), settings);
       const imudTocProf = isImudProfile(settings);
       numberRows(model.rows, imudTocProf ? (settings['toc-count-row-numbers'] === true) : (settings['general-toc-count-numbering'] !== false));
       const built = buildTocPages(model, 'toc-general', imudTocProf ? 'תוכן עניינים כללי' : 'תוכן העניינים', settings, measureToc, lineHToc, { ledger, eventLog, measureOfFamily: measureOfFamilyToc });
       tocPagesAll = tocPagesAll.concat(built.pages);
     }
-    if (settings['toc-detail-enabled'] !== false) {
+    if (settings['toc-extended-enabled'] === true && !chapterCtx) {
+      const { summaryKeys, readSummaries } = require('../decoration/toc-summaries');
+      const simanim = tokens.filter((t) => t.type === 'heading' && t.level === 2), keys = summaryKeys(simanim.map((t) => t.text)), saved = readSummaries(settings);
+      const textOf = new Map(simanim.map((t, i) => [t.id, saved[keys[i]] ? String(saved[keys[i]].text || '') : '']));
+      tocPagesAll = tocPagesAll.concat(buildStyledToc(headingsAll.filter((h) => h.level === 1 || h.level === 2).map((h) => ({ ...h, summary: textOf.get(h.tokenId) || '' })), 'summary', 'toc-general', 'תוכן העניינים המורחב', settings, styledIo).pages);
+    }
+    if (settings['toc-detail-enabled'] !== false && tocStyleOf('detail')) {
+      tocPagesAll = tocPagesAll.concat(buildStyledToc(headingsAll.filter((h) => h.level >= 2 && h.level <= 6), tocStyleOf('detail'), 'toc-detail', 'תוכן העניינים המפורט', settings, styledIo).pages);
+    } else if (settings['toc-detail-enabled'] !== false) {
       const model = buildTocModel(headingsAll.filter(h => h.level >= 2 && h.level <= 6), settings);
       const imudTocProf2 = isImudProfile(settings);
       numberRows(model.rows, imudTocProf2 ? (settings['toc-count-row-numbers'] === true) : (settings['detailed-toc-count-numbering'] !== false));

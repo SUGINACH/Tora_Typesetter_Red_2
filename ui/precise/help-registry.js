@@ -2064,6 +2064,46 @@ const HELP = {
    "body": "An on/off switch within the table of contents — structure, displayed levels, fonts and numbering: enabled — the engine applies the behavior; disabled — it is skipped. The default is listed in the facts row below; changing the value re-applies the layout per the change policy."
   }
  },
+ "toc-general-style": {
+  "he": {
+   "what": "המראה של עמודי התוכן הכללי.",
+   "body": "הגופנים והגדלים נלקחים מהגדרות התוכן לכל רמה. בסגנון «מקורי» הסעיפים נכתבים ברצף; בשאר הסגנונות כל כותרת בשורה משלה, ולכן מספר עמודי התוכן עשוי להשתנות."
+  },
+  "en": {
+   "what": "The look of the general contents pages.",
+   "body": "Fonts and sizes come from the per-level contents settings. In the original style sections run on; in the others every heading has its own line, so the number of contents pages may change."
+  }
+ },
+ "toc-detail-style": {
+  "he": {
+   "what": "המראה של עמודי התוכן המפורט.",
+   "body": "אותם סגנונות כמו בתוכן הכללי, ואפשר לבחור סגנון אחר לכל אחד מהם."
+  },
+  "en": {
+   "what": "The look of the detailed contents pages.",
+   "body": "The same styles as the general contents; each can use a different one."
+  }
+ },
+ "toc-extended-enabled": {
+  "he": {
+   "what": "תוכן עניינים נוסף, שבו מתחת לכל סימן מודפס תקציר קצר.",
+   "body": "התקצירים נכתבים ומאושרים בעורך, בכפתור «תקצירים לתוכן». תקציר שלא אושר אינו מודפס, וסימן בלי תקציר מופיע עם שמו בלבד. התוכן נכנס אחרי התוכן הכללי."
+  },
+  "en": {
+   "what": "An additional table of contents with a short summary under every siman.",
+   "body": "Summaries are written and approved in the editor, with the \"Contents summaries\" button. Unapproved summaries are not printed; a siman without one shows its title only. Placed after the general contents."
+  }
+ },
+ "toc-summary-size-pt": {
+  "he": {
+   "what": "גודל האותיות של התקציר בתוכן המורחב.",
+   "body": "התקציר מודפס בגופן של גוף הספר."
+  },
+  "en": {
+   "what": "Type size of the summaries in the extended contents.",
+   "body": "Summaries are set in the body font."
+  }
+ },
  "toc-detail-enabled": {
   "he": {
    "what": "«תוכן־עניינים מפורט מופעל» — תוכן העניינים — מבנהו, רמות התצוגה, הגופנים והמספור.",
@@ -3495,6 +3535,22 @@ const OPT_HELP = {
   "he": "שתי המילים הראשונות.",
   "en": "The first two words."
  },
+ "classic": {
+  "he": "הסגנון המקורי — שורה לכל סימן, והסעיפים ברצף מתחתיה.",
+  "en": "Original — one line per siman, with its sections running below."
+ },
+ "dotted": {
+  "he": "שורות מנוקדות — שורה לכל כותרת, נקודות עד מספר העמוד.",
+  "en": "Dotted lines — one line per heading, dots up to the page number."
+ },
+ "columns": {
+  "he": "שני טורים — שורות מנוקדות בשני טורים, ושם החלק במרכז.",
+  "en": "Two columns — dotted lines in two columns, part names centred."
+ },
+ "numbers": {
+  "he": "מספרים בימין — טור מספרי עמודים בצד ימין, וקו מתחת לשם החלק.",
+  "en": "Numbers first — page numbers in a right-hand column, with a rule under each part."
+ },
  "tighten-then-loosen": {
   "he": "הידוק, ואז דחיפה, ואז איזון — הסולם המלא (מומלץ).",
   "en": "Tighten, then push, then balance — the full ladder (recommended)."
@@ -4227,6 +4283,10 @@ const EN_LABELS = {
  "index-columns": "Indexes — columns",
  "index-size-pt": "Indexes — size (pt)",
  "index-font": "Indexes — font (empty = as TOC level 3)",
+ "toc-general-style": "General TOC — style",
+ "toc-detail-style": "Detailed TOC — style",
+ "toc-extended-enabled": "Extended TOC — every siman with a summary",
+ "toc-summary-size-pt": "Extended TOC — summary size (pt)",
  "toc-title-font": "TOC title font (empty = as H2)",
  "toc-title-size-pt": "TOC title size (pt)",
  "background-color": "Page background color",

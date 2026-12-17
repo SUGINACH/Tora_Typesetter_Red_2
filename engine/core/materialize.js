@@ -151,6 +151,7 @@ function projectPage(page, settings, apiOrOpts) {
       for (const row of page.tocLayout.rows) {
         out.lines.push(stampedRowLine(row, row.sizePt || page.tocLayout.sizePt || 12, row.kind || 'toc-row', row.fontKey));
       }
+      for (const r of page.tocLayout.rules || []) pushRuleDecoration(out, tpl, { kind: 'toc-rule', ...r });
     } else {
       materializeFallbacks.push({ kind: 'materialize-fallback-toc-stamp', page: page.index });
       if (!production) { // **§3.1:** compat בלבד; בייצור — diagnostic מזוהה, אין השחזור/מדידה
@@ -1081,6 +1082,7 @@ function projectColumnDivider(page, settings, out) {
 
 /** הגדרות קו לפי ה-CSS: עובי (pt), צבע RGB 0..1, מקף (px), כפול (px), צמצום רוחב. */
 const RULE_STYLES = {
+  'toc-rule': { leader: { w: 0.8, color: [0.25, 0.25, 0.25], dash: [0.8, 1.9] }, line: { w: 0.5, color: [0.45, 0.45, 0.45] } },
   'fn-rule': {
     regular: { w: 0.75, color: [0, 0, 0] },
     circles: { w: 1.1, color: [0, 0, 0], dash: [0.75, 1.7] },

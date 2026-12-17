@@ -13,6 +13,7 @@ const i18n = require('./i18n'); // **D-193:** תרגום ממשק
  */
 
 const { getDefaultSettings, findKey, getSettingDefs, PANELS: REG_PANELS } = require('../../engine/core/settings-registry');
+const { sectionsOf, readSummaries, reconcile } = require('../../engine/decoration/toc-summaries');
 const { migrate, mergeWithDefaults } = require('../../engine/output/project-io');
 const { buildStatusStrip } = require('./status-strip');
 const { createAppearanceManager, createUiIcon } = require('./appearance-manager');
@@ -442,6 +443,18 @@ function createApp(doc, opts = {}) {
     onDownloadTxt: () => opts.onDownloadText && opts.onDownloadText(),
     onClearDocument: () => onDocumentAction('clear', ''),
     onCaretMove: (charIndex) => onCaretMove(charIndex),
+    summaries: {
+      ai: opts.summaryAi || null,
+      read: () => ({ saved: { ...readSummaries(settings) }, drafts: parseJson(settings._tocSummaryDrafts, {}), print: settings['toc-extended-enabled'] === true }),
+      write: (saved, drafts) => {
+        const before = settings._tocSummaries || '';
+        if (Object.keys(saved).length) settings._tocSummaries = JSON.stringify(saved); else delete settings._tocSummaries;
+        if (Object.keys(drafts).length) settings._tocSummaryDrafts = JSON.stringify(drafts); else delete settings._tocSummaryDrafts;
+        schedulePersistSettings();
+        if (settings['toc-extended-enabled'] === true && before !== (settings._tocSummaries || '')) markHeavyDirty('תקציר אושר או השתנה');
+      },
+      setPrint: (on) => { onSettingChanged('toc-extended-enabled', on); settingsPanel.refreshValues(); }
+    },
     onJumpToPage: (pageIndex) => { switchTab('preview'); preview.scrollToPage(pageIndex); },
     // **פער 1 (S6.1):** מסמכי בדיקה — הזרקה דרך פעולת מסמך מפורשת (F-06)
     onGenerateTestDocument: (mode) => onGenerateTestDocument(mode),
@@ -739,6 +752,14 @@ function createApp(doc, opts = {}) {
       setAbbreviations: (a) => { settings._proofAbbreviations = JSON.stringify(a); schedulePersistSettings(); }
     }
   });
+  function parseJson(s, fallback) { try { const o = JSON.parse(s || ''); return o && typeof o === 'object' ? o : fallback; } catch (e) { return fallback; } }
+  /** לפני עימוד: תקציר של סימן ששמו השתנה עובר לשם החדש. מחזיר כמה תקצירים כדאי לבדוק שוב. */
+  function syncSummaries() {
+    if (settings['toc-extended-enabled'] !== true || !settings._tocSummaries) return 0;
+    const r = reconcile(sectionsOf(text), readSummaries(settings));
+    if (r.moved) { settings._tocSummaries = JSON.stringify(r.saved); schedulePersistSettings(); }
+    return r.changed.length + r.lost.length;
+  }
   /** רשימת ראשי התיבות להצעות ההגהה. כבויה עד שהכותב עבר עליה והפעיל אותה. */
   function proofAbbreviations() {
     try { const a = JSON.parse(settings._proofAbbreviations || ''); if (a && typeof a.text === 'string') return { on: !!a.on, text: a.text }; } catch (e) { /* עוד לא נשמרה */ }
@@ -1003,6 +1024,7 @@ function createApp(doc, opts = {}) {
       new Promise((resolve) => setTimeout(resolve, 12000))
     ]).then(() => {
       const started = perf.now();
+      const staleSummaries = syncSummaries();
       const input = { text, settings: { ...settings } };
       const req = engine.requestTypeset({
         text, settings,
@@ -1069,6 +1091,7 @@ function createApp(doc, opts = {}) {
           }
         }
       } catch (eFr) { /* תצוגה בלבד — אין הפלה */ }
+      if (staleSummaries) status.setNotice(i18n.tF('{n} תקצירים בתוכן המורחב מחכים לבדיקה: הסימן שלהם השתנה. «תקצירים לתוכן» בעורך.', { n: staleSummaries }));
       const xr = result.crossRefs;
       if (xr && (xr.problems.length || xr.unsettled.length)) {
         status.setNotice(xr.problems.length

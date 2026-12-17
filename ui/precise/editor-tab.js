@@ -15,6 +15,7 @@ const i18n = require('./i18n'); // **D-193:** תרגום ממשק
 // בסמלי SVG מקומיים (שפה אחידה, לא-צבעוניים, stroke=currentColor).
 const { createUiIcon } = require('./appearance-manager');
 const { buildRefPicker } = require('./ref-picker');
+const { buildSummariesPanel } = require('./summaries-panel');
 
 function buildEditorTab(doc, opts) {
   const root = doc.createElement('section');
@@ -78,7 +79,13 @@ function buildEditorTab(doc, opts) {
   btnRef.title = i18n.t('הוספת הפניה — «לקמן סימן לז» או «לעיל עמוד קכג»: בוחרים כותרת, והמספר נקבע בעימוד');
   btnRef.setAttribute('aria-label', i18n.t('הוספת הפניה'));
   const picker = buildRefPicker(doc, { getText: () => area.value || '', insert: (s) => insertInline(s) });
-  btnRef.addEventListener('click', () => picker.toggle());
+  btnRef.addEventListener('click', () => { if (summaries) summaries.close(); picker.toggle(); });
+  const summaries = opts.summaries ? buildSummariesPanel(doc, { getText: () => area.value || '', ...opts.summaries }) : null;
+  const btnSum = doc.createElement('button');
+  btnSum.type = 'button'; btnSum.className = 'btn btn--icon'; btnSum.appendChild(createUiIcon(doc, 'book', 16));
+  btnSum.title = i18n.t('תקצירים לתוכן — תקציר קצר לכל סימן, שמודפס בתוכן העניינים המורחב');
+  btnSum.setAttribute('aria-label', i18n.t('תקצירים לתוכן'));
+  btnSum.addEventListener('click', () => { picker.close(); if (summaries) summaries.toggle(); });
   // **29.11 (השלמת D-121 — §7.4.1):** פתיחת פרויקט ZIP — חבילה מלאה
   // (מסמך+הגדרות+הרחבות+ערכה+תמונות המסמך). F-06: הכפתור קורא callback
   // בלבד; בחירת הקובץ ב-boot, הפענוח ב-Worker וההחלה ב-app-shell.
@@ -92,9 +99,10 @@ function buildEditorTab(doc, opts) {
   btnClear.title = i18n.t('נקה — ניקוי העורך');
   btnClear.setAttribute('aria-label', i18n.t('ניקוי העורך'));
   btnClear.addEventListener('click', () => opts.onClearDocument && opts.onClearDocument());
-  bar.appendChild(btnTxt); bar.appendChild(btnDocx); bar.appendChild(btnDownloadTxt); bar.appendChild(btnImg); bar.appendChild(btnRef); bar.appendChild(btnProj); bar.appendChild(btnClear);
+  bar.appendChild(btnTxt); bar.appendChild(btnDocx); bar.appendChild(btnDownloadTxt); bar.appendChild(btnImg); bar.appendChild(btnRef); if (summaries) bar.appendChild(btnSum); bar.appendChild(btnProj); bar.appendChild(btnClear);
   root.appendChild(bar);
   root.appendChild(picker.root);
+  if (summaries) root.appendChild(summaries.root);
 
   // ---- מונים (תווים/מילים/שורות/פסקאות) — חי ----
   const counters = doc.createElement('div');

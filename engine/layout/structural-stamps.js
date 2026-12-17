@@ -68,6 +68,7 @@ function stampTocLayout(page, settings, measure, measureFor) {
   if (page.type !== 'toc-general' && page.type !== 'toc-detail') return false;
   const rows = (page.toc && page.toc.rows) || [];
   if (!rows.length) return false;
+  if (page.toc.styled) return require('../decoration/toc-styles').stampStyledToc(page);
   const tpl = page.template;
   const imud = !!(tpl && tpl.imud);
   const layout = [];

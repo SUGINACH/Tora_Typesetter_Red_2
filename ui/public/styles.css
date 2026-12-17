@@ -2670,3 +2670,17 @@ input.ctl[type="color"] {
 .ref-picker-item { display: block; width: 100%; text-align: start; background: none; border: 0; padding: 5px 8px; font: inherit; color: inherit; cursor: pointer; border-radius: 4px; }
 .ref-picker-item:hover, .ref-picker-item:focus-visible { background: var(--ui-info-bg); color: var(--ui-info); }
 .ref-picker-note { font-size: 0.84rem; color: var(--ui-ink-dim); }
+
+/* תקצירים לתוכן המורחב */
+.summaries-print { display: inline-flex; align-items: center; gap: 6px; }
+.summaries-count { flex: 1; }
+.summaries-list { margin-top: 8px; max-height: min(60vh, 560px); overflow-y: auto; }
+.summaries-item { padding: 10px 2px; border-top: 1px solid var(--ui-border); }
+.summaries-item p { margin: 6px 0; }
+.summaries-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.summaries-part { color: var(--ui-ink-dim); font-size: 0.84rem; flex: 1; }
+.summaries-state { font-size: 0.84rem; color: var(--ui-ink-dim); }
+.summaries-state[data-state="approved"] { color: var(--ui-info); }
+.summaries-state[data-state="changed"], .summaries-state[data-state="lost"], .summaries-state[data-state="draft"] { font-weight: 600; color: inherit; }
+.summaries-item textarea { width: 100%; box-sizing: border-box; margin: 6px 0; font: inherit; line-height: 1.5; resize: vertical; background: transparent; color: inherit; border: 1px solid var(--ui-border); border-radius: 4px; padding: 6px 8px; }
+.summaries-tools { display: flex; gap: 6px; }

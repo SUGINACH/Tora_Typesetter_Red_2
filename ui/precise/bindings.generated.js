@@ -3288,6 +3288,72 @@ const BINDINGS = [
     "note": null
   },
   {
+    "id": "toc-general-style",
+    "control": "sel-toc-general-style",
+    "panel": "תוכן העניינים",
+    "panelKey": "TOC",
+    "labelHe": "תוכן כללי — סגנון",
+    "type": "enum",
+    "def": "classic",
+    "enum": [
+      "classic",
+      "dotted",
+      "columns",
+      "numbers"
+    ],
+    "min": null,
+    "max": null,
+    "step": null,
+    "note": "classic = הסגנון המקורי; בשאר הסגנונות כל כותרת היא שורה"
+  },
+  {
+    "id": "toc-detail-style",
+    "control": "sel-toc-detail-style",
+    "panel": "תוכן העניינים",
+    "panelKey": "TOC",
+    "labelHe": "תוכן מפורט — סגנון",
+    "type": "enum",
+    "def": "classic",
+    "enum": [
+      "classic",
+      "dotted",
+      "columns",
+      "numbers"
+    ],
+    "min": null,
+    "max": null,
+    "step": null,
+    "note": null
+  },
+  {
+    "id": "toc-extended-enabled",
+    "control": "chk-toc-extended",
+    "panel": "תוכן העניינים",
+    "panelKey": "TOC",
+    "labelHe": "תוכן מורחב — כל סימן עם תקציר",
+    "type": "bool",
+    "def": false,
+    "enum": null,
+    "min": null,
+    "max": null,
+    "step": null,
+    "note": "תוכן נוסף, אחרי הכללי: כל סימן עם תקציר מתחתיו"
+  },
+  {
+    "id": "toc-summary-size-pt",
+    "control": "rng-toc-summary-size",
+    "panel": "תוכן העניינים",
+    "panelKey": "TOC",
+    "labelHe": "תוכן מורחב — גודל התקציר (pt)",
+    "type": "number",
+    "def": 10,
+    "enum": null,
+    "min": 7,
+    "max": 16,
+    "step": 0.5,
+    "note": null
+  },
+  {
     "id": "toc-detail-enabled",
     "control": "chk-toc-detail",
     "panel": "תוכן העניינים",

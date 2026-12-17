@@ -50,9 +50,18 @@ const OPENINGS = {
   none: bar(2, 5, 116) + bar(2, 14, 116) + bar(2, 23, 116) + bar(2, 32, 116)
 };
 
+const entry = (x, y, w, n = 8) => `<rect x="${x + w - n * 2}" y="${y}" width="${n * 2}" height="3" rx="1" fill="#1d1d1d"/><line x1="${x + 9}" y1="${y + 2.5}" x2="${x + w - n * 2 - 3}" y2="${y + 2.5}" stroke="#999" stroke-width="1" stroke-dasharray="1 2"/><rect x="${x}" y="${y}" width="6" height="3" rx="1" fill="#1d1d1d"/>`;
+const CONTENTS = {
+  classic: word(88, 3, 30, 4) + word(2, 3, 6, 4) + bar(14, 12, 98) + bar(40, 18, 72) + word(88, 27, 30, 4) + word(2, 27, 6, 4) + bar(22, 36, 90),
+  dotted: word(86, 2, 32, 4) + word(2, 2, 7, 4) + entry(2, 11, 108, 16) + entry(2, 19, 108, 12) + entry(2, 27, 108, 19) + entry(2, 35, 108, 14),
+  columns: word(76, 2, 26, 4) + word(18, 2, 24, 4) + [11, 19, 27, 35].map((y, i) => entry(64, y, 54, 8 + i * 2) + entry(2, y, 54, 14 - i * 2)).join('') + '<line x1="60" y1="2" x2="60" y2="38" stroke="#777" stroke-width=".7"/>',
+  numbers: word(70, 2, 32, 4) + word(109, 2, 8, 4) + '<line x1="2" y1="8.5" x2="118" y2="8.5" stroke="#777" stroke-width=".7"/><line x1="106" y1="1" x2="106" y2="39" stroke="#777" stroke-width=".7"/>' + [12, 20, 28, 35].map((y, i) => bar(44 + i * 7, y, 56 - i * 7) + word(110, y, 6, 3)).join('')
+};
+
 /** כתובת תמונה לערך של הגדרה גרפית, או null כשאין מה לצייר. */
 function enumPreview(settingId, value) {
   if (settingId === 'first-word-mode') return OPENINGS[value] ? svg(120, 38, OPENINGS[value]) : null;
+  if (settingId === 'toc-general-style' || settingId === 'toc-detail-style') return CONTENTS[value] ? svg(120, 40, CONTENTS[value]) : null;
   if (settingId === 'page-num-frame') {
     const d = framePath(value);
     if (!d && value !== 'none') return null;

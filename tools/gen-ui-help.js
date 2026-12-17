@@ -277,6 +277,8 @@ const EN_LABELS = {
   'index-sources-enabled': 'Source index at the end', 'index-subjects-enabled': 'Subject index at the end',
   'index-subjects-headings': 'Subject index — headings included', 'index-subjects-terms': 'Subject index — terms to find in the text',
   'index-columns': 'Indexes — columns', 'index-size-pt': 'Indexes — size (pt)', 'index-font': 'Indexes — font (empty = as TOC level 3)',
+  'toc-general-style': 'General TOC — style', 'toc-detail-style': 'Detailed TOC — style',
+  'toc-extended-enabled': 'Extended TOC — every siman with a summary', 'toc-summary-size-pt': 'Extended TOC — summary size (pt)',
   'toc-title-font': 'TOC title font (empty = as H2)',
   'toc-title-size-pt': 'TOC title size (pt)',
   // ---- THEMES: ערכות נושא, שערים ורקעים ----
@@ -432,6 +434,11 @@ const PANEL_CONTEXT = {
 //    הטוליפ מציג את הרשימה המלאה של האפשרויות עם ההסברים האלה.
 // ---------------------------------------------------------------------------
 const OPT_HELP = {
+  // סגנון תוכן העניינים
+  'classic': { he: 'הסגנון המקורי — שורה לכל סימן, והסעיפים ברצף מתחתיה.', en: 'Original — one line per siman, with its sections running below.' },
+  'dotted': { he: 'שורות מנוקדות — שורה לכל כותרת, נקודות עד מספר העמוד.', en: 'Dotted lines — one line per heading, dots up to the page number.' },
+  'columns': { he: 'שני טורים — שורות מנוקדות בשני טורים, ושם החלק במרכז.', en: 'Two columns — dotted lines in two columns, part names centred.' },
+  'numbers': { he: 'מספרים בימין — טור מספרי עמודים בצד ימין, וקו מתחת לשם החלק.', en: 'Numbers first — page numbers in a right-hand column, with a rule under each part.' },
   'tighten-then-loosen': { he: 'הידוק, ואז דחיפה, ואז איזון — הסולם המלא (מומלץ).', en: 'Tighten, then push, then balance — the full ladder (recommended).' },
   'loosen-only': { he: 'רק דחיפת שורות מהעמוד הקודם (מתיחה עד המקסימום).', en: 'Push lines from the previous page only (stretching up to the maximum).' },
   'tighten-only': { he: 'רק הידוק העמוד הקודם (עד שיעור ההידוק).', en: 'Tighten the previous page only (down to the tighten ratio).' },
@@ -715,6 +722,22 @@ const ID_HELP = {
   'first-word-threshold-lines': {
     he: { what: 'סף מזערי של שורות בפסקה כדי שייפתח חלון.', body: 'פסקה קצרה מהסף לא תקבל מילה ראשונה מעוצבת — חלון בפסקה קצרה נראה כבד ומיותר. 4 שורות (ברירת המחדל) — איזון נוח בין יוקרה לרזרבה.' },
     en: { what: 'The minimum paragraph length (in lines) to open a window.', body: 'A paragraph shorter than the threshold gets no styled first word — a window in a short paragraph looks heavy and gratuitous. 4 lines (the default) balances grandeur and restraint.' }
+  },
+  'toc-general-style': {
+    he: { what: 'המראה של עמודי התוכן הכללי.', body: 'הגופנים והגדלים נלקחים מהגדרות התוכן לכל רמה. בסגנון «מקורי» הסעיפים נכתבים ברצף; בשאר הסגנונות כל כותרת בשורה משלה, ולכן מספר עמודי התוכן עשוי להשתנות.' },
+    en: { what: 'The look of the general contents pages.', body: 'Fonts and sizes come from the per-level contents settings. In the original style sections run on; in the others every heading has its own line, so the number of contents pages may change.' }
+  },
+  'toc-detail-style': {
+    he: { what: 'המראה של עמודי התוכן המפורט.', body: 'אותם סגנונות כמו בתוכן הכללי, ואפשר לבחור סגנון אחר לכל אחד מהם.' },
+    en: { what: 'The look of the detailed contents pages.', body: 'The same styles as the general contents; each can use a different one.' }
+  },
+  'toc-extended-enabled': {
+    he: { what: 'תוכן עניינים נוסף, שבו מתחת לכל סימן מודפס תקציר קצר.', body: 'התקצירים נכתבים ומאושרים בעורך, בכפתור «תקצירים לתוכן». תקציר שלא אושר אינו מודפס, וסימן בלי תקציר מופיע עם שמו בלבד. התוכן נכנס אחרי התוכן הכללי.' },
+    en: { what: 'An additional table of contents with a short summary under every siman.', body: 'Summaries are written and approved in the editor, with the "Contents summaries" button. Unapproved summaries are not printed; a siman without one shows its title only. Placed after the general contents.' }
+  },
+  'toc-summary-size-pt': {
+    he: { what: 'גודל האותיות של התקציר בתוכן המורחב.', body: 'התקציר מודפס בגופן של גוף הספר.' },
+    en: { what: 'Type size of the summaries in the extended contents.', body: 'Summaries are set in the body font.' }
   },
   'index-sources-enabled': {
     he: { what: 'רשימת מראי המקומות שבספר, עם העמוד שבו כל אחד נזכר.', body: 'תנ״ך, תלמוד בבלי, רמב״ם ושולחן ערוך, בסדר הספרים. המפתח נבנה מתוך הטקסט וההערות. דף שאין לידו שם מסכת, כמו «(נו:)», אינו נרשם, כדי שלא תיכנס הפניה שגויה. כדאי לעבור על המפתח לפני הדפסה.' },

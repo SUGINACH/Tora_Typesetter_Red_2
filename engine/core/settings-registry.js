@@ -313,6 +313,10 @@ const registry = [
   K('toc-general-enabled', 'bool', true, P.TOC, 'chk-toc-general', ['decoration/toc-builder'], 'fx:toc-gen'),
   // **D-107 (9b.2):** תוכן כללי ומפורט פעילים בברירת המחדל; כללי = רמות 1–6,
   // מפורט = 2–6, רמה 7 מוסתרת בשניהם; inline grouping כבוי בכל הרמות.
+  K('toc-general-style', 'enum', 'classic', P.TOC, 'sel-toc-general-style', ['decoration/toc-styles'], 'fx:toc-gen-style', { enum: ['classic', 'dotted', 'columns', 'numbers'], note: 'classic = הסגנון המקורי; בשאר הסגנונות כל כותרת היא שורה' }),
+  K('toc-detail-style', 'enum', 'classic', P.TOC, 'sel-toc-detail-style', ['decoration/toc-styles'], 'fx:toc-det-style', { enum: ['classic', 'dotted', 'columns', 'numbers'] }),
+  K('toc-extended-enabled', 'bool', false, P.TOC, 'chk-toc-extended', ['decoration/toc-styles'], 'fx:toc-ext', { note: 'תוכן נוסף, אחרי הכללי: כל סימן עם תקציר מתחתיו' }),
+  K('toc-summary-size-pt', 'number', 10, P.TOC, 'rng-toc-summary-size', ['decoration/toc-styles'], 'fx:toc-summary-size', { min: 7, max: 16, step: 0.5 }),
   K('toc-detail-enabled', 'bool', true, P.TOC, 'chk-toc-detail', ['decoration/toc-builder'], 'fx:toc-det'),
   K('general-toc-count-numbering', 'bool', true, P.TOC, 'chk-toc-count', ['decoration/toc-builder'], 'fx:toc-count', { note: 'שוחזר מ‑V1/V2 (REQ-HDR-03/HDR-05)' }),
   K('detailed-toc-count-numbering', 'bool', true, P.TOC, 'chk-dtoc-count', ['decoration/toc-builder'], 'fx:dtoc-count', { note: 'S9: מספור שורות בתוכן־עניינים המפורט (Orange eb21383 — הושלם)' }),
