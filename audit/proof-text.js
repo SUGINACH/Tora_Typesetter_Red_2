@@ -7,14 +7,13 @@
 'use strict';
 
 const { lexDocument, HEADING_RE, ENDNOTE_CLASS_RE, compileEndnotePrefix, DEFAULT_ENDNOTE_PREFIX } = require('../engine/parser/dfa-lexer');
-const { hasUnclosedNote } = require('../engine/parser/block-tokenizer');
+const { hasUnclosedNote, neverClosed } = require('../engine/parser/block-tokenizer');
 const { scanBrackets } = require('../engine/parser/bracket-scanner');
 const { checkRefs, strayMarks, MARK } = require('../engine/core/cross-refs');
 const { gematria001999, gematriaBare } = require('../engine/core/gematria');
 
-/** סוג → שם לתצוגה וחומרה. stop = עוצר את העימוד כולו. */
+/** סוג → שם לתצוגה וחומרה. */
 const PROOF_KINDS = {
-  'bracket-stops': { he: 'הערה פתוחה שעוצרת את העימוד', severity: 'stop' },
   'bracket-swallows': { he: 'הערה פתוחה שבולעת כותרת', severity: 'severe' },
   'bracket-open': { he: 'הערה שלא נסגרה', severity: 'severe' },
   'bracket-close': { he: 'סוגר הערה מיותר', severity: 'severe' },
@@ -33,7 +32,7 @@ const PROOF_KINDS = {
   'space-double': { he: 'רווח כפול', severity: 'light' },
   'space-punct': { he: 'רווח לפני סימן פיסוק', severity: 'light' }
 };
-const SEVERITY_ORDER = { stop: 0, severe: 1, medium: 2, light: 3 };
+const SEVERITY_ORDER = { severe: 0, medium: 1, light: 2 };
 
 /** כפל לשון מקובל — אינו נחשב טעות הקלדה. */
 const DOUBLE_OK = new Set(('אמן מאד מאוד מעט יום שנה איש דור עיר לאט פעם צדק חד תרי תלת אחד אחת שנים שניים שתים שתיים ' +
@@ -145,6 +144,7 @@ function checkText(source, opts = {}) {
         if (isStructural(next)) swallowed = true;
         acc += ' ' + next;
       }
+      if (structural && neverClosed(trimmed, acc, open, close)) { last = li; swallowed = false; } // הפותח נשאר כטקסט
     }
     const start = ln.start, end = lines[last].end;
     const raw = src.slice(start, end);
@@ -156,10 +156,9 @@ function checkText(source, opts = {}) {
       headings.push({ level: heading[2] !== undefined ? Number(heading[2]) : (heading[1] === 'הקדמה' ? 0 : 1), title: heading[6], num: heading[3] ? Number(heading[3]) : null, start: titleAt, end: titleAt + heading[6].length });
     }
 
-    if (last > li && (structural || swallowed)) {
+    if (swallowed) {
       const p = start + raw.indexOf(open);
-      if (structural) add('bracket-stops', p, p + open.length, `«${open}» נפתח ${heading ? 'בכותרת' : 'בהערת סיום'} ולא נסגר באותה שורה. העימוד כולו ייעצר. יש לסגור ב-«${close}» או להסיר.`);
-      else add('bracket-swallows', p, p + open.length, `«${open}» לא נסגר, והכותרת שאחריו תיכנס לתוך ההערה. חסר «${close}».`);
+      add('bracket-swallows', p, p + open.length, `«${open}» לא נסגר, והכותרת שאחריו תיכנס לתוך ההערה. חסר «${close}».`);
       li = last;
       continue;
     }
@@ -188,7 +187,7 @@ function checkText(source, opts = {}) {
     while (row + 1 < lines.length && lines[row + 1].start <= f.start) row++;
     f.line = row + 1;
   }
-  const counts = { stop: 0, severe: 0, medium: 0, light: 0 };
+  const counts = { severe: 0, medium: 0, light: 0 };
   for (const f of findings) counts[f.severity]++;
   return { findings, counts };
 

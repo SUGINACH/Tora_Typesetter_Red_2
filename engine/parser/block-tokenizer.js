@@ -16,6 +16,16 @@ function hasUnclosedNote(text, open, close) {
   return text.indexOf(close, s + open.length) === -1;
 }
 
+/**
+ * כותרת או הערת סיום שהפותח שלה לא נסגר לפני ההערה הבאה: זו טעות הקלדה. בלי הבדיקה היא
+ * הייתה בולעת את הפסקאות שאחריה; הפותח נשאר בה כטקסט.
+ * @param {string} line השורה עצמה  @param {string} joined השורה עם השורות שאחריה
+ */
+function neverClosed(line, joined, open, close) {
+  const from = line.lastIndexOf(open) + open.length, end = joined.indexOf(close, from), next = joined.indexOf(open, from);
+  return end < 0 || (next >= 0 && next < end);
+}
+
 /** **9b.4:** שורה מבנית שנבלעת לתוך הדבקת הערה — חייבת ממצא מפורש (לא היעלמות
  * שקטה): כותרת / קידומת הערת-סיום / הוראת כותרת עמודי ההערות.
  * **9c (§5.2 — הדקדוק האמיתי הוא המפרס):** הצורות כאן חייבות לשקף את הדקדוק
@@ -216,7 +226,8 @@ function tokenizeDetailed(bodyLines, opts = {}) {
         parts.push({ bodyLineIndex: j, preLength: s1n.pre.length, stage1: s1n, structural: GLUE_STRUCTURAL_RE.test(s1n.pre) });
         j++;
       }
-      if (parts.length > 1) {
+      const typo = GLUE_STRUCTURAL_RE.test(s1.pre) && neverClosed(line, acc, fnOpen, fnClose);
+      if (parts.length > 1 && !typo) {
         glueParts = parts;
         line = acc;
         for (let k = 1; k < parts.length; k++) gluedInto.set(parts[k].bodyLineIndex, li);
@@ -399,4 +410,4 @@ function contentHash(tokens) {
   })());
 }
 
-module.exports = { tokenize, tokenizeDetailed, contentHash, normalizeText, normalizeStage, editorialStage, isNormalizedChar, hasUnclosedNote, ATOMIC_SPACE };
+module.exports = { tokenize, tokenizeDetailed, contentHash, normalizeText, normalizeStage, editorialStage, isNormalizedChar, hasUnclosedNote, neverClosed, ATOMIC_SPACE };

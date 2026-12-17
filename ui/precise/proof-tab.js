@@ -10,8 +10,8 @@ const { buildProofLayout } = require('./proof-layout');
 const { buildProofEdition } = require('./proof-edition');
 const { checkText, applyFixes, PROOF_KINDS } = require('../../audit/proof-text');
 
-const SEV_LABEL = { stop: 'עוצר', severe: 'חמור', medium: 'בינוני', light: 'קל' };
-const SEV_CLASS = { stop: 'sev-severe', severe: 'sev-severe', medium: 'sev-medium', light: 'sev-diagnostic' };
+const SEV_LABEL = { severe: 'חמור', medium: 'בינוני', light: 'קל' };
+const SEV_CLASS = { severe: 'sev-severe', medium: 'sev-medium', light: 'sev-diagnostic' };
 const PAGE = 200; // שורות בכל הצגה
 
 /**
@@ -231,10 +231,8 @@ function buildProofTab(doc, opts) {
 
     const actions = el('div', 'proof-item__actions');
     if (f.fix && !isOk) actions.appendChild(button(i18n.t('תיקון'), 'proof-fix', () => replace([f], i18n.t('תוקן. כדי לראות את הספר אחרי התיקון יש לעמד מחדש.')), 'check'));
-    if (f.severity !== 'stop') { // ממצא שעוצר את העימוד אי אפשר לאשר
-      actions.appendChild(button(isOk ? i18n.t('ביטול הסימון') : i18n.t('בסדר כך'), 'proof-accept', () => setAccepted(f, !isOk)));
-    }
-    if (actions.childNodes.length) card.appendChild(actions);
+    actions.appendChild(button(isOk ? i18n.t('ביטול הסימון') : i18n.t('בסדר כך'), 'proof-accept', () => setAccepted(f, !isOk)));
+    card.appendChild(actions);
     return card;
   }
 
