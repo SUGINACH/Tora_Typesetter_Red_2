@@ -5,11 +5,23 @@ const path = require('path'), assert = require('assert'); const APP = path.resol
   const mk = (names) => createDesktopFonts({ getFonts: async () => ({ fonts: names.map(([family, fsType = 0]) => ({ family, bold: false, italic: false, fsType })), table }), readFont: async (f, b) => { asked.push(f + (b ? '+' : '')); return new ArrayBuffer(4); } });
   const f = mk([['David'], ['FrankRuehl'], ['Frank Ruhl Libre'], ['Arial', 8], ['Locked', 2]]);
   for (const w of ['Frank Ruhl Libre', 'DavidLibre-Bold', 'AlphaBlack', 'ליבורנה מודגש', 'Locked']) assert(await f.load(w));
-  await f.load('FrankReal', true);
+  await f.load('FrankReal', 'FrankReal-Bold.ttf', true);
   assert.deepStrictEqual(asked, ['Frank Ruhl Libre', 'David+', 'David+', 'David+', 'David', 'FrankRuehl+']);
   assert(!f.replaced.has('Frank Ruhl Libre') && f.replaced.get('FrankReal') === 'FrankRuehl'); assert(!(await f.families()).includes('Locked'));
   const none = mk([['Wingdings']]); assert.strictEqual(await none.load('X'), null); assert.strictEqual(none.replaced.get('X'), null);
   const own = mk([['David Libre'], ['David']]); await own.load('DavidLibre-Bold'); assert.strictEqual(asked.pop(), 'David Libre+'); assert.strictEqual(own.replaced.size, 0);
+  // שם עברי של הקטלוג הוא אותו גופן שב-Windows נקרא בשם הקובץ: אינו החלפה, ואינו מדווח ככזו
+  const heb = mk([['Livorna', 6], ['Assistant ExtraLight'], ['David', 8]]), files = [['ליבורנה מודגש', 'Livorna-Bold.ttf', 'Livorna+'], ['אסיסטנט קל מאוד', 'Assistant-Extra-Light.ttf', 'Assistant ExtraLight'], ['ליבורנה רגיל', 'Livorna-Regular.ttf', 'Livorna']];
+  for (const [name, file, want] of files) { assert(await heb.has(name, file)); await heb.load(name, file); assert.strictEqual(asked.pop(), want); } assert.strictEqual(heb.replaced.size, 0);
+  assert(!(await heb.has('AlphaBlack', 'AlphaBlack.ttf'))); await heb.load('AlphaBlack', 'AlphaBlack.ttf'); assert.strictEqual(heb.replaced.get('AlphaBlack'), 'David');
+
+  // הרשאת הטמעה (OS/2 fsType): Restricted רק כשהוא לבדו; Preview & Print מותר, כי ה-PDF הוא מסמך לצפייה ולהדפסה
+  const { fsTypeVerdict, createLocalFonts } = U('local-fonts'), may = (fsType) => fsTypeVerdict({ family: 'X', fsType, noSubsetting: !!(fsType & 0x100) });
+  assert.deepStrictEqual([0, 4, 6, 8, 12, 0x100, 0x104].map((t) => may(t).allowed), Array(7).fill(true)); assert.deepStrictEqual([1, 2, 3, 0x102, 0x200, 0x204, 0x400].map((t) => may(t).allowed), Array(7).fill(false)); assert(may(0x100).warn);
+  // גופני המערכת בדפדפן: רשימה ריקה היא חסימה ולא «נטענו 0», ומכל משפחה נבחר הרגיל ולא המודגש שלפניו
+  const lf = createLocalFonts({ engine: {} }); global.window = { queryLocalFonts: async () => [] }; assert.strictEqual((await lf.addAllSystemFonts()).code, 'empty');
+  window.queryLocalFonts = async () => [['David', 'Bold'], ['David', 'Regular'], ['Alpha', 'Black'], ['', 'Regular']].map(([family, style]) => ({ family, style })); assert.deepStrictEqual((await lf.querySystemFonts()).fonts.map((x) => x.family + ' ' + x.style), ['David Regular', 'Alpha Black']);
+  delete global.window;
 
   const { createRecovery } = U('recovery'); const disk = new Map(); let text = 'ספר', stamp = '1', busy = false, fail = false, errs = 0, zips = 0;
   const r = createRecovery({ readData: async (p) => disk.get(p) || new ArrayBuffer(0), writeData: async (p, b) => { if (fail) throw new Error('דיסק מלא'); disk.set(p, b); }, removeData: async (p) => disk.delete(p) }, { getState: () => ({ text, stamp }), isBusy: () => busy, buildZip: async () => { zips++; return new Uint8Array([zips]); }, isSample: (t) => t === 'דוגמה', onError: () => errs++ });

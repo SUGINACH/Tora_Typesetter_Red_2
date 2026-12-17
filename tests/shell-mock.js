@@ -1,7 +1,8 @@
-// node shell-mock.js <APP> <DATA> [port] — shell/app כמו ב-Tauri (CSP, index.html במקום קובץ חסר), עם פקודות מדומות וגופני Windows אמיתיים
+// node shell-mock.js <APP> <DATA> [port] [web] — shell/app כמו ב-Tauri (CSP, index.html במקום קובץ חסר), עם פקודות מדומות וגופני Windows אמיתיים.
+// web: הממשק מ-ui/public כמו בדפדפן רגיל, ומהמעטפת רק הגופנים של Windows
 const http = require('http'), fs = require('fs'), path = require('path');
-const [, , APP, DATA, port = 8124] = process.argv;
-const ROOT = path.join(APP, 'shell/app'), CSP = JSON.parse(fs.readFileSync(path.join(APP, 'shell/src-tauri/tauri.conf.json'), 'utf8')).app.security.csp;
+const [, , APP, DATA, port = 8124, mode] = process.argv, web = mode === 'web';
+const ROOT = path.join(APP, web ? 'ui/public' : 'shell/app'), CSP = JSON.parse(fs.readFileSync(path.join(APP, 'shell/src-tauri/tauri.conf.json'), 'utf8')).app.security.csp;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.ttf': 'font/ttf' };
 fs.mkdirSync(DATA, { recursive: true });
 function face(p) {
@@ -33,6 +34,7 @@ const CMD = {
   ai_generate: (a) => { if (!key) throw new Error('לא נשמר מפתח Gemini'); if (key === 'not-a-real-key') throw new Error('Gemini (400)'); log.push(a.prompt.length); return JSON.stringify({ summary: 'תקציר לדוגמה מספר ' + log.length }); }
 };
 const SHIM = `<script>window.__TAURI__={core:{invoke:async(c,a,o)=>{const raw=a instanceof ArrayBuffer||ArrayBuffer.isView(a);const h=raw?Object.fromEntries(Object.entries(o.headers).map(([k,v])=>['x-'+k,v])):{};const r=await fetch('/__ipc/'+c,{method:'POST',headers:{...h,'x-raw':raw?'1':''},body:raw?a:JSON.stringify(a||{})});if(r.status===500)throw await r.text();return /octet/.test(r.headers.get('content-type'))?r.arrayBuffer():r.json();}}}</script>`;
+const FONTS = `<script>window.__toraFonts={getFonts:()=>fetch('/__ipc/system_fonts',{method:'POST',body:'{}'}).then((r)=>r.json()),readFont:(family,bold)=>fetch('/__ipc/font_bytes',{method:'POST',body:JSON.stringify({family,bold:!!bold})}).then((r)=>{if(!r.ok)throw new Error(family);return r.arrayBuffer();})}</script>`;
 http.createServer((q, s) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
   if (u.startsWith('/__ipc/')) {
@@ -45,7 +47,9 @@ http.createServer((q, s) => {
     });
     return;
   }
-  let f = path.join(ROOT, u); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(ROOT, 'index.html');
-  s.writeHead(200, { 'content-type': TYPES[path.extname(u) || '.html'] || 'application/octet-stream', 'content-security-policy': CSP, 'cache-control': 'no-store' });
-  const b = fs.readFileSync(f); s.end(f.endsWith('index.html') ? b.toString('utf8').replace('<script src="tauri-bridge.js">', SHIM + '$&') : b);
-}).listen(Number(port), () => console.log(faces.length, 'פנים של גופנים; http://localhost:' + port));
+  let f = path.join(ROOT, u); const missing = !path.resolve(f).startsWith(path.resolve(ROOT)) || !fs.existsSync(f);
+  if (missing && web) { s.writeHead(404); s.end(); return; }
+  if (missing || fs.statSync(f).isDirectory()) f = path.join(ROOT, 'index.html');
+  s.writeHead(200, { 'content-type': TYPES[path.extname(u) || '.html'] || 'application/octet-stream', ...(web ? {} : { 'content-security-policy': CSP }), 'cache-control': 'no-store' });
+  const b = fs.readFileSync(f); s.end(f.endsWith('index.html') ? b.toString('utf8').replace(web ? '</head>' : '<script src="tauri-bridge.js">', (web ? FONTS : SHIM) + '$&') : b);
+}).listen(Number(port), '127.0.0.1', () => console.log(faces.length, 'פנים של גופנים; http://localhost:' + port));
