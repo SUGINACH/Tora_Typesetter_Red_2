@@ -27,6 +27,7 @@ const { buildPreviewTab } = require('./preview-tab');
 // **D-03 (G-3/D-124ד):** עורך תיבות השער בתצוגה — גרירה/8 ידיות/איפוס; שמירה בהגדרות
 const { createShaarBoxEditor } = require('./shaar-box-editor');
 const { buildTestingTab } = require('./testing-tab');
+const { buildProofTab } = require('./proof-tab'); // מצב הגהה
 const { WorkerEngineClient, RESTART_ERROR } = require('./worker-client');
 const { classifyChange, getDebounceMs } = require('./retypeset-policy'); // **D-186:** policyTable ירד — עזרת «מדיניות עדכון» נמחקה מהממשק
 const { receivePageModel } = require('./page-model-transport'); // **שלב 8 פרוסה 2 (§4.3):** קליטת PageModel מעבר לגבול ה-Worker
@@ -46,6 +47,7 @@ const { admitDocumentImage } = require('../../engine/assets/document-image-admis
 const TABS = [
   { id: 'editor', label: 'עורך', icon: 'editor' },
   { id: 'settings', label: 'הגדרות', icon: 'settings' },
+  { id: 'proof', label: 'הגהה', icon: 'proof' },
   { id: 'testing', label: 'בדיקה', icon: 'testing' }
 ];
 
@@ -665,6 +667,27 @@ function createApp(doc, opts = {}) {
     onCancelRecommendations: () => cancelRecommendations({ userInitiated: true }) // **B-01:** ביטול שיתופי
   });
 
+  // ================= מצב הגהה =================
+  // סימוני «בסדר כך» נשמרים במפתח פנימי: עוברים בשמירת הפרויקט, והמנוע אינו קורא אותם.
+  const proof = buildProofTab(doc, {
+    getText: () => editor.getText(),
+    getOptions: () => ({ fnOpen: settings['fn-delim-open'], fnClose: settings['fn-delim-close'], endnotePrefix: settings['en-line-prefix'] }),
+    getAccepted: () => {
+      try { const a = JSON.parse(settings._proofAccepted || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    },
+    setAccepted: (keys) => {
+      if (keys.length) settings._proofAccepted = JSON.stringify(keys); else delete settings._proofAccepted;
+      schedulePersistSettings();
+    },
+    onGoto: (start, end) => { switchTab('editor'); editor.selectRange(start, end); },
+    onReplaceText: (next, message) => {
+      text = next;
+      editor.setText(next);
+      markHeavyDirty('הטקסט תוקן בהגהה'); // F-06: אין עימוד אוטומטי
+      status.setNotice(message);
+    }
+  });
+
   // ================= בניית שלד =================
   const root = doc.createElement('div');
   root.className = 'app';
@@ -791,7 +814,7 @@ function createApp(doc, opts = {}) {
   workPanels.className = 'work-panels';
   const panels = new Map([
     ['editor', editor.root], ['settings', settingsPanel.root],
-    ['testing', testing.root]
+    ['proof', proof.root], ['testing', testing.root]
   ]);
   for (const [id, el] of panels) {
     el.classList.add(id === 'editor' ? 'active' : 'inactive');
@@ -888,6 +911,7 @@ function createApp(doc, opts = {}) {
       workPanels.classList.toggle('settings-window-open', winOpen); // **D-185:** מסמן שהחלון פתוח (עמעום העורך ב-CSS)
     }
     for (const [bid, b] of tabBtns) b.setAttribute('aria-selected', bid === id ? 'true' : 'false');
+    if (id === 'proof') proof.refresh();
   }
 
   // **D-185:** החלה ראשונית של צורת הלוח מההגדרה השמורה (אקורדיון/כרטיסיות/חלון)
@@ -1878,7 +1902,7 @@ function createApp(doc, opts = {}) {
   status.setFonts(opts.fontStatus || 'ready');
 
   return {
-    root, switchTab, editor, settingsPanel, preview, testing, status, engine, extensions, appearance,
+    root, switchTab, editor, settingsPanel, preview, testing, proof, status, engine, extensions, appearance,
     // **שלב 8 פרוסה 2 (§4.4 — המודל בצרכן ה-UI):** גישה ל-PageModel שהתקבל
     // מה-Worker (מאומת + קפוא מחדש). פרוסה 3 תעביר את ה-DOM לצריכתו הבלעדית.
     pageModel: () => pageModelObj,

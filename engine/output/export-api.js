@@ -837,7 +837,7 @@ function cleanSettings(settings) {
   // חיים: hdr-r/c/l-type, note-marker-size, note-num-separator ועוד),
   // _layout-profile (מפעיל את המנוע) ו-_legacy-ui-state. פרויקט שנשמר
   // ונטען איבד את ההגדרות והעימוד השתנה בשקט. כעת המפתחות החיים נשמרים.
-  const KEEP = new Set(['_imudRaw', '_layout-profile', '_legacy-ui-state', '_customPages', '_customStyles']);
+  const KEEP = new Set(['_imudRaw', '_layout-profile', '_legacy-ui-state', '_customPages', '_customStyles', '_proofAccepted']);
   for (const [k, v] of Object.entries(settings || {})) {
     if (k.startsWith('_') && !KEEP.has(k)) continue;
     out[k] = v;

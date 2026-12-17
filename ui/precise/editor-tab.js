@@ -244,6 +244,24 @@ function buildEditorTab(doc, opts) {
     fireCaret();
   }
 
+  /** סימון קטע בעורך וגלילה אליו (מצב הגהה). הדפדפן אינו גולל textarea אל בחירה
+   *  שנקבעה בקוד, ולכן גובה הטקסט שלפניה נמדד במראה באותה טיפוגרפיה ובאותו רוחב. */
+  function selectRange(start, end) {
+    if (area.focus) area.focus();
+    if (area.setSelectionRange) area.setSelectionRange(start, end);
+    if (area.clientWidth && area.parentNode) {
+      const probe = doc.createElement('div');
+      probe.className = 'editor-break-mirror';
+      probe.style.cssText = `position:absolute;visibility:hidden;top:0;width:${area.clientWidth}px;height:auto;`;
+      probe.textContent = area.value.slice(0, start) + '\u2060';
+      area.parentNode.appendChild(probe);
+      const y = probe.offsetHeight;
+      probe.remove();
+      area.scrollTop = Math.max(0, y - area.clientHeight / 2);
+    }
+    fireCaret();
+  }
+
   function setText(text) {
     area.value = String(text != null ? text : '');
     updateCounters();
@@ -272,7 +290,7 @@ function buildEditorTab(doc, opts) {
   }
 
   setText('');
-  return { root, setText, getText, setPageBreaks, updateCounters, setCaret, insertAtCursor, refreshBreakOverlay: scheduleOverlayRender, textarea: area, docxButton: btnDocx, downloadTxtButton: btnDownloadTxt }; // **D-186:** generateFixed/RandomButton הוסרו עם סרגל מסמכי הבדיקה
+  return { root, setText, getText, setPageBreaks, updateCounters, setCaret, selectRange, insertAtCursor, refreshBreakOverlay: scheduleOverlayRender, textarea: area, docxButton: btnDocx, downloadTxtButton: btnDownloadTxt }; // **D-186:** generateFixed/RandomButton הוסרו עם סרגל מסמכי הבדיקה
 }
 
 module.exports = { buildEditorTab };
