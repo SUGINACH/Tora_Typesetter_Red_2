@@ -40,6 +40,28 @@ const [, , APP, R2] = process.argv;
     for (const [got, mm] of [[at.x, b.left], [at.y, b.top], [p.geometry.width - at.x - at.w, b.right], [p.geometry.height - at.y - at.h, b.bottom]]) assert(Math.abs(got - mm * k) <= 1.5, `${r}: ${got} מול ${mm} מ״מ`);
   }
   assert(run({ ...set(12), 'imud-shaar-main': 'none' })[0].decorations.length === 0, '«ללא» אינו מצייר דבר');
+  // השער האחורי: ארבעת המקטעים נפרסים לכל גובה התיבה, ברווח שווה מעל הראשון, ביניהם ומתחת לאחרון, כמו בעיצוב המובנה
+  const { scaleOf, rescale } = require(path.join(path.resolve(APP), 'ui/store/shaar-text-scale.js')), defOf = (k) => H.R('core/settings-registry').registry.find((d) => d.id === k);
+  const back = (d, sections) => {
+    const r = `imud:shaar-back:${d.id}`, s = { ...H.settings, 'imud-shaar-back': r };
+    const p = H.typeset(['שם הספר - מקום בינה', ...sections, '', 'כותרת 2 - סימן ראשון', 'והנה אף על פי שנתבאר הדבר. '.repeat(20)].join('\n'), { ...s, ...rescale('back', s, 1, scaleOf(libs.back, r), defOf) }, {}).pageModel.pages.find((x) => x.shaar && x.shaar.variant === 'back');
+    const b = p.shaar.box, gaps = []; let y = b.y;
+    for (const l of p.lines.filter((x) => x.kind === 'shaar-content')) { if (l.y - y > 1) gaps.push(l.y - y); y = l.y + l.h; }
+    return { p, gaps: [...gaps, b.y + b.h - y] };
+  };
+  const four = ['שמירת זכויות - אין להעתיק, לשכפל, לצלם, לתרגם או לאחסן במאגר מידע כל חלק שהוא מן החומר שבספר זה', 'פרטי הוצאה לאור - הוצאת הספרים מקום בינה, ירושלים', 'פרטי קשר - לתגובות ולהערות: רחוב הדוגמה 1, ירושלים', 'פרטים נוספים - נסדר ועומד בתוכנה'];
+  for (const d of libs.back.filter((x) => x.box)) for (const n of [4, 1]) {
+    const { p, gaps } = back(d, four.slice(0, n));
+    // עד 2px: בגודל 11 ההטבעה שומרת לשורה פיקסל יותר ממה שהיא תופסת בציור (פי 1.3 מול פי 1.25)
+    assert(gaps.length === n + 1 && Math.max(...gaps) - Math.min(...gaps) < 2.5, `${d.name}: ${n} מקטעים, רווחים ${gaps.map(Math.round)}`);
+    // מסגרת אליפטית (גפן): גם שורה מלאה נשארת בתוכה
+    const oval = [...d.svg.matchAll(/<ellipse cx="([\d.]+)" cy="([\d.]+)" rx="([\d.]+)" ry="([\d.]+)"[^>]*matrix\(-1, 0, [\d.]+, 1, ([\d.]+), (-?[\d.]+)\)/g)].map((m) => m.slice(1).map(Number)).sort((a, b) => a[2] - b[2])[0];
+    if (oval && oval[2] > 100) for (const l of p.lines.filter((x) => x.kind === 'shaar-content')) for (const x of [p.shaar.box.x, p.shaar.box.x + p.shaar.box.w]) for (const y of [l.y + 3, l.y + l.h - 3]) {
+      const [cx, cy, rx, ry, dx, dy] = oval, u = (x * 800 / p.geometry.width - (dx - cx)) / rx, v = (y * 1200 / p.geometry.height - (cy + dy)) / ry;
+      assert(u * u + v * v <= 1, `${d.name}: שורה חוצה את המסגרת (${(u * u + v * v).toFixed(2)})`);
+    }
+  }
+
   // קו מפריד: בתוך תיבת הטקסט ובמרכזה, ואינו חוצה מילים. קודם הוא נפל על מסגרת הציור
   for (const d of libs.main) {
     const s = { 'shaar-main-divider': 'double', 'shaar-sub-divider': 'thin' };

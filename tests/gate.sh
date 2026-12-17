@@ -19,8 +19,8 @@ cp -r "$APP/ui/public/assets/." "$T/ui/assets/"
 # טבלת הייחוס נמדדה בברירת המחדל של RED להצבת הערות. ברירת המחדל של התוכנה היא same-page מ-17.12.2026,
 # ומאותו יום כותרות הצד עומדות מול ראש הפסקה; line-box הוא המיקום שנמדד בטבלה.
 # גם ברירות המחדל שהשתנו לפי הערות העורך (סמן עילי, הערות רציפות, איזון מעל כותרת, רווח הקו, תוכן מיושר, רווח תמונה)
-# מוחזרות כאן לערך הקודם: השער בודק שהמנוע של RED לא זז, ולא את ברירות המחדל של התוכנה.
-REF='"fn-placement-mode":"body-first","side-note-anchor":"line-box","footnote-marker-superscript":false,"footnote-run-on":false,"footnote-last-line":"right","footnote-rule-gap-px":0,"band-balance":false,"image-text-gap-px":0,"toc-layout":"stair","toc-number-color":""'
+# והגופן הדק של ההערות ושל גב השער מוחזרים כאן לערך הקודם: השער בודק שהמנוע של RED לא זז, ולא את ברירות המחדל של התוכנה.
+REF='"fn-placement-mode":"body-first","side-note-anchor":"line-box","footnote-marker-superscript":false,"footnote-run-on":false,"footnote-last-line":"right","footnote-rule-gap-px":0,"band-balance":false,"image-text-gap-px":0,"toc-layout":"stair","toc-number-color":"","f-note-body-font":"אסיסטנט קל מאוד","shaar-back-text-font":"אסיסטנט קל מאוד"'
 echo "{$REF}" > "$OUT/shaped.json"; echo "{\"measure-impl\":\"table\",$REF}" > "$OUT/table.json"; fail=0
 for c in $CORP; do for i in shaped table; do
   ov=("$OUT/$i.json"); rm -rf "$OUT/${c}_$i" # תוצאה של הרצה קודמת אינה נקראת אם ההרצה הזאת נפלה

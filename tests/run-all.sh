@@ -13,6 +13,6 @@ t() { # שם, ואז הפרמטרים של הבדיקה
 t settings-store "$APP"; t settings-panels "$APP"; t simple-controls "$APP" "$R2"; t profiles "$APP" "$R2"; t shell-ui "$APP"; t proof-text "$APP"; t proof-project "$APP"
 t docx-import "$APP"; t open-bracket "$APP" "$R2"; t cross-refs "$APP" "$R2"; t header-ranges "$APP" "$R2"; t toc-styles "$APP" "$R2"; t edition "$APP" "$R2"; t two-series "$APP" "$R2"
 t note-page "$APP" "$R2"; t ornament-font "$APP" "$R2" "$OUT"; t pdf-background "$APP" "$R2" "$F/FrankReal-Bold.ttf" "$OUT/background.pdf"; t proof-pdf "$APP" "$C/no_long_test_text.txt" "$F/FrankReal-Bold.ttf" "$OUT/proof.pdf"
-t shaar-text-scale "$APP"; t shaar-art "$APP" "$R2"; t last-line-fill "$APP" "$R2" "$OUT/fill.pdf"; t side-note-anchor "$APP" "$R2" "$OUT"; t editor-marks "$APP" "$R2"
+t shaar-text-scale "$APP"; t shaar-art "$APP" "$R2"; t screen-view "$APP" "$R2"; t last-line-fill "$APP" "$R2" "$OUT/fill.pdf"; t side-note-anchor "$APP" "$R2" "$OUT"; t editor-marks "$APP" "$R2"
 for n in book-index chapter-end page-sync paragraph-indent tension chapter-typeset; do t $n "$APP" "$R2" "$C/no_long_test_text.txt"; done
 exit $fail

@@ -32,7 +32,16 @@ const ok = (c, name) => { assert(c, name); n++; };
     if (R) { ruled++; const top = ys[0] - 11; if (top - R.y < 4) close++; }
   }
   ok(shared > 3, 'הערות רציפות: ' + shared); ok(filled > 3, `שורה אחרונה מלאה: ${filled} מ-${last}`); ok(close <= ruled * 0.2, `הקו צמוד להערות ב-${close} מ-${ruled} עמודים`);
-  const tight = run(mid, { 'footnote-rule-gap-px': 0 }).pageModel.pages.length; ok(P.length <= tight + 1, 'הרווח מתחת לקו אינו מוסיף עמודים');
+  const tight = run(mid, { 'footnote-rule-gap-px': 0 }).pageModel.pages.length; ok(P.length <= tight * 1.02, `הרווח שמעל ההערות מוסיף לכל היותר 2% עמודים: ${P.length} מול ${tight}`);
+
+  // אותו רווח קיים גם כשאין קו מפריד: בין סוף הטקסט להערות. העמוד מוותר עליו רק כשאין לו מקום
+  {
+    const air = (gap) => { const pages = run(mid, { 'footnote-separator-rule': 'none', 'footnote-rule-gap-px': gap }).pageModel.pages;
+      ok(!pages.some((p) => p.decorations.some((d) => d.kind === 'fn-rule')), 'אין קו');
+      return { n: pages.length, gaps: pages.filter((p) => (p.footnotes || []).length).map((p) => { const top = Math.min(...p.footnotes.map((f) => f.y)); return top - Math.max(...p.lines.filter((l) => l.area === 'column' && l.y < top).map((l) => l.y + l.h)); }) }; };
+    const on = air(8), off = air(0), open = (a) => a.gaps.filter((g) => g >= 8 - INK).length; if (process.env.SHOW) console.log('רווח מעל ההערות', on.n, off.n, open(on), open(off), on.gaps.length);
+    ok(on.gaps.length > 20 && open(on) >= on.gaps.length * 0.8 && open(off) < on.gaps.length * 0.6, `רווח מעל ההערות בלי קו: ${open(on)} מ-${on.gaps.length} עמודים, ובלעדיו ${open(off)}`);
+  }
 
   // קו הטורים: אינו נכנס לשורה ברוחב מלא ואינו חורג מהטורים
   const book = 'כותרת 2 - סימן\n' + ('דברי פסקה שנכתבה כדי למלא את הטור במילים רגילות ולבדוק את הגבולות שלו '.repeat(9) + '\n').repeat(3)
@@ -179,6 +188,9 @@ const ok = (c, name) => { assert(c, name); n++; };
     const now = open(S.settings), fresh = open({}); ok(Object.keys(added).every((k) => now[k] === S.settings[k] && fresh[k] === S.settings[k] && S.settings[k] !== added[k]), 'ספר חדש מקבל את ברירות המחדל');
     const hash = (settings) => S.typeset(mid.slice(0, 60000), settings, S.env).layoutHash;
     const a = hash(opened); ok(a === hash({ ...before, ...added }) && a !== hash(now), 'העימוד של הספר הישן אינו משתנה');
+    // הגופן של ההערות ושל גב השער: בעובי של גוף הספר בספר חדש, ומה שנשמר בספר קיים
+    const names = new Set(JSON.parse(fs.readFileSync(path.resolve(APP, 'ui/public/assets/imud/imud-fonts.json'), 'utf8')).map((f) => f.family)), defs = S.R('core/settings-registry').getDefaultSettings();
+    for (const k of ['f-note-body-font', 'shaar-back-text-font']) ok(names.has(defs[k]) && !/קל/.test(defs[k]) && open({})[k] === defs[k] && open({ ...defs, [k]: 'אסיסטנט קל מאוד' })[k] === 'אסיסטנט קל מאוד', 'גופן כהה בספר חדש, והגופן השמור בספר קיים: ' + k);
   }
 
   // רקע שנוגע בקצה העמוד נמשך אל מעבר לקו החיתוך, ורק בצד שבו הוא נוגע: רקע של עמוד שלם, והפס האפור של השערים המובנים

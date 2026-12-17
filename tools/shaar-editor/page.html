@@ -28,7 +28,7 @@ button{cursor:pointer}button:hover{background:#eef3fb}button:disabled{opacity:.5
 #wrap{flex:1;min-height:0;display:flex;justify-content:center}
 #big{aspect-ratio:210/297;height:100%;max-width:100%}
 #box{position:absolute;border:1.5px dashed #2f6fd0;background:#2f6fd014;cursor:move;touch-action:none;display:flex;flex-direction:column;align-items:center;direction:rtl;text-align:center;color:#111;line-height:1.3}
-#box.main{justify-content:space-between}#box.mid{justify-content:center}
+#box.main{justify-content:space-between}#box.sub{justify-content:center}#box.back{justify-content:space-evenly}
 #box p{margin:0;pointer-events:none;max-width:100%}
 #box u{position:absolute;width:13px;height:13px;background:#fff;border:2px solid #2f6fd0;border-radius:3px;touch-action:none}
 .note{font-size:13px;background:#fff6ec;border:1px solid #efcfa6;border-radius:5px;padding:6px 10px}
@@ -106,8 +106,8 @@ function drawEdit() {
   const twin = twinOf(); $('mirror').hidden = !twin; if (twin) $('mirror').textContent = 'העתקה בתמונת ראי ל' + ROLE[twin.role];
   const px = $('big').clientHeight / H * 25.4 / 72, p = (t, pt, f) => el('p', { textContent: t, style: `font:${pt * px}px "${f}",David,serif` });
   const text = !$('text').checked ? [] : cur.role === 'main' ? [p($('sample').value, 46, 'Lia Sgula'), p('נושא הספר', 21, 'Livorna'), p('תיאור מפורט של תוכן הספר', 12, 'Livorna'), p('שם המחבר', 14, 'David Libre')]
-    : cur.role === 'sub' ? [p('חלק ראשון', 50, 'Lia Sgula'), p('שם החלק', 21, 'David Libre')] : [p('כל הזכויות שמורות', 13.5, 'David Libre'), p('פרטי ההוצאה', 11, 'David Libre'), p('פרטי קשר', 10, 'David Libre')];
-  $('box').className = cur.role === 'main' ? 'main' : 'mid';
+    : cur.role === 'sub' ? [p('חלק ראשון', 50, 'Lia Sgula'), p('שם החלק', 21, 'David Libre')] : [el('div', {}, p('כל הזכויות שמורות', 13.5, 'David Libre'), p('שמירת זכויות', 10, 'David Libre')), p('פרטי ההוצאה', 11, 'David Libre'), p('פרטי קשר', 10, 'David Libre'), p('פרטים נוספים', 9.5, 'David Libre')];
+  $('box').className = cur.role;
   $('box').replaceChildren(...text, ...['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].map((d) => { const u = el('u'); u.dataset.d = d; Object.assign(u.style, { cursor: d + '-resize', left: /w/.test(d) ? '-7px' : /e/.test(d) ? 'calc(100% - 6px)' : 'calc(50% - 6px)', top: /n/.test(d) ? '-7px' : /s/.test(d) ? 'calc(100% - 6px)' : 'calc(50% - 6px)' }); return u; }));
   drawBox();
 }
