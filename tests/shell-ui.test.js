@@ -1,5 +1,5 @@
 // node shell-ui.test.js <APP> — צד הממשק של המעטפת: תחליפי גופנים, שחזור הספר, תשובת ה-AI
-const path = require('path'), assert = require('assert'); const APP = path.resolve(process.argv[2]), U = (m) => require(path.join(APP, 'ui/precise', m));
+const fs = require('fs'), path = require('path'), assert = require('assert'); const APP = path.resolve(process.argv[2]), U = (m) => require(path.join(APP, 'ui/precise', m));
 (async () => {
   const { createDesktopFonts } = U('desktop-fonts'), table = require(path.join(APP, 'shell/font-replacements.json')), asked = [];
   const mk = (names) => createDesktopFonts({ getFonts: async () => ({ fonts: names.map(([family, fsType = 0]) => ({ family, bold: false, italic: false, fsType })), table }), readFont: async (f, b) => { asked.push(f + (b ? '+' : '')); return new ArrayBuffer(4); } });
@@ -18,9 +18,17 @@ const path = require('path'), assert = require('assert'); const APP = path.resol
   // הרשאת הטמעה (OS/2 fsType): Restricted רק כשהוא לבדו; Preview & Print מותר, כי ה-PDF הוא מסמך לצפייה ולהדפסה
   const { fsTypeVerdict, createLocalFonts } = U('local-fonts'), may = (fsType) => fsTypeVerdict({ family: 'X', fsType, noSubsetting: !!(fsType & 0x100) });
   assert.deepStrictEqual([0, 4, 6, 8, 12, 0x100, 0x104].map((t) => may(t).allowed), Array(7).fill(true)); assert.deepStrictEqual([1, 2, 3, 0x102, 0x200, 0x204, 0x400].map((t) => may(t).allowed), Array(7).fill(false)); assert(may(0x100).warn);
-  // גופני המערכת בדפדפן: רשימה ריקה היא חסימה ולא «נטענו 0», ומכל משפחה נבחר הרגיל ולא המודגש שלפניו
-  const lf = createLocalFonts({ engine: {} }); global.window = { queryLocalFonts: async () => [] }; assert.strictEqual((await lf.addAllSystemFonts()).code, 'empty');
-  window.queryLocalFonts = async () => [['David', 'Bold'], ['David', 'Regular'], ['Alpha', 'Black'], ['', 'Regular']].map(([family, style]) => ({ family, style })); assert.deepStrictEqual((await lf.querySystemFonts()).fonts.map((x) => x.family + ' ' + x.style), ['David Regular', 'Alpha Black']);
+  // גופני המערכת בדפדפן: רשימה ריקה היא חסימה ולא «נמצאו 0», וכל פנים מוצעות בשם משלהן
+  const lf = createLocalFonts({ engine: {} }); global.window = { queryLocalFonts: async () => [] }; assert.strictEqual((await lf.systemChoices()).code, 'empty');
+  window.queryLocalFonts = async () => [['David', 'Bold'], ['David', 'Regular'], ['Alpha', 'Black'], ['', 'Regular']].map(([family, style]) => ({ family, style })); assert.deepStrictEqual((await lf.systemChoices()).fonts.map((x) => x.name), ['David Bold', 'David', 'Alpha Black']);
+  // שמירת עותק מתיקייה: רגיל ומודגש נשמרים שניהם, וקובץ פגום מוצג עם סיבה
+  if (process.platform === 'win32') {
+    const { hasHebrew } = U('local-fonts'), F = (n) => { const b = fs.readFileSync(path.join(process.env.WINDIR, 'Fonts', n)); return { name: n, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; };
+    const kept = createLocalFonts({ engine: { registerFont: async () => ({ ok: true }) }, isFamilyTaken: async () => true }), bad = { name: 'bad.ttf', arrayBuffer: async () => new ArrayBuffer(20) };
+    const found = await kept.folderChoices([F('david.ttf'), F('davidbd.ttf'), bad, { name: 'readme.txt' }]); assert.deepStrictEqual(found.map((x) => [x.name, !!x.problem]), [['David', false], ['David Bold', false], ['bad.ttf', true]]);
+    const r = await kept.saveChosen(found.slice(0, 2)); assert.strictEqual(r.failed.length, 2); assert(kept.has('David') && kept.has('David Bold')); // בלי IndexedDB: זמין, ומדווח שלא נשמר
+    assert(hasHebrew(new Uint8Array(await F('david.ttf').arrayBuffer()))); assert(!hasHebrew(new Uint8Array(await F('symbol.ttf').arrayBuffer())));
+  }
   delete global.window;
 
   const { createRecovery } = U('recovery'); const disk = new Map(); let text = 'ספר', stamp = '1', busy = false, fail = false, errs = 0, zips = 0;
