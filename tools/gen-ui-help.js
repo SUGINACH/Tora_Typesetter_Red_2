@@ -564,8 +564,8 @@ const OPT_HELP = {
   'natural': { he: 'טבעי — הטורים נגמרים כמו שהם, בלי איזון.', en: 'Natural — columns end as-is, without balancing.' },
   // widow-strictness
   'relaxed': { he: 'מקלה — מותרות אלמנות/יתומים כדי לשמר זרימה.', en: 'Relaxed — widows/orphans allowed to keep the flow.' },
-  'normal': { he: 'רגילה — המניעה הסטנדרטית (מונעת שורה בודדת בקצה).', en: 'Normal — the standard prevention (no lone line at an edge).' },
-  'strict': { he: 'מחמירה — אוכפת זוגות שורות לפחות בקצוות העמוד.', en: 'Strict — enforces at least pairs of lines at page edges.' },
+  'normal': { he: 'רגילה — אין שורה בודדת בקצה הטור; שתי שורות מותרות.', en: 'Normal — no lone line at a column edge; two lines are allowed.' },
+  'strict': { he: 'מחמירה — מעדיפה לפחות שלוש שורות של הפסקה בראש הטור.', en: 'Strict — prefers at least three lines of a paragraph at the top of a column.' },
   // balance-profile
   'current': { he: 'טווחים נוכחיים — המדיניות שנקבעה בשאלון הזה (AQ).', en: 'Current ranges — the policy set in this questionnaire (AQ).' },
   'spec-85-120': { he: 'מפרט 85–120% — טווח יישור מחמיר (85% עד 120% מרוחב המילה).', en: 'Spec 85–120% — a strict justification range.' },

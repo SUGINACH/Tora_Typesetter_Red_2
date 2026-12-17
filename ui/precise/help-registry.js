@@ -4016,12 +4016,12 @@ const OPT_HELP = {
   "en": "Relaxed — widows/orphans allowed to keep the flow."
  },
  "normal": {
-  "he": "רגילה — המניעה הסטנדרטית (מונעת שורה בודדת בקצה).",
-  "en": "Normal — the standard prevention (no lone line at an edge)."
+  "he": "רגילה — אין שורה בודדת בקצה הטור; שתי שורות מותרות.",
+  "en": "Normal — no lone line at a column edge; two lines are allowed."
  },
  "strict": {
-  "he": "מחמירה — אוכפת זוגות שורות לפחות בקצוות העמוד.",
-  "en": "Strict — enforces at least pairs of lines at page edges."
+  "he": "מחמירה — מעדיפה לפחות שלוש שורות של הפסקה בראש הטור.",
+  "en": "Strict — prefers at least three lines of a paragraph at the top of a column."
  },
  "current": {
   "he": "טווחים נוכחיים — המדיניות שנקבעה בשאלון הזה (AQ).",
