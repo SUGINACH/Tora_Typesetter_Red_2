@@ -330,13 +330,9 @@ function buildSettingsTab(doc, opts) {
       sysProgress.textContent = i18n.t('מאתר גופנים מותקנים (בהרשאת הדפדפן)…');
       let r = null;
       try {
-        if (typeof opts.localFonts.addAllSystemFonts === 'function') {
-          r = await opts.localFonts.addAllSystemFonts((done, total, family) => {
-            sysProgress.textContent = i18n.tF('טוען גופנים: {done}/{total} — כעת: {family}', { done: String(done), total: String(total), family: family || '…' });
-          });
-        } else {
-          r = await opts.localFonts.querySystemFonts();
-        }
+        r = await opts.localFonts.addAllSystemFonts((done, total, family) => {
+          sysProgress.textContent = i18n.tF('טוען גופנים: {done}/{total} — כעת: {family}', { done: String(done), total: String(total), family: family || '…' });
+        });
       } catch (e) { r = null; }
       sysBtn.disabled = false;
       sysBtnTxt.textContent = i18n.t(' טען את כל גופני המערכת');
@@ -344,23 +340,14 @@ function buildSettingsTab(doc, opts) {
         sysProgress.textContent = (r && r.message) || i18n.t('איתור גופני המערכת נכשל.');
         return;
       }
-      // נתיב ישן (המנהל ללא addAllSystemFonts): קליטה עצמית של כל הרשימה
-      if (r.added == null && Array.isArray(r.fonts) && opts.localFonts.addSystemFont) {
-        let added = 0;
-        const seen = new Set();
-        for (const fd of r.fonts) {
-          if (!fd || !fd.family || seen.has(fd.family)) continue;
-          seen.add(fd.family);
-          try { const one = await opts.localFonts.addSystemFont(fd); if (one && one.ok) added++; } catch (e) { /* נספר בסיכום */ }
-          sysProgress.textContent = i18n.tF('טוען גופנים: {done}/{total}', { done: String(seen.size), total: String(r.fonts.length) });
-        }
-        r = { ok: true, added, total: r.fonts.length, skipped: 0, failed: 0 };
-      }
       sysProgress.textContent = i18n.tF('נטענו {added} גופני מערכת (דולגו {skipped} כפולים/קיימים, {failed} נדחו — רישוי/פורמט). הרשימה המלאה בבוררי הגופנים.',
-        { added: String(r.added != null ? r.added : 0), skipped: String(r.skipped || 0), failed: String(r.failed || 0) });
+        { added: String(r.added), skipped: String(r.skipped), failed: String(r.failed) });
       renderList();
     });
-    if (opts.localFonts.canQuerySystem) {
+    if (opts.localFonts.windowsFonts) {
+      sysProgress.textContent = i18n.t('הגופנים המותקנים ב-Windows כבר זמינים בכל רשימות הגופנים.');
+      actions.appendChild(sysProgress);
+    } else if (opts.localFonts.canQuerySystem) {
       actions.appendChild(sysBtn); actions.appendChild(sysProgress);
     }
 

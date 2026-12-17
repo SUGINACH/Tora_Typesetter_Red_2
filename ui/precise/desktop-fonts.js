@@ -27,11 +27,13 @@ function createDesktopFonts(desktop, onReplaced) {
     }
     return listed;
   }
-  /** המשפחה המותקנת שתשמש: השם עצמו, אחר כך הטבלה, ואחר כך תחליף כללי. */
-  function choose({ byNorm, table }, wanted) {
+  /** המשפחה המותקנת שתשמש: השם עצמו, השם שבקובץ, אחר כך הטבלה, ואחר כך תחליף כללי. */
+  function choose({ byNorm, table }, wanted, file) {
     const base = wanted.replace(/[\s-]*bold$/i, '');
     const installed = (f) => byNorm.get(norm(f));
-    const own = installed(wanted) || installed(base);
+    // «ליבורנה מודגש» של הקטלוג הוא Livorna-Bold.ttf, וב-Windows אותו גופן נקרא Livorna
+    const stem = norm(file.replace(/\.\w+$/, '')).replace(/(regular|normal|vf)$/, '');
+    const own = installed(wanted) || installed(base) || installed(stem) || installed(stem.replace(/bold$/, ''));
     if (own) return { family: own, own: true };
     const from = Object.keys(table.families).find((k) => norm(k) === norm(base));
     const family = [...(from ? table.families[from] : []), ...table.fallback].map(installed).find(Boolean);
@@ -40,9 +42,12 @@ function createDesktopFonts(desktop, onReplaced) {
   return {
     families: () => list().then((l) => l.families),
     replaced,
-    /** @param {boolean} [bold] ברירת המחדל לפי השם @returns {Promise<ArrayBuffer|null>} */
-    async load(wanted, bold = BOLD.test(wanted)) {
-      const hit = choose(await list(), wanted);
+    /** הגופן עצמו מותקן, ולא רק תחליף שלו. */
+    has: (wanted, file = '') => list().then((l) => !!(choose(l, wanted, file) || {}).own),
+    /** @param {string} [file] הקובץ שהקטלוג רושם לשם הזה @param {boolean} [bold] ברירת המחדל לפי השם והקובץ
+     * @returns {Promise<ArrayBuffer|null>} */
+    async load(wanted, file = '', bold = BOLD.test(wanted) || BOLD.test(file)) {
+      const hit = choose(await list(), wanted, file);
       if (!hit || !hit.own) {
         replaced.set(wanted, hit ? hit.family : null);
         if (onReplaced) onReplaced(replaced);

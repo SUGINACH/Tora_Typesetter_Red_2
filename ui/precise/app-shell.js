@@ -424,8 +424,7 @@ function createApp(doc, opts = {}) {
   const localFonts = createLocalFonts({
     engine,
     onNotice: (msg) => status.setNotice(msg),
-    isFamilyTaken: (family) => !!(opts.imudLibrary && typeof opts.imudLibrary.fontStatus === 'function'
-      && opts.imudLibrary.fontStatus(family) === 'embedded')
+    isFamilyTaken: async (family) => !!(opts.imudLibrary && opts.imudLibrary.hasFont && await opts.imudLibrary.hasFont(family))
   });
   // רשימת המשפחות המוטמעות (מתעדכנת ב-refreshFontCatalog) — למיזוג עם המקומיות בבוררים
   let catalogFontFamilies = [];
@@ -510,9 +509,9 @@ function createApp(doc, opts = {}) {
     localFonts: {
       list: () => localFonts.list(),
       addFromFile: (file) => localFonts.addFromFile(file),
-      querySystemFonts: () => localFonts.querySystemFonts(),
-      addSystemFont: (fd) => localFonts.addSystemFont(fd),
+      addAllSystemFonts: (onProgress) => localFonts.addAllSystemFonts(onProgress),
       remove: (family) => localFonts.remove(family),
+      windowsFonts: !!(opts.imudLibrary && opts.imudLibrary.hasSystemFonts), // מחוברים מעצמם, ואין מה לטעון
       canQuerySystem: typeof window !== 'undefined' && typeof window.queryLocalFonts === 'function'
     },
     onOpenImports: () => opts.onOpenImports && opts.onOpenImports(),
@@ -560,6 +559,7 @@ function createApp(doc, opts = {}) {
       const v = settings[k];
       if (!v || seen.has(v)) continue;
       seen.add(v);
+      if (localFonts.has(v)) { await localFonts.ensureRegistered(v); continue; } // קובץ שהמשתמש הוסיף קודם לספרייה ולתחליפים
       try { await opts.imudLibrary.loadFontStack(v); } catch (e) { /* גופן חיצוני — fallback מערכת, מתועד */ }
     }
     if (settings['ornaments-as-font'] === true && opts.imudLibrary.loadOrnamentFont) await opts.imudLibrary.loadOrnamentFont();

@@ -42,7 +42,7 @@ function createImudLibrary(engine, systemFonts) {
   const appliedFontsReady = new Map(); // family → Promise<ArrayBuffer|null>
 
   async function fontFile(file, family, bold) {
-    if (systemFonts) return systemFonts.load(family, bold);
+    if (systemFonts) return systemFonts.load(family, file, bold);
     const r = await fetch(`${BASE}/fonts/${file}`);
     return r.ok ? r.arrayBuffer() : null;
   }
@@ -116,6 +116,14 @@ function createImudLibrary(engine, systemFonts) {
     const f = String(family || '').trim();
     if (fontCatalog.byFamily.has(f)) return 'embedded';
     return 'unknown';
+  }
+
+  /** האם יש לתוכנה קובץ לשם הזה: הקטלוג רושם גם גופנים שהקבצים שלהם אינם מצורפים לתוכנה. */
+  async function hasFont(family) {
+    if (!fontCatalog.loaded) await loadFontCatalog();
+    const file = fontCatalog.byFamily.get(family);
+    if (!file) return false;
+    return systemFonts ? systemFonts.has(family, file) : !!(await loadFont(family));
   }
 
   /** טעינת פונט TTF: בתים ל-Worker (מדידה+ייצוא) + FontFace לתצוגה. @returns {Promise<ArrayBuffer|null>} */
@@ -565,6 +573,7 @@ function createImudLibrary(engine, systemFonts) {
   }
 
   return {
+    hasSystemFonts: !!systemFonts, hasFont,
     designImage, previewFont, loadFontCatalog, loadFont, loadDefaultExportFont, listDesigns, ensureDesign, ensureThemeSet, loadLegacyDefaults, loadBootFonts, loadHeadingFont, loadOrnamentFont, systemFontRefs, exportFontCss, resolveFamily, loadFontStack, catalogFamilies, listSettingSets, loadSettingSet, fontStatus, catalogEntries, shapedFontProvider };
 }
 

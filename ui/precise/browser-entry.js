@@ -103,15 +103,16 @@ function boot() {
   const mount = document.getElementById('app');
   if (!mount) return;
   injectPageBaseCss();
-  const ASSET_VERSION = '2026-12-17-d30'; // cache-busting: מנע גרסה מיושנת מהמטמון אחרי פריסה
+  const ASSET_VERSION = '2026-12-17-d31'; // cache-busting: מנע גרסה מיושנת מהמטמון אחרי פריסה
   // **S5.2:** התעבורה מקבלת מפעל () => new Worker(url) במקום מופע קיים —
   // cancel/קריסה (terminate) נטרלו בעבר את המנוע לצמיתות; עכשיו הפוסט הבא
   // בונה מופע חדש מאותו URL (כולל ?v=). בלי זה כל בקשה אחרי ביטול הוחברה
   // ל-Worker מת והאפליקציה נתקעה ב"מנוע: עמל…".
   const engine = new WorkerEngineClient(workerTransport(() => new Worker(`engine-worker.bundle.js?v=${ASSET_VERSION}`)));
   const desktop = window.__toraDesktop || null; // המעטפת (shell/tauri-bridge.js)
+  const windowsFonts = desktop || window.__toraFonts || null; // שרת מקומי יכול להגיש רק את הגופנים, בלי שאר המעטפת
   let reportFonts = () => {};
-  const imud = createImudLibrary(engine, desktop ? createDesktopFonts(desktop, (r) => reportFonts(r)) : null);
+  const imud = createImudLibrary(engine, windowsFonts ? createDesktopFonts(windowsFonts, (r) => reportFonts(r)) : null);
   // **S6.1 (פער 2 — SRS §17.1):** השתמרות הגדרות ב-localStorage — מוגש רק כשיש
   // אחסון אמיתי (בדפדפן). בסביבות בלי אחסון המנגנון כבוי לגמרי (null).
   const settingsPersistence = (typeof window !== 'undefined' && window.localStorage)
@@ -195,8 +196,8 @@ function boot() {
   });
   localFontsApi = app.localFonts || null; // **D-05:** לייצוא PDF בגופן גוף מקומי
   let recovery = null;
+  reportFonts = (replaced) => app.status.setFontsReplaced(replaced);
   if (desktop) {
-    reportFonts = (replaced) => app.status.setFontsReplaced(replaced);
     onSaved = (path, e) => app.status.setNotice(e ? i18n.tF('השמירה נכשלה: {err}', { err: (e && e.message) || String(e) }) : path ? i18n.tF('נשמר: {path}', { path }) : i18n.t('השמירה בוטלה.'));
     recovery = createRecovery(desktop, {
       getState: () => ({ text: app.getText() || '', stamp: app.documentStamp() }),
