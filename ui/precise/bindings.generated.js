@@ -886,12 +886,58 @@ const BINDINGS = [
     "enum": [
       "center",
       "right",
-      "stretch"
+      "stretch",
+      "fill"
     ],
     "min": null,
     "max": null,
     "step": null,
-    "note": "Unified: נקבע ב-LineModel.align ומוקרן מה-PageModel; שינוי מחייב עימוד מחדש"
+    "note": "Unified: נקבע ב-LineModel.align ומוקרן מה-PageModel; שינוי מחייב עימוד מחדש. fill = יישור לשני הצדדים עם איזון הרווחים בכל הפסקה (typography/last-line-fill.js)"
+  },
+  {
+    "id": "last-line-fill-max-gap",
+    "control": "rng-last-fill-max",
+    "panel": "טיפוגרפיה וגוף הטקסט",
+    "panelKey": "TYPO",
+    "labelHe": "מילוי שורה אחרונה: הרווח הגדול ביותר בין מילים (%)",
+    "type": "number",
+    "def": 250,
+    "enum": null,
+    "min": 150,
+    "max": 400,
+    "step": 10,
+    "note": "הרווח הגדול ביותר בין מילים בפסקה שהשורה האחרונה שלה מולאה. פסקה שאינה אפשרית בגבול הזה נשארת כפי שהיא"
+  },
+  {
+    "id": "last-line-fill-min-gap",
+    "control": "rng-last-fill-min",
+    "panel": "טיפוגרפיה וגוף הטקסט",
+    "panelKey": "TYPO",
+    "labelHe": "מילוי שורה אחרונה: הרווח הקטן ביותר בין מילים (%)",
+    "type": "number",
+    "def": 80,
+    "enum": null,
+    "min": 60,
+    "max": 100,
+    "step": 5,
+    "note": "הרווח הקטן ביותר, כששורה אחרונה קצרה נבלעת בשורות שלפניה. 100 = בלי לצמצם רווחים"
+  },
+  {
+    "id": "last-line-fill-fallback",
+    "control": "sel-last-fill-fallback",
+    "panel": "טיפוגרפיה וגוף הטקסט",
+    "panelKey": "TYPO",
+    "labelHe": "מילוי שורה אחרונה: יישור שורה שאי אפשר למלא",
+    "type": "enum",
+    "def": "center",
+    "enum": [
+      "center",
+      "right"
+    ],
+    "min": null,
+    "max": null,
+    "step": null,
+    "note": "היישור של שורה אחרונה שלא היה אפשר למלא"
   },
   {
     "id": "heading-0-mode",

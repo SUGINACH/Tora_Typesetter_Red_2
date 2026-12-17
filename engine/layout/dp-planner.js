@@ -24,6 +24,7 @@ const CM = require('./constraint-matrix'); // **שלב 5:** מטריצת האי�
 const { createTraceRecorder } = require('./decision-trace'); // **פרוסה 2 (§2.7):** תיעוד החלטות דטרמיניסטי קומפקטי
 const { getDefaultSettings, findKey } = require('../core/settings-registry');
 const { breakLines, FIT_EPS, STRETCH_RATIO, SHRINK_RATIO } = require('../typography/kp-linebreak');
+const { lastLineFillOf } = require('../typography/last-line-fill');
 
 /**
  * LineBreaker class — wraps breakLines for backward compatibility with tests.
@@ -991,6 +992,10 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
     const dp = Array.from({ length: targetL + 1 }, () => new Float64Array(W + 1).fill(INF));
     const prevIdx = Array.from({ length: targetL + 1 }, () => new Int32Array(W + 1).fill(-1));
     dp[0][0] = 0;
+    // מילוי השורה האחרונה: קודם מחפשים חלוקה שגם השורה האחרונה בה מלאה, ורק אם אין כזו — כמו בלי המילוי
+    const fill = lastLineFillOf(settings);
+    const solve = (fullLast) => {
+    for (let k = 1; k <= targetL; k++) { dp[k].fill(INF); prevIdx[k].fill(-1); }
     for (let k = 1; k <= targetL; k++) {
       const isLastRow = (k === targetL);
       const minEnd = k * 2;
@@ -1008,7 +1013,9 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
           let cost;
           if (isLastRow) {
             if (natW < colW * 0.25) continue; // לא ליצור שורת סיום דלה מדי
-            cost = dp[k - 1][i];
+            const lastGap = (colW - sumW) / (cnt - 1);
+            if (fullLast && lastGap > fill.max * spaceW) continue;
+            cost = fullLast ? Math.max(dp[k - 1][i], lastGap / spaceW) : dp[k - 1][i];
           } else {
             const gapW = (colW - sumW) / (cnt - 1);
             if (gapW > maxGapPx) continue;
@@ -1022,7 +1029,10 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
         }
       }
     }
-    if (dp[targetL][W] >= INF) return null;
+    return dp[targetL][W] < INF;
+    };
+    const filledLast = !!fill && solve(true);
+    if (!filledLast && !solve(false)) return null;
     // שחזור גבולות השורות החדשות
     const ranges = new Array(targetL);
     let curJ = W;
@@ -1073,6 +1083,11 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
         seq: Math.round((baseSeq + (li / targetL) * seqSpan) * 10000) / 10000
       };
       delete out.aqStretch;
+      // הסימונים של מילוי השורה האחרונה שייכים לשורה שממנה הועתקה התבנית, ולא לשורה החדשה
+      for (const o of [out, newLm]) {
+        delete o.tight; delete o.fillLast; delete o.openLast;
+        if (fill && li === targetL - 1) o[filledLast ? 'fillLast' : 'openLast'] = true;
+      }
       if (parenSpans.length) out.parenSpans = parenSpans; else delete out.parenSpans;
       if (customSpans.length) out.customSpans = customSpans; else delete out.customSpans;
       if (inlineStyleSpans.length) out.inlineStyleSpans = inlineStyleSpans; else delete out.inlineStyleSpans;

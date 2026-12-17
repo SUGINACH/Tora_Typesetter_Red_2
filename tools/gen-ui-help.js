@@ -82,6 +82,8 @@ const EN_LABELS = {
   'heading-0-body-size-pt': 'Foreword body size (pt)',
   'endnote-title-font': 'Endnote pages title font',
   'body-last-line-align': 'Last line alignment in a paragraph',
+  'last-line-fill-max-gap': 'Last-line fill: widest space between words (%)', 'last-line-fill-min-gap': 'Last-line fill: narrowest space between words (%)',
+  'last-line-fill-fallback': 'Last-line fill: alignment of a line that cannot be filled',
   // ---- HEADINGS: כותרות 0–7 ----
   'heading-0-mode': 'Heading 0 — mode',
   'heading-0-font': 'Heading 0 — font',
@@ -485,6 +487,7 @@ const OPT_HELP = {
   'right': { he: 'מיושר לימין (פתיחת שורה בעברית).', en: 'Right-aligned (line opening in RTL text).' },
   'left': { he: 'מיושר לשמאל.', en: 'Left-aligned.' },
   'stretch': { he: 'מתיחה — השורה האחרונה נפרשת על רוחב הטור (כיישור מלא).', en: 'Stretched — the last line spreads across the column (full justification).' },
+  'fill@body-last-line-align': { he: 'מילוי: לשני הצדדים, עם איזון הרווחים בכל הפסקה.', en: 'Fill: both edges, with the spaces balanced across the whole paragraph.' },
   'mirror': { he: 'יישור מראה — מותאם אוטומטית לצד העמוד (ימין/שמאל).', en: 'Mirror — flips automatically with the page side.' },
   // heading modes
   'full-width': { he: 'רוחב מלא — הכותרת פרוסה על פני כל הטורים, מעליהם.', en: 'Full width — the heading spans all columns, above them.' },
@@ -823,8 +826,20 @@ const ID_HELP = {
     en: { what: 'Automatic detection of the “dibur hamatchil” (traditional paragraph opener).', body: 'Sacred literature opens paragraphs with formulas like “Rabbi X says”, “Question…”; detection marks them automatically and styles them with the dedicated font/color instead of manual markup.' }
   },
   'body-last-line-align': {
-    he: { what: 'יישור השורה האחרונה בפסקה.', body: 'בטקסט מיושר השורה האחרונה נשארת חופשית: «מרכז» — אופן מסורתי בספרי קודש (כמו סיום פסוק); «ימין» — פתיחה רגילה; «מתיחה» — השורה נפרשת על כל הטור (מראה גושי).' },
-    en: { what: 'Alignment of the last line in a paragraph.', body: 'In justified text the last line stays free: “center” — the traditional sacred-book ending (like a verse end); “right” — the normal opening; “stretch” — the line spreads across the column (a blocky look).' }
+    he: { what: 'יישור השורה האחרונה בפסקה.', body: 'בטקסט מיושר השורה האחרונה נשארת חופשית: «מרכז» — אופן מסורתי בספרי קודש (כמו סיום פסוק); «ימין» — פתיחה רגילה; «מתיחה» — השורה נפרשת על כל הטור, גם אם נשארה בה מילה אחת; «מילוי» — הרווחים בכל הפסקה משתנים מעט, כך שהשורה האחרונה מתמלאת או נבלעת בשורות שלפניה. פסקה שאי אפשר למלא בלי רווחים מוגזמים נשארת ממורכזת.' },
+    en: { what: 'Alignment of the last line in a paragraph.', body: 'In justified text the last line stays free: “center” — the traditional sacred-book ending (like a verse end); “right” — the normal opening; “stretch” — the line spreads across the column even if one word is left; “fill” — the spaces of the whole paragraph change slightly, so the last line is filled or absorbed by the lines before it. A paragraph that cannot be filled without excessive spaces stays centered.' }
+  },
+  'last-line-fill-max-gap': {
+    he: { what: 'עד כמה מותר לרווח בין מילים לגדול כדי למלא שורה אחרונה.', body: 'באחוזים מהרווח הרגיל, ורק כשיישור השורה האחרונה הוא «מילוי». ערך גבוה ממלא יותר פסקאות, והרווחים בהן גדולים יותר. ב-250 מתמלאת בערך מחצית מהפסקאות.' },
+    en: { what: 'How far a space between words may grow to fill a last line.', body: 'Percent of the normal space; used only when the last line alignment is “fill”. A higher value fills more paragraphs, with wider spaces. At 250 about half of the paragraphs are filled.' }
+  },
+  'last-line-fill-min-gap': {
+    he: { what: 'עד כמה מותר לרווח בין מילים להצטמצם כדי לבלוע שורה אחרונה קצרה.', body: 'באחוזים מהרווח הרגיל, ורק כשיישור השורה האחרונה הוא «מילוי». 100 = בלי לצמצם רווחים.' },
+    en: { what: 'How far a space between words may shrink to absorb a short last line.', body: 'Percent of the normal space; used only when the last line alignment is “fill”. 100 = never shrink.' }
+  },
+  'last-line-fill-fallback': {
+    he: { what: 'מה עושים בשורה אחרונה שאי אפשר למלא.', body: 'בפסקה קצרה, או כשנשארו מעט מילים, אין דרך למלא את השורה בלי רווחים מוגזמים. השורה נשארת אז ממורכזת או צמודה לימין.' },
+    en: { what: 'What happens to a last line that cannot be filled.', body: 'In a short paragraph, or when few words are left, the line cannot be filled without excessive spaces. It then stays centered or right-aligned.' }
   },
   // ---- HEADINGS (דוגמאות מפתח; שאר הרמות בתבנית) ----
   'heading-0-mode': {

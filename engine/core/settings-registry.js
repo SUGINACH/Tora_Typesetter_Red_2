@@ -126,7 +126,11 @@ const registry = [
   K('heading-0-body-font', 'font', 'Frank Ruhl Libre', P.TYPO, 'sel-h0-body-font', ['core/legacy-settings-map'], 'fx:h0-body-font', { note: 'S6.3: גוף ההקדמה — מדידה (prefaceApi) ורינדור באותו גופן' }),
   K('heading-0-body-size-pt', 'number', 11.5, P.TYPO, 'rng-h0-body-size', ['core/pipeline', 'core/legacy-settings-map'], 'fx:h0-body-size', { min: 6, max: 40, step: 0.5, note: 'RC-2a (i004): גודל גוף ההקדמה — המקור s-h0-body=11.5; הפיץ׳ 11.5×1.34×4/3 = H0_LINE_H. עד כאן לא מופוה ייבוא ⇒ ההקדמה זרמה ב-12pt' }),
   K('endnote-title-font', 'font', 'David Libre', P.NOTES, 'sel-endnote-title-font', ['layout/structural-stamps', 'core/legacy-settings-map'], 'fx:endnote-title-font', { note: 'S6.3: גופן כותרת עמודי הערות' }),
-  K('body-last-line-align', 'enum', 'center', P.TYPO, 'sel-last-line-align', ['core/materialize', 'core/page-model', 'output/pagemodel-dom-renderer', 'output/export-api'], 'fx:last-line-align', { enum: ['center', 'right', 'stretch'], note: 'Unified: נקבע ב-LineModel.align ומוקרן מה-PageModel; שינוי מחייב עימוד מחדש' }),
+  K('body-last-line-align', 'enum', 'center', P.TYPO, 'sel-last-line-align', ['core/materialize', 'core/page-model', 'output/pagemodel-dom-renderer', 'output/export-api'], 'fx:last-line-align', { enum: ['center', 'right', 'stretch', 'fill'], note: 'Unified: נקבע ב-LineModel.align ומוקרן מה-PageModel; שינוי מחייב עימוד מחדש. fill = יישור לשני הצדדים עם איזון הרווחים בכל הפסקה (typography/last-line-fill.js)' }),
+  // מילוי השורה האחרונה (body-last-line-align = fill): הגבולות שבהם מותר לרווחים להשתנות, באחוזים מהרווח הרגיל.
+  K('last-line-fill-max-gap', 'number', 250, P.TYPO, 'rng-last-fill-max', ['typography/last-line-fill'], 'fx:last-fill-max', { min: 150, max: 400, step: 10, note: 'הרווח הגדול ביותר בין מילים בפסקה שהשורה האחרונה שלה מולאה. פסקה שאינה אפשרית בגבול הזה נשארת כפי שהיא' }),
+  K('last-line-fill-min-gap', 'number', 80, P.TYPO, 'rng-last-fill-min', ['typography/last-line-fill'], 'fx:last-fill-min', { min: 60, max: 100, step: 5, note: 'הרווח הקטן ביותר, כששורה אחרונה קצרה נבלעת בשורות שלפניה. 100 = בלי לצמצם רווחים' }),
+  K('last-line-fill-fallback', 'enum', 'center', P.TYPO, 'sel-last-fill-fallback', ['core/materialize'], 'fx:last-fill-fallback', { enum: ['center', 'right'], note: 'היישור של שורה אחרונה שלא היה אפשר למלא' }),
 
   // ---- כותרות 0–7 (HEADINGS) ----
   // **03.11(ד):** ברירות המחדל של המצבים נאמנות למקור: h3=span_1col ⇒ full-width

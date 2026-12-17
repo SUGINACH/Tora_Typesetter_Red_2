@@ -1221,8 +1221,11 @@ function pushRuleDecoration(out, tpl, spec) {
  * ‏lastAlignOf→lineAlignOf — מאומץ כאן; ההשלמה: ניתוב הפס החוצה-טורים.) */
 function lineAlignOf(ln, settings) {
   if (ln && ln.kind === 'heading') return 'center';
-  if (!ln.isLast) return 'justify';
+  if (!ln.isLast && !ln.openLast) return 'justify';
   const mode = settings['body-last-line-align'] || 'center';
+  // fill: שורה שהמנוע מילא (typography/last-line-fill.js) מיושרת כמו כל שורה; שורה שלא היה אפשר
+  // למלא בלי רווחים מוגזמים נשארת ממורכזת, או צמודה לימין אם כך נבחר.
+  if (mode === 'fill') return ln.fillLast ? 'justify' : (settings['last-line-fill-fallback'] === 'right' ? 'right' : 'center');
   return mode === 'stretch' ? 'justify' : mode; // stretch בשורה האחרונה = יישור מלא כמו רגילה
 }
 /**
@@ -1466,8 +1469,9 @@ function projectLine(ln, colX, y, colW, settings, measure, align, production, re
   const sumOf = (from, to) => { let s = 0; for (let i = from; i < to; i++) s += widths[i]; return s; };
   const liveGapsOf = (from, to) => { let s = 0; for (let i = from; i < to; i++) if (i < words.length - 1 && !gapDead[i]) s++; return s; };
   let gapW = spaceW;
-  if (align === 'justify' && gaps > 0 && sumW + gaps * spaceW < colW) {
-    gapW = (colW - sumW) / gaps;
+  // שורה צפופה של מילוי השורה האחרונה: הרווח קטן מהרגיל, בגבול שנבדק בשבירת השורות
+  if (align === 'justify' && gaps > 0 && (ln.tight === true || sumW + gaps * spaceW < colW)) {
+    gapW = Math.max(spaceW * 0.5, (colW - sumW) / gaps);
   }
   // **T2.5:** רווחי-המתיחה וקצה-העט של כל תיבה נקבעים בנפרד (justify בתוך
   // התיבה; מרכוז p-end בתיבה השמאלית בלבד כשהשורה אחרונה). המעבר בין

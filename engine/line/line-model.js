@@ -62,6 +62,7 @@ function justifyPolicyOf(settings) {
  * layoutSequence — הכניסה היחידה של מנוע השורות המאוחד.
  * @param {{blockId, blockKind, semantic, items:Array}} sequence — מ-buildLineSequences
  * @param {{maxWidthPx:number, justify?:'ragged'|'stretch', settings?:object, runts?:number, raggedEnd?:boolean, lineHeightPx?:number}} opts
+ *   lastLineFill: {min, max, minLines} — מילוי השורה האחרונה (typography/last-line-fill.js).
  *   justify: דורס מפורש; settings: מקור המדיניות הקנוני; ללא שניהם — ברירת
  *   המחדל האפקטיבית של המוצר (justify).
  * @returns {{ok, lines:LineModel[], diagnostics, blockId, blockKind, semantic, floats, stats}}
@@ -255,10 +256,16 @@ function layoutSequence(sequence, opts = {}) {
       }
       return out;
     };
-const res = breakItemSequence(ex.kept, maxWidthPx, {
+    // מילוי השורה האחרונה: לא ליד תמונה באמצע הטור (שם כל שורה היא שתיים), ושורות שלצד תמונה
+    // צפה אינן יורדות מגובה התמונה.
+    const fill = opts.lastLineFill && !(wrap && wrap.band)
+      ? { ...opts.lastLineFill, minLines: Math.max(opts.lastLineFill.minLines || 1, wrap && wrap.float ? wrap.linesSpanned : 1) }
+      : null;
+    const res = breakItemSequence(ex.kept, maxWidthPx, {
       runts: opts.runts,
       raggedEnd: opts.raggedEnd,
       lineWidthAt: wrap ? (li) => wrap.widthAt(li) : null,
+      fill,
       policy: breakPolicyOf(opts.settings), // **RC-A2:** גרידי לפרופיל המקור (IMUD), KP לברירת המחדל
       // **C-06 / D-147:** פיזור בתוך פסקה מיושרת (מספר שורות קבוע) — רק כשהבלוק ביקש
       redistribute: opts.redistribute === true && policy.body === 'stretch'
@@ -290,6 +297,7 @@ const res = breakItemSequence(ex.kept, maxWidthPx, {
           runts: opts.runts,
           raggedEnd: opts.raggedEnd,
           lineWidthAt: wrap ? (li) => wrap.widthAt(li) : null,
+          fill,
           policy: breakPolicyOf(opts.settings),
           redistribute: opts.redistribute === true && policy.body === 'stretch'
         });
@@ -405,7 +413,7 @@ function assembleLine(items, cut, maxWidthPx, wrap, opts, policy, sequence, line
   // הקצאת glue — פעם אחת כאן (§4.1-11): הרינדרר צורך allocationPx ואינו מותח מחדש.
   // מתיחה חלה רק כשמדיניות היישור stretch ואין זו השורה האחרונה (או שהמדיניות
   // מותחת גם אחרונה — body-last-line-align=stretch).
-  const stretchThisLine = policy.body === 'stretch' && (!isLastLine || policy.lastLine === 'stretch');
+  const stretchThisLine = policy.body === 'stretch' && (!isLastLine || policy.lastLine === 'stretch' || cut.fillLast === true);
   const glue = [];
   let natural = 0;
   for (const it of seg) {
@@ -432,6 +440,10 @@ function assembleLine(items, cut, maxWidthPx, wrap, opts, policy, sequence, line
       for (let k = 0; rem > 0 && k < order.length; k++, rem--) base[order[k]] += 1;
       for (let i = 0; i < glue.length; i++) glue[i].allocationPx = glue[i].naturalPx + base[i];
     }
+  } else if (cut.tight && slack < 0 && glue.length) {
+    // שורה צפופה של מילוי השורה האחרונה: אותו כלל, בכיווץ
+    const totalShrink = glue.reduce((s, g) => s + g.shrinkPx, 0);
+    if (totalShrink > 0) for (const g of glue) g.allocationPx = g.naturalPx + slack * (g.shrinkPx / totalShrink);
   }
 
   // ── אזורי תמונה צפה לשורה זו (§3.3): זהות, צד, ממדים ועוגן — חלק ממודל
@@ -532,6 +544,11 @@ function assembleLine(items, cut, maxWidthPx, wrap, opts, policy, sequence, line
     lineHeightPx: round3(height),
     breakReason: cut.reason || 'legal-cut',
     badness: cut.badness || 0,
+    // מילוי השורה האחרונה: tight = מותר לרווחים להיות קטנים מהרגיל; fillLast = שורה אחרונה שמולאה;
+    // openLast = סוף פסקה (או סוף הקטע שלפני תמונה) שלא היה אפשר למלא, ולכן אינו נמתח.
+    ...(cut.tight ? { tight: true } : {}),
+    ...(cut.fillLast ? { fillLast: true } : {}),
+    ...(opts.lastLineFill && isLastLine && !cut.fillLast ? { openLast: true } : {}),
     constraints: {
       maxWidthPx: round3(effMax),
       justify: policy.body,

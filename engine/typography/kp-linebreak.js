@@ -18,6 +18,7 @@ const LINE_DEMERIT = 100;    // עלות בסיס לכל שורה: ברירת מ
 // מהטור יוצאת בערוץ ה-overflow המפורש (itemGreedyFallback) עם אבחון.
 const FIT_EPS = 0.75;
 const { breakBetweenItems, canStartLineWith, canEndLineWith } = require('../line/breaks');
+const { fillLastLine } = require('./last-line-fill'); // body-last-line-align = fill (כבוי כברירת מחדל)
 // השלמת ביקורת 03.11 (D-79): הרינדור של המנוע ragged (יישור לימין; מרווחים
 // טבעיים ב-DOM וב-PDF). לכן במודל השבירה כל שורה מקבלת "מתיחת סוף-שורה"
 // כמו \raggedright של TeX — אחרת שורה במילה בודדת (stretch=0 ⇒ ratio=0)
@@ -261,6 +262,7 @@ function greedyFallback(items, maxWidthPx, measure, lineHeightPx) {
  *   lineWidthAt: אילוצי אזור/שורה (§4.1-7 — wrap-around): רוחב אפקטיבי לפי מספר
  *   השורה (תמונה צפה מקטינה רוחב לשורות שבגובהה). אין מנגנון שבירה שני לטקסט
  *   שעוקף תמונה — אותו מנוע, אילוץ אחד.
+ *   fill: {min, max, minLines} — מילוי השורה האחרונה (typography/last-line-fill.js); במדיניות 'greedy' בלבד.
  *   policy: 'optimal' (ברירת המחדל — Knuth-Plass) או **'greedy' (RC-A2, i006 —
  *   חוזה המקור לפרופיל IMUD)**: מילוי גרידי מקסימלי של כל שורה ברוחב טבעי
  *   (curW+add > limit−FIT_EPS ⇒ שבירה — breakPara של המקור). ה-DP עם raggedEnd
@@ -369,7 +371,9 @@ function breakItemSequence(items, maxWidthPx, opts = {}) {
     // (וממנו: אי-מתיחה + יישור אחרונה לפי body-last-line-align). בלי זה כל
     // שורה אחרונה של פסקה הייתה מיושרת justify כמו שורת גוף רגילה.
     if (realG.length) realG[realG.length - 1].reason = 'final';
-    return { lines: realG, fallback: false, diagnostics: [] };
+    // מילוי השורה האחרונה: אותו חוק חיתוך ואותה מדידה, רק כשהמסמך ביקש. null = הפסקה נשארת כפי שנשברה.
+    const filled = opts.fill && fillLastLine(seqG, realG, (k) => lineMax(lineWidthAt, k, maxWidthPx), legalCutsOf(seqG), opts.fill);
+    return { lines: filled || realG, fallback: false, diagnostics: [] };
   }
   const seq = items.concat([{ role: 'penalty', penaltyType: 'final', cost: 0, measuredAdvance: 0, internal: false, itemId: '#final' }]);
   const n = seq.length;
@@ -492,6 +496,17 @@ function boxEdgeText(box, edge) {
   return edge === 'first' ? texts[0] : texts[texts.length - 1];
 }
 
+/** מקומות השבירה המותרים במילוי הגרידי: אחרי תיבה, לפני רווח רגיל ותיבה נוספת. */
+function legalCutsOf(seq) {
+  const legal = [];
+  for (let j = 0; j + 2 < seq.length; j++) {
+    const it = seq[j], nx = seq[j + 1], nb = seq[j + 2];
+    if (it.role === 'box' && nx.role === 'glue' && !nx.internal && nb.role === 'box'
+      && breakBetweenItems(it, nb, { joined: false }).allowed) legal.push(j + 1);
+  }
+  return legal;
+}
+
 /**
  * **C-06 / D-147 — פיזור בתוך הפסקה, מספר שורות קבוע (L-5: «משיכת מילים מהשורה
  * הבאה, לא מתיחה»):** המילוי הגרידי ממלא כל שורה עד הסוף, וכשהמילה הבאה ארוכה
@@ -532,12 +547,7 @@ function redistributeGreedyLines(seqG, linesG, lineWidthAt, maxWidthPx) {
     const per = slack / Math.max(1, G[b] - G[startOf(a)]);
     return per * per;
   };
-  const legal = [];
-  for (let j = 0; j + 2 < N; j++) {
-    const it = seqG[j], nx = seqG[j + 1], nb = seqG[j + 2];
-    if (it.role === 'box' && nx.role === 'glue' && !nx.internal && nb.role === 'box'
-      && breakBetweenItems(it, nb, { joined: false }).allowed) legal.push(j + 1);
-  }
+  const legal = legalCutsOf(seqG);
   const gCut = new Array(n - 1);
   for (let k = 0; k < n; k++) {
     const a = k === 0 ? 0 : linesG[k - 1].to;
