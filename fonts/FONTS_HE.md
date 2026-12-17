@@ -2,21 +2,18 @@
 
 - סט מינימלי: שמונה גופנים מסומנים «להכין». הם מחליפים את כל הגופנים הקנייניים שבברירת המחדל.
 - ארבעה גופנים כבר חופשיים (רישיון OFL) ואפשר להטמיע אותם היום: Frank Ruhl Libre, David Libre, Noto Serif Hebrew, Assistant. לצד הקובץ מצרפים את נוסח הרישיון.
-- הפרומט מתאר סגנון ומידות. את הצורות עצמן לוקחים מסריקה של דפוס ישן, ולא מהגופן הקיים: קובץ גופן וקווי המתאר שלו מוגנים גם כשהסגנון ישן.
-- לכל גופן שצריך להכין מצורפת סריקה ישנה שאפשר לעקוב אחריה, עם קישור לעמוד המדויק ולקובץ בגודל מלא.
+- לכל גופן יש תמונה של הגופן הנוכחי ופרומט. שולחים ל-AI את שניהם יחד: מעתיקים את התמונה ומדביקים, ואחר כך את הפרומט.
+- הפרומט דורש דמיון מרבי לגופן הנוכחי, עם ציור חדש של כל אות.
 - המידות נמדדו מקובצי הגופנים שהתוכנה משתמשת בהם כיום. התיאורים נכתבו מהתבוננות בדוגמאות שלהם.
 - פרטי הרישיון נקראו מתוך הקבצים ואינם ייעוץ משפטי. לפני הפצה מסחרית כדאי שמי שמתמצא בזכויות יוצרים יאשר את המקור של כל גופן.
 
-## ממה מותר לעקוב
+## עד כמה מותר להידמות
 
-- בישראל הזכות בגופן נמשכת 70 שנה מהפרסום שלו (סעיף 41א לחוק זכות יוצרים). אות שנדפסה בספר מ-1924 כבר חופשית.
-- כלל לבחירת סריקה נוספת: עותק מודפס עם שנת דפוס שלפני 1955. ספר חדש שנדפס באות ישנה אינו מתאים, כי ייתכן שהוא סודר בגופן דיגיטלי מוגן.
-- עוקבים אחרי התמונה הסרוקה בלבד. קובץ גופן של אותה אות, למשל Frank-Rühl או מרים במחשב, הוא יצירה חדשה ומוגנת.
-- לגופן נותנים שם משלכם. גם כשהצורה חופשית, השם עשוי להיות סימן מסחר.
-- מחוץ לישראל הכללים שונים. לפני מכירה בחו״ל צריך לבדוק לפי המדינה.
-
-- [קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924](https://archive.org/details/nybc210956): 600 נקודות לאינץ׳. פורסם לפני יותר מ-70 שנה, ולכן הזכות באותיות שבו פקעה בישראל. לסריקה עצמה (Yiddish Book Center) לא מצוין רישיון.
-- [הגדת פראג, מהדורת 1590](https://archive.org/details/PragueHaggadah1590): 300 נקודות לאינץ׳, נייר כהה ופגום בשוליים. מסומנת באתר נחלת הכלל (Public Domain Mark). הסריקה של הספרייה הלאומית.
+- בישראל גופן מוגן בזכות יוצרים 70 שנה מהפרסום (סעיף 41א). כל הגופנים הקנייניים שברשימה עדיין מוגנים.
+- החוק אינו קובע אחוז דמיון מותר. בתביעה על העתקת גופן נשקל, בין השאר, כמה אפשרויות עיצוב היו למעצב (סעיף 47(ב)).
+- לכן הסיכון עולה ככל שהדמיון גדול. סגנון כללי, כמו רש״י או מרובע של ספרי קודש, אינו שייך לאיש; קווי המתאר והפרטים הייחודיים של גופן מסוים כן מוגנים.
+- הפרומט מצמצם את הסיכון ואינו מבטל אותו. לפני הפצה, עורך דין צריך להשוות את הגופן המוגמר למקור.
+- מי שרוצה את הגופן הקיים בדיוק, הדרך היא לרכוש רישיון הטמעה מבעליו.
 
 ## כל סוגי הטקסט
 
@@ -60,24 +57,24 @@
 
 ### רש״י לגוף הספר
 
-![דוגמה](samples/rashi.png)
+![הגופן הנוכחי, לצירוף לפרומט](samples/rashi.png)
 
 היום: Guttman Rashi · קנייני: Shmuel Guttman, 1992–2000 · **להכין**
-
-סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924. [רש״י 10 ו-12 נק׳](https://archive.org/details/nybc210956/page/n55/mode/1up), [רש״י 5 עד 8 נק׳](https://archive.org/details/nybc210956/page/n54/mode/1up)
-
-![הסריקה](samples/scan-rashi.jpg)
 
 ```
 עצב גופן עברי חדש: רש״י לגוף הספר.
 שימוש: גוף הספר (12 נק׳); הקדמה (11.5 נק׳); טקסט בסוגריים (10 נק׳); סימון הערה בתוך הגוף (8 נק׳).
-מקור הצורות: אותיות רש״י של דפוסים ישנים: גמרות, מקראות גדולות ושו״ת. לבחור סריקה של גוף 10–14pt ולא של כותרת.
 
-סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924.
-- רש״י 10 ו-12 נק׳: https://archive.org/download/nybc210956/page/n55.jpg
-- רש״י 5 עד 8 נק׳: https://archive.org/download/nybc210956/page/n54.jpg
-לקחת את 12 נק׳ (מס׳ 82587, ולידו 82588 הכבד יותר). האות ף לא נמצאה בעמוד הזה; לחפש אותה בעמוד הגדלים הקטנים.
+מצורפת תמונה של הגופן הנוכחי, והיא הייחוס המחייב.
+המטרה העיקרית: גופן חדש שדומה ככל האפשר לגופן שבתמונה, עד הגבול שהחוק מתיר. כשמחליפים ביניהם בספר, העמוד צריך לשמור על אותו אופי, אותה כהות ואותו אורך שורה.
 
+להידמות ככל האפשר: הרושם הכללי, הכהות, עובי הקווים והניגודיות, רוחב כל אות, הגבהים, הריווח, סוג הראשים והקצוות וזווית החיתוך. כשהתיאור והתמונה אינם מתיישבים, התמונה קובעת.
+לצייר מחדש: כל קו מתאר נבנה מאפס. לא להריץ עקיבה אוטומטית על התמונה, לא להניח את האותיות מעליה ולהעתיק את קו ההיקף, ולא לפתוח, להמיר או לשנות את קובץ הגופן הקיים. לא להעתיק ממנו טבלת קרנינג.
+להבדיל בפרטים: לתת פתרון מקורי, באותה רוח, לצורת התג, לסיומי הרגליים ולאותיות המזהות א, ל, ע, צ, ש. ההבדל ניכר בהגדלה ובהנחת אות על אות, ואינו בולט בקריאה רגילה.
+שם: לתת שם חדש, שאינו מזכיר את שם הגופן הקיים.
+לסיום: לצרף השוואה של כל אות ליד האות שבתמונה, ולרשום מה נשאר דומה ומה שונה.
+
+תיאור הגופן שבתמונה:
 הרושם הכללי: אות רש״י זקופה, עגולה וקומפקטית, לקריאה רצופה של מאות עמודים. זו האות הספרדית החצי-רהוטה של דפוס הספרים, ולא כתב יד. השורה נראית כפס אפור אחיד, והאותיות צפופות זו לזו בלי לגעת.
 קווים וניגודיות: האופקיים עבים פי שניים מהאנכיים. הגג הוא קו עבה עם תחתית כמעט ישרה. הרגל הימנית יוצאת ממנו בכתף רחבה ומעוגלת, מתקמרת החוצה, ומתכנסת למטה שמאלה אל סיום דמוי טיפה. הרגל השמאלית דקה, בקו S עדין, ומתחדדת למטה.
 ראשים וקצוות: בקצה השמאלי של כל גג קרן קטנה, זקופה ומחודדת מעט, שעולה מעל הגג. אין תגים ואין עיטורים. קצות הבסיסים חתוכים באלכסון קצר. הפינות מעט רכות, כמו דיו שנספג בנייר.
@@ -96,6 +93,17 @@
 
 ```
 Design a new Hebrew typeface: Rashi book text face.
+
+The attached image shows the current typeface. It is the binding visual reference.
+Main goal: a new typeface that resembles the one in the image as closely as the law allows. When one replaces the other in a book, the page must keep the same character, colour and line length.
+
+Match as closely as possible: overall impression, colour, stroke weights and contrast, the width of every letter, heights, spacing, the type of heads and terminals, and the cutting angle. Where the description and the image disagree, follow the image.
+Draw from scratch: build every outline new. Do not auto-trace the image, do not overlay it and copy the contour, and do not open, convert or modify the existing font file. Do not copy its kerning table.
+Differ in the details: give an original solution, in the same spirit, for the tag, the leg terminals and the identifying letters alef, lamed, ayin, tsadi and shin. The difference shows when enlarged or overlaid, and does not stand out in normal reading.
+Name: give it a new name that does not recall the existing one.
+Finally: attach a letter-by-letter comparison with the image, listing what stayed similar and what differs.
+
+Description of the typeface in the image:
 Overall: an upright, round, compact Rashi-script (semi-cursive Sephardic) BOOK face for continuous reading at 10-12 pt. It must read as printed type, not handwriting. Even grey colour; letters sit close together without touching.
 Strokes: horizontals are twice as thick as verticals. Each roof is a thick bar with a nearly straight underside. The right leg leaves it through a wide rounded shoulder, bows outward, then curls in to the lower left and ends in a teardrop. The left leg is thin, a gentle S-curve that tapers toward the foot.
 Heads and terminals: a small upright, slightly pointed horn at the LEFT end of every roof. No tagin, no ornament. Base strokes end in a short diagonal cut. Corners are slightly soft, as if ink had spread in paper.
@@ -103,11 +111,6 @@ Key letters: alef = a wide het-like body with a diagonal stroke rising to the ri
 Must stay distinct: samekh vs final mem (both round and closed; samekh has a short tail below the baseline on the left); alef vs het; tsadi vs kaf; dalet (straight diagonal leg) vs resh (bowed leg); bet (pinched waist) vs kaf; he vs tav.
 Figures and punctuation: plain low-contrast lining figures at letter height; diamond-shaped dots; thin parentheses slightly taller than the letters.
 Avoid: slant, ceremonial calligraphy, square Hebrew with a Rashi accent, extreme contrast, decorated terminals.
-
-Scan to trace: H. Berthold AG, Hebrew type specimen, Berlin 1924.
-- https://archive.org/download/nybc210956/page/n55.jpg
-- https://archive.org/download/nybc210956/page/n54.jpg
-Trace the 12 pt sample No. 82587 (No. 82588 beside it is heavier). Final pe was not found on this page; look for it on the small-size page.
 
 Target proportions:
 - Letter height H = 0.60 em. All values below are percentages of H.
@@ -119,25 +122,24 @@ Target proportions:
 
 ### מרובע ספרים, רגיל
 
-![דוגמה](samples/liv.png)
+![הגופן הנוכחי, לצירוף לפרומט](samples/liv.png)
 
 היום: Livorna · קנייני: FontBit · **להכין**
-
-סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924. [מרובע 14 עד 28 נק׳](https://archive.org/details/nybc210956/page/n53/mode/1up), [מרובע בגדלים קטנים, כל 27 האותיות](https://archive.org/details/nybc210956/page/n52/mode/1up), [אותה אות עם ניקוד](https://archive.org/details/nybc210956/page/n58/mode/1up)
-
-![הסריקה](samples/scan-liv.jpg)
 
 ```
 עצב גופן עברי חדש: מרובע ספרים, רגיל.
 שימוש: דיבור המתחיל (כבוי כברירת מחדל) (כגוף); כותרת עליונה (15, במרכז 11 נק׳); נושא (כותרת משנה) (21 נק׳); נושא מפורט (12 נק׳).
-מקור הצורות: אות מרובעת של ספרי קודש מהמאה ה-19 ומתחילת המאה ה-20, בניגודיות גבוהה. גם פרנק-ריהל המקורי (1908–1910) מתאים כשלד.
 
-סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924.
-- מרובע 14 עד 28 נק׳: https://archive.org/download/nybc210956/page/n53.jpg
-- מרובע בגדלים קטנים, כל 27 האותיות: https://archive.org/download/nybc210956/page/n52.jpg
-- אותה אות עם ניקוד: https://archive.org/download/nybc210956/page/n58.jpg
-לקחת את 28 נק׳ (מס׳ 82582), ואות שחסרה בו מ-20 נק׳ (82581). האות ף לא נמצאה בעמוד הזה; לקחת אותה מעמוד הגדלים הקטנים. הניגודיות שם חזקה יותר מהיעד, ולכן מעבים את הקווים הדקים לפי המידות.
+מצורפת תמונה של הגופן הנוכחי, והיא הייחוס המחייב.
+המטרה העיקרית: גופן חדש שדומה ככל האפשר לגופן שבתמונה, עד הגבול שהחוק מתיר. כשמחליפים ביניהם בספר, העמוד צריך לשמור על אותו אופי, אותה כהות ואותו אורך שורה.
 
+להידמות ככל האפשר: הרושם הכללי, הכהות, עובי הקווים והניגודיות, רוחב כל אות, הגבהים, הריווח, סוג הראשים והקצוות וזווית החיתוך. כשהתיאור והתמונה אינם מתיישבים, התמונה קובעת.
+לצייר מחדש: כל קו מתאר נבנה מאפס. לא להריץ עקיבה אוטומטית על התמונה, לא להניח את האותיות מעליה ולהעתיק את קו ההיקף, ולא לפתוח, להמיר או לשנות את קובץ הגופן הקיים. לא להעתיק ממנו טבלת קרנינג.
+להבדיל בפרטים: לתת פתרון מקורי, באותה רוח, לצורת התג, לסיומי הרגליים ולאותיות המזהות א, ל, ע, צ, ש. ההבדל ניכר בהגדלה ובהנחת אות על אות, ואינו בולט בקריאה רגילה.
+שם: לתת שם חדש, שאינו מזכיר את שם הגופן הקיים.
+לסיום: לצרף השוואה של כל אות ליד האות שבתמונה, ולרשום מה נשאר דומה ומה שונה.
+
+תיאור הגופן שבתמונה:
 הרושם הכללי: אות מרובעת קלאסית של ספרי קודש: צרה, אלגנטית ומנוגדת. נראית חגיגית בגודל 15 ונקייה גם ב-11. האותיות צרות, ורווח המילה קטן.
 קווים וניגודיות: הגג עבה פי שניים מהרגל. הרגל מתחילה מתחת לגג כקו דק מאוד, מתעבה כלפי מטה כמו להב או עלה תלוי, ונגמרת בחוד אלכסוני. הצד השמאלי שלה ישר והימני קמור.
 ראשים וקצוות: בקצה השמאלי של הגג תג קטן שעולה ומסתלסל, כמו להבת נר. הקצה הימני של הגג מעוגל ובולט מעט מעבר לרגל. הבסיסים נמשכים שמאלה ונגמרים בחוד שפונה מעט למטה.
@@ -156,6 +158,17 @@ Target proportions:
 
 ```
 Design a new Hebrew typeface: Square book face, regular.
+
+The attached image shows the current typeface. It is the binding visual reference.
+Main goal: a new typeface that resembles the one in the image as closely as the law allows. When one replaces the other in a book, the page must keep the same character, colour and line length.
+
+Match as closely as possible: overall impression, colour, stroke weights and contrast, the width of every letter, heights, spacing, the type of heads and terminals, and the cutting angle. Where the description and the image disagree, follow the image.
+Draw from scratch: build every outline new. Do not auto-trace the image, do not overlay it and copy the contour, and do not open, convert or modify the existing font file. Do not copy its kerning table.
+Differ in the details: give an original solution, in the same spirit, for the tag, the leg terminals and the identifying letters alef, lamed, ayin, tsadi and shin. The difference shows when enlarged or overlaid, and does not stand out in normal reading.
+Name: give it a new name that does not recall the existing one.
+Finally: attach a letter-by-letter comparison with the image, listing what stayed similar and what differs.
+
+Description of the typeface in the image:
 Overall: a classic square Hebrew face for religious books: narrow, elegant, high contrast. Festive at 15 pt, still clean at 11 pt. Narrow letters, small word space.
 Strokes: roofs are twice as thick as legs. Each leg starts under the roof as a very thin stroke, swells downward like a blade or a hanging leaf, and ends in a diagonal point. Its left side is straight, its right side convex.
 Heads and terminals: at the LEFT end of the roof a small tag rises and curls like a candle flame. The right end of the roof is rounded and slightly overhangs the leg. Base strokes run left and end in a sharp point turned slightly downward.
@@ -163,12 +176,6 @@ Key letters: alef = thick diagonal; right arm with a diamond-like head joined by
 Must stay distinct: final mem (square, rounded right corner) vs samekh (tapers at the bottom); dalet (heel on the right) vs resh (rounded); bet (heel) vs kaf (rounded); vav / zayin / final nun (zayin's head projects on both sides).
 Figures and punctuation: high-contrast lining figures at letter height, in the spirit of classic roman book type; diamond-shaped dots; thin parentheses.
 Avoid: thickening the legs, blunting the points, widening the letters.
-
-Scan to trace: H. Berthold AG, Hebrew type specimen, Berlin 1924.
-- https://archive.org/download/nybc210956/page/n53.jpg
-- https://archive.org/download/nybc210956/page/n52.jpg
-- https://archive.org/download/nybc210956/page/n58.jpg
-Trace the 28 pt sample No. 82582, taking missing letters from 20 pt No. 82581. Final pe was not found on this page; take it from the small-size page. Its contrast is stronger than the target, so thicken the hairlines to the measurements below.
 
 Target proportions:
 - Letter height H = 0.51 em. All values below are percentages of H.
@@ -180,24 +187,24 @@ Target proportions:
 
 ### מרובע ספרים, מודגש
 
-![דוגמה](samples/livb.png)
+![הגופן הנוכחי, לצירוף לפרומט](samples/livb.png)
 
 היום: Livorna Bold («ליבורנה מודגש») · קנייני: FontBit · **להכין**
-
-סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924. [פרנק-ריהל 12 עד 72 נק׳](https://archive.org/details/nybc210956/page/n49/mode/1up), [מרובע, לשלד של המשקל הרגיל](https://archive.org/details/nybc210956/page/n53/mode/1up)
-
-![הסריקה](samples/scan-frank.jpg)
 
 ```
 עצב גופן עברי חדש: מרובע ספרים, מודגש.
 שימוש: מספר עמוד (11 נק׳).
-מקור הצורות: אותה סריקה של המרובע הרגיל. אפשר לגזור ממנו.
 
-סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924.
-- פרנק-ריהל 12 עד 72 נק׳: https://archive.org/download/nybc210956/page/n49.jpg
-- מרובע, לשלד של המשקל הרגיל: https://archive.org/download/nybc210956/page/n53.jpg
-השלד מהמרובע הרגיל, והעובי לפי פרנק-ריהל באותו קטלוג.
+מצורפת תמונה של הגופן הנוכחי, והיא הייחוס המחייב.
+המטרה העיקרית: גופן חדש שדומה ככל האפשר לגופן שבתמונה, עד הגבול שהחוק מתיר. כשמחליפים ביניהם בספר, העמוד צריך לשמור על אותו אופי, אותה כהות ואותו אורך שורה.
 
+להידמות ככל האפשר: הרושם הכללי, הכהות, עובי הקווים והניגודיות, רוחב כל אות, הגבהים, הריווח, סוג הראשים והקצוות וזווית החיתוך. כשהתיאור והתמונה אינם מתיישבים, התמונה קובעת.
+לצייר מחדש: כל קו מתאר נבנה מאפס. לא להריץ עקיבה אוטומטית על התמונה, לא להניח את האותיות מעליה ולהעתיק את קו ההיקף, ולא לפתוח, להמיר או לשנות את קובץ הגופן הקיים. לא להעתיק ממנו טבלת קרנינג.
+להבדיל בפרטים: לתת פתרון מקורי, באותה רוח, לצורת התג, לסיומי הרגליים ולאותיות המזהות א, ל, ע, צ, ש. ההבדל ניכר בהגדלה ובהנחת אות על אות, ואינו בולט בקריאה רגילה.
+שם: לתת שם חדש, שאינו מזכיר את שם הגופן הקיים.
+לסיום: לצרף השוואה של כל אות ליד האות שבתמונה, ולרשום מה נשאר דומה ומה שונה.
+
+תיאור הגופן שבתמונה:
 הרושם הכללי: המשקל הכבד של המרובע הרגיל, באותו שלד ובאותו רוחב. הוא מוסיף כהות לשורה בלי להאריך אותה.
 מה משתנה: כמעט כל העיבוי באופקיים: הגג והבסיס עבים ב-40% מהרגיל, והרגליים רק ב-30%. החללים הפנימיים נשארים פתוחים. המרווח בין האותיות מצטמצם מעט.
 מה נשאר: התג המסתלסל, הרגל שמתחדדת לחוד, החוד בקצה הבסיס, קווי השיער בש, בע ובא, והספרות הקלאסיות.
@@ -214,16 +221,22 @@ Target proportions:
 
 ```
 Design a new Hebrew typeface: Square book face, bold.
+
+The attached image shows the current typeface. It is the binding visual reference.
+Main goal: a new typeface that resembles the one in the image as closely as the law allows. When one replaces the other in a book, the page must keep the same character, colour and line length.
+
+Match as closely as possible: overall impression, colour, stroke weights and contrast, the width of every letter, heights, spacing, the type of heads and terminals, and the cutting angle. Where the description and the image disagree, follow the image.
+Draw from scratch: build every outline new. Do not auto-trace the image, do not overlay it and copy the contour, and do not open, convert or modify the existing font file. Do not copy its kerning table.
+Differ in the details: give an original solution, in the same spirit, for the tag, the leg terminals and the identifying letters alef, lamed, ayin, tsadi and shin. The difference shows when enlarged or overlaid, and does not stand out in normal reading.
+Name: give it a new name that does not recall the existing one.
+Finally: attach a letter-by-letter comparison with the image, listing what stayed similar and what differs.
+
+Description of the typeface in the image:
 Overall: the bold weight of the square book face: same skeleton, same widths. It adds colour without making the line longer.
 What changes: almost all added weight goes into the horizontals (roofs and bases about 40% thicker than regular, legs about 30%). Counters stay open. Letter spacing tightens slightly.
 What stays: the curled flame tag, legs swelling to a diagonal point, the pointed toe of the base, hairlines in shin, ayin and alef, classic figures.
 Critical test: page numbers at 11 pt. Single letters and numerals such as קכ״ג and רל״ה must be read at once, with a clear gershayim and an obvious difference between dalet and resh, he and het.
 Avoid: uniform outline thickening (synthetic bold).
-
-Scan to trace: H. Berthold AG, Hebrew type specimen, Berlin 1924.
-- https://archive.org/download/nybc210956/page/n49.jpg
-- https://archive.org/download/nybc210956/page/n53.jpg
-Take the skeleton from the regular weight and the stroke weight from the Frank-Rühl pages of the same catalogue.
 
 Target proportions:
 - Letter height H = 0.51 em. All values below are percentages of H.
@@ -235,26 +248,24 @@ Target proportions:
 
 ### מרובע כבד למילה ראשונה
 
-![דוגמה](samples/frank.png)
+![הגופן הנוכחי, לצירוף לפרומט](samples/frank.png)
 
 היום: FrankReal Bold · קנייני: Fontbit 2002, Nadav Ezra · **להכין**
-
-סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924. [פרנק-ריהל 12 עד 72 נק׳](https://archive.org/details/nybc210956/page/n49/mode/1up), [אותיות עץ גדולות](https://archive.org/details/nybc210956/page/n50/mode/1up), [גדלים קטנים, כל 27 האותיות](https://archive.org/details/nybc210956/page/n48/mode/1up), [עם ניקוד](https://archive.org/details/nybc210956/page/n57/mode/1up)
-
-![הסריקה](samples/scan-frank.jpg)
 
 ```
 עצב גופן עברי חדש: מרובע כבד למילה ראשונה.
 שימוש: מילה ראשונה וחלון (18 נק׳).
-מקור הצורות: המשקל הכבד של פרנק-ריהל בדפוסים מתחילת המאה ה-20. האות המקורית תוכננה ב-1908–1910 בידי רפאל פרנק, שנפטר ב-1920.
 
-סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924.
-- פרנק-ריהל 12 עד 72 נק׳: https://archive.org/download/nybc210956/page/n49.jpg
-- אותיות עץ גדולות: https://archive.org/download/nybc210956/page/n50.jpg
-- גדלים קטנים, כל 27 האותיות: https://archive.org/download/nybc210956/page/n48.jpg
-- עם ניקוד: https://archive.org/download/nybc210956/page/n57.jpg
-לקחת את 36 עד 72 נק׳, שהם הגדולים והנקיים ביותר. האות ף לא נמצאה בגדלים הגדולים; לקחת אותה מעמוד הגדלים הקטנים.
+מצורפת תמונה של הגופן הנוכחי, והיא הייחוס המחייב.
+המטרה העיקרית: גופן חדש שדומה ככל האפשר לגופן שבתמונה, עד הגבול שהחוק מתיר. כשמחליפים ביניהם בספר, העמוד צריך לשמור על אותו אופי, אותה כהות ואותו אורך שורה.
 
+להידמות ככל האפשר: הרושם הכללי, הכהות, עובי הקווים והניגודיות, רוחב כל אות, הגבהים, הריווח, סוג הראשים והקצוות וזווית החיתוך. כשהתיאור והתמונה אינם מתיישבים, התמונה קובעת.
+לצייר מחדש: כל קו מתאר נבנה מאפס. לא להריץ עקיבה אוטומטית על התמונה, לא להניח את האותיות מעליה ולהעתיק את קו ההיקף, ולא לפתוח, להמיר או לשנות את קובץ הגופן הקיים. לא להעתיק ממנו טבלת קרנינג.
+להבדיל בפרטים: לתת פתרון מקורי, באותה רוח, לצורת התג, לסיומי הרגליים ולאותיות המזהות א, ל, ע, צ, ש. ההבדל ניכר בהגדלה ובהנחת אות על אות, ואינו בולט בקריאה רגילה.
+שם: לתת שם חדש, שאינו מזכיר את שם הגופן הקיים.
+לסיום: לצרף השוואה של כל אות ליד האות שבתמונה, ולרשום מה נשאר דומה ומה שונה.
+
+תיאור הגופן שבתמונה:
 הרושם הכללי: מרובע כבד ומסורתי, לפתיחת סימן. כתם שחור בולט ליד גוף של רש״י, ועדיין אות של ספר קודש ולא של כרזה. מופיע כמילה אחת או שתיים.
 קווים וניגודיות: אופקיים כבדים מאוד, שליש מגובה האות. הרגליים דקות מתחת לגג ומתרחבות כלפי מטה, והסיום שלהן חתוך באלכסון. ככל שהרגל יורדת הצד הימני מתקמר.
 ראשים וקצוות: תג דמוי להבה בקצה השמאלי של הגג, רחב בבסיסו. הפינה הימנית של הגג מעוגלת ברכות. הבסיסים הם מקביליות כבדות בחיתוך אלכסוני משמאל.
@@ -273,6 +284,17 @@ Target proportions:
 
 ```
 Design a new Hebrew typeface: Heavy square face for opening words.
+
+The attached image shows the current typeface. It is the binding visual reference.
+Main goal: a new typeface that resembles the one in the image as closely as the law allows. When one replaces the other in a book, the page must keep the same character, colour and line length.
+
+Match as closely as possible: overall impression, colour, stroke weights and contrast, the width of every letter, heights, spacing, the type of heads and terminals, and the cutting angle. Where the description and the image disagree, follow the image.
+Draw from scratch: build every outline new. Do not auto-trace the image, do not overlay it and copy the contour, and do not open, convert or modify the existing font file. Do not copy its kerning table.
+Differ in the details: give an original solution, in the same spirit, for the tag, the leg terminals and the identifying letters alef, lamed, ayin, tsadi and shin. The difference shows when enlarged or overlaid, and does not stand out in normal reading.
+Name: give it a new name that does not recall the existing one.
+Finally: attach a letter-by-letter comparison with the image, listing what stayed similar and what differs.
+
+Description of the typeface in the image:
 Overall: a heavy traditional square face for the opening word of a section. A strong black spot beside Rashi body text, yet still a religious-book letter and not a poster letter. Used for one or two words.
 Strokes: very heavy horizontals, a third of the letter height. Legs are thin under the roof and widen downward, ending in a diagonal cut, with the right side bowing outward.
 Heads and terminals: a flame-like tag at the LEFT end of the roof, broad at its root. The right corner of the roof is softly rounded. Bases are heavy parallelograms cut diagonally on the left.
@@ -280,13 +302,6 @@ Key letters: alef = very thick diagonal with short heavy arms. bet = clear heel 
 Figures and punctuation: heavy, contrasted lining figures at letter height; large diamond dots.
 Special requirement: the top of the letter is aligned with the top of the paragraph's first line, so every roof must sit at exactly the same height; only the tag rises above it.
 Avoid: a uniformly fat square letter. Without the thin legs the character is lost.
-
-Scan to trace: H. Berthold AG, Hebrew type specimen, Berlin 1924.
-- https://archive.org/download/nybc210956/page/n49.jpg
-- https://archive.org/download/nybc210956/page/n50.jpg
-- https://archive.org/download/nybc210956/page/n48.jpg
-- https://archive.org/download/nybc210956/page/n57.jpg
-Trace the 36 to 72 pt samples, the largest and cleanest. Final pe was not found in the large sizes; take it from the small-size page.
 
 Target proportions:
 - Letter height H = 0.52 em. All values below are percentages of H.
@@ -298,23 +313,24 @@ Target proportions:
 
 ### כותרות, כבד
 
-![דוגמה](samples/black.png)
+![הגופן הנוכחי, לצירוף לפרומט](samples/black.png)
 
 היום: Alpha Black · קנייני: FontBit · **להכין**
-
-סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924. [מרים, 6 עד 12 נק׳](https://archive.org/details/nybc210956/page/n47/mode/1up)
-
-![הסריקה](samples/scan-alpha.jpg)
 
 ```
 עצב גופן עברי חדש: כותרות, כבד.
 שימוש: כותרת-על (רמה 0) (26 נק׳); כותרת 2 (17 נק׳); «סימן» (20 נק׳); כותרת התוכן (17 נק׳); תוכן רמה 2, ספר במפתח (11, 11.5 נק׳).
-מקור הצורות: הסגנון מודרני, ואין לו מקור בדפוס ישן. בסיס אפשרי: אות ללא ניגודיות מתחילת המאה ה-20, כמו מרים של רפאל פרנק (1908). את ההתרחבות בקצוות מוסיפים בעיצוב חדש.
 
-סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924.
-- מרים, 6 עד 12 נק׳: https://archive.org/download/nybc210956/page/n47.jpg
-לקחת את 12 נק׳ (מס׳ 33754), ורק את השלד: אות דקה ואחידה. את העובי ואת ההתרחבות בקצוות מעצבים מחדש. האות ץ לא נמצאה בדוגמה של 12 נק׳; לחפש אותה בגדלים הקטנים באותו עמוד.
+מצורפת תמונה של הגופן הנוכחי, והיא הייחוס המחייב.
+המטרה העיקרית: גופן חדש שדומה ככל האפשר לגופן שבתמונה, עד הגבול שהחוק מתיר. כשמחליפים ביניהם בספר, העמוד צריך לשמור על אותו אופי, אותה כהות ואותו אורך שורה.
 
+להידמות ככל האפשר: הרושם הכללי, הכהות, עובי הקווים והניגודיות, רוחב כל אות, הגבהים, הריווח, סוג הראשים והקצוות וזווית החיתוך. כשהתיאור והתמונה אינם מתיישבים, התמונה קובעת.
+לצייר מחדש: כל קו מתאר נבנה מאפס. לא להריץ עקיבה אוטומטית על התמונה, לא להניח את האותיות מעליה ולהעתיק את קו ההיקף, ולא לפתוח, להמיר או לשנות את קובץ הגופן הקיים. לא להעתיק ממנו טבלת קרנינג.
+להבדיל בפרטים: לתת פתרון מקורי, באותה רוח, לצורת התג, לסיומי הרגליים ולאותיות המזהות א, ל, ע, צ, ש. ההבדל ניכר בהגדלה ובהנחת אות על אות, ואינו בולט בקריאה רגילה.
+שם: לתת שם חדש, שאינו מזכיר את שם הגופן הקיים.
+לסיום: לצרף השוואה של כל אות ליד האות שבתמונה, ולרשום מה נשאר דומה ומה שונה.
+
+תיאור הגופן שבתמונה:
 הרושם הכללי: אות כותרת כבדה, רחבה ובטוחה, נקייה ממסורת של תגים אבל לא קרה. סנס-סריף הומניסטי, שהקווים בו מתרחבים מעט לקראת הקצוות.
 קווים וניגודיות: הניגודיות הפוכה מהמרובע המסורתי: האנכיים עבים יותר מהאופקיים. הרגליים ישרות ואחידות בעובין.
 ראשים וקצוות: במקום תג, דורבן זעיר בפינה השמאלית העליונה של הגג, ודורבן דומה בפינה הימנית התחתונה של הרגל. הם כמעט לא נראים בגודל קטן, ונותנים חדות בגודל גדול.
@@ -333,6 +349,17 @@ Target proportions:
 
 ```
 Design a new Hebrew typeface: Heading face, black.
+
+The attached image shows the current typeface. It is the binding visual reference.
+Main goal: a new typeface that resembles the one in the image as closely as the law allows. When one replaces the other in a book, the page must keep the same character, colour and line length.
+
+Match as closely as possible: overall impression, colour, stroke weights and contrast, the width of every letter, heights, spacing, the type of heads and terminals, and the cutting angle. Where the description and the image disagree, follow the image.
+Draw from scratch: build every outline new. Do not auto-trace the image, do not overlay it and copy the contour, and do not open, convert or modify the existing font file. Do not copy its kerning table.
+Differ in the details: give an original solution, in the same spirit, for the tag, the leg terminals and the identifying letters alef, lamed, ayin, tsadi and shin. The difference shows when enlarged or overlaid, and does not stand out in normal reading.
+Name: give it a new name that does not recall the existing one.
+Finally: attach a letter-by-letter comparison with the image, listing what stayed similar and what differs.
+
+Description of the typeface in the image:
 Overall: a heavy, wide, confident heading face, free of traditional tags yet not cold. A humanist flared sans: strokes widen slightly toward their ends.
 Strokes: contrast is the reverse of traditional square Hebrew: verticals are thicker than horizontals. Legs are straight and even in weight.
 Heads and terminals: instead of a tag, a tiny spur at the upper-left corner of the roof and a matching spur at the lower-right corner of the leg. Almost invisible when small, crisp when large.
@@ -340,10 +367,6 @@ Shape: large rounded right shoulders. Wide letters, several wider than they are 
 Key letters: alef = broad straight diagonal with short arm and leg. bet = flat base projecting slightly on the right. gimel = diagonal left foot. lamed = short, upright, flat-topped ascender, only a third of the letter height. ayin = base falling slightly to the left. tsadi = flat base. final tsadi = one long diagonal. qof = detached left leg cut diagonally at the bottom. shin = three branches on a rounded bowl. tav = short rounded foot on the left.
 Figures and punctuation: heavy sans lining figures at letter height; round or soft-square dots, not diamonds.
 Avoid: uniform geometric letters, perfectly sharp corners, tags.
-
-Scan to trace: H. Berthold AG, Hebrew type specimen, Berlin 1924.
-- https://archive.org/download/nybc210956/page/n47.jpg
-Trace the 12 pt sample (No. 33754) for the skeleton only: a light, even-stroke face. Weight and flared terminals are new design. Final tsadi was not found in the 12 pt sample; look in the smaller sizes on the same page.
 
 Target proportions:
 - Letter height H = 0.50 em. All values below are percentages of H.
@@ -355,23 +378,24 @@ Target proportions:
 
 ### כותרות, רגיל
 
-![דוגמה](samples/alpha.png)
+![הגופן הנוכחי, לצירוף לפרומט](samples/alpha.png)
 
 היום: Alpha · קנייני: FontBit · **להכין**
-
-סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924. [מרים, 6 עד 12 נק׳](https://archive.org/details/nybc210956/page/n47/mode/1up)
-
-![הסריקה](samples/scan-alpha.jpg)
 
 ```
 עצב גופן עברי חדש: כותרות, רגיל.
 שימוש: כותרת 3 (13.5 נק׳); כותרת 4 (12.5 נק׳); תוכן רמות 3–4, ערך במפתח (10.5 נק׳).
-מקור הצורות: אותו שלד של הכותרות הכבדות.
 
-סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924.
-- מרים, 6 עד 12 נק׳: https://archive.org/download/nybc210956/page/n47.jpg
-לקחת את 12 נק׳ (מס׳ 33754), ורק את השלד: אות דקה ואחידה. את העובי ואת ההתרחבות בקצוות מעצבים מחדש. האות ץ לא נמצאה בדוגמה של 12 נק׳; לחפש אותה בגדלים הקטנים באותו עמוד.
+מצורפת תמונה של הגופן הנוכחי, והיא הייחוס המחייב.
+המטרה העיקרית: גופן חדש שדומה ככל האפשר לגופן שבתמונה, עד הגבול שהחוק מתיר. כשמחליפים ביניהם בספר, העמוד צריך לשמור על אותו אופי, אותה כהות ואותו אורך שורה.
 
+להידמות ככל האפשר: הרושם הכללי, הכהות, עובי הקווים והניגודיות, רוחב כל אות, הגבהים, הריווח, סוג הראשים והקצוות וזווית החיתוך. כשהתיאור והתמונה אינם מתיישבים, התמונה קובעת.
+לצייר מחדש: כל קו מתאר נבנה מאפס. לא להריץ עקיבה אוטומטית על התמונה, לא להניח את האותיות מעליה ולהעתיק את קו ההיקף, ולא לפתוח, להמיר או לשנות את קובץ הגופן הקיים. לא להעתיק ממנו טבלת קרנינג.
+להבדיל בפרטים: לתת פתרון מקורי, באותה רוח, לצורת התג, לסיומי הרגליים ולאותיות המזהות א, ל, ע, צ, ש. ההבדל ניכר בהגדלה ובהנחת אות על אות, ואינו בולט בקריאה רגילה.
+שם: לתת שם חדש, שאינו מזכיר את שם הגופן הקיים.
+לסיום: לצרף השוואה של כל אות ליד האות שבתמונה, ולרשום מה נשאר דומה ומה שונה.
+
+תיאור הגופן שבתמונה:
 הרושם הכללי: המשקל הרגיל של משפחת הכותרות. נקי, פתוח וקריא ב-10.5pt, ובולט בסגנון ולא בכובד.
 קווים: הרגל עבה מהגג ביחס של 5 ל-3. הקווים ישרים ונקיים.
 מה נשאר מהמשקל הכבד: הדורבנים הזעירים, הכתפיים המעוגלות, ה-ל הנמוכה עם הראש השטוח, והרגל הנפרדת של ק עם החיתוך האלכסוני.
@@ -388,15 +412,22 @@ Target proportions:
 
 ```
 Design a new Hebrew typeface: Heading face, regular.
+
+The attached image shows the current typeface. It is the binding visual reference.
+Main goal: a new typeface that resembles the one in the image as closely as the law allows. When one replaces the other in a book, the page must keep the same character, colour and line length.
+
+Match as closely as possible: overall impression, colour, stroke weights and contrast, the width of every letter, heights, spacing, the type of heads and terminals, and the cutting angle. Where the description and the image disagree, follow the image.
+Draw from scratch: build every outline new. Do not auto-trace the image, do not overlay it and copy the contour, and do not open, convert or modify the existing font file. Do not copy its kerning table.
+Differ in the details: give an original solution, in the same spirit, for the tag, the leg terminals and the identifying letters alef, lamed, ayin, tsadi and shin. The difference shows when enlarged or overlaid, and does not stand out in normal reading.
+Name: give it a new name that does not recall the existing one.
+Finally: attach a letter-by-letter comparison with the image, listing what stayed similar and what differs.
+
+Description of the typeface in the image:
 Overall: the regular weight of the heading family. Clean, open, readable at 10.5 pt; it stands out by style, not by weight.
 Strokes: legs are thicker than roofs, about 5 to 3. Straight, clean strokes.
 Kept from the black weight: tiny spurs, rounded shoulders, low lamed with a flat top, detached qof leg with a diagonal cut.
 What changes: letters slightly narrower, spacing looser, counters fully open.
 Avoid: monoline strokes. The difference between leg and roof is the family's character.
-
-Scan to trace: H. Berthold AG, Hebrew type specimen, Berlin 1924.
-- https://archive.org/download/nybc210956/page/n47.jpg
-Trace the 12 pt sample (No. 33754) for the skeleton only: a light, even-stroke face. Weight and flared terminals are new design. Final tsadi was not found in the 12 pt sample; look in the smaller sizes on the same page.
 
 Target proportions:
 - Letter height H = 0.50 em. All values below are percentages of H.
@@ -408,23 +439,24 @@ Target proportions:
 
 ### כותרות, קל
 
-![דוגמה](samples/light.png)
+![הגופן הנוכחי, לצירוף לפרומט](samples/light.png)
 
 היום: Alpha Light · קנייני: FontBit · **להכין**
-
-סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924. [מרים, 6 עד 12 נק׳](https://archive.org/details/nybc210956/page/n47/mode/1up)
-
-![הסריקה](samples/scan-alpha.jpg)
 
 ```
 עצב גופן עברי חדש: כותרות, קל.
 שימוש: כותרת 5 (11.5 נק׳); תוכן רמה 5 (לפי הרמה).
-מקור הצורות: אותו שלד של הכותרות הכבדות.
 
-סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924.
-- מרים, 6 עד 12 נק׳: https://archive.org/download/nybc210956/page/n47.jpg
-לקחת את 12 נק׳ (מס׳ 33754), ורק את השלד: אות דקה ואחידה. את העובי ואת ההתרחבות בקצוות מעצבים מחדש. האות ץ לא נמצאה בדוגמה של 12 נק׳; לחפש אותה בגדלים הקטנים באותו עמוד.
+מצורפת תמונה של הגופן הנוכחי, והיא הייחוס המחייב.
+המטרה העיקרית: גופן חדש שדומה ככל האפשר לגופן שבתמונה, עד הגבול שהחוק מתיר. כשמחליפים ביניהם בספר, העמוד צריך לשמור על אותו אופי, אותה כהות ואותו אורך שורה.
 
+להידמות ככל האפשר: הרושם הכללי, הכהות, עובי הקווים והניגודיות, רוחב כל אות, הגבהים, הריווח, סוג הראשים והקצוות וזווית החיתוך. כשהתיאור והתמונה אינם מתיישבים, התמונה קובעת.
+לצייר מחדש: כל קו מתאר נבנה מאפס. לא להריץ עקיבה אוטומטית על התמונה, לא להניח את האותיות מעליה ולהעתיק את קו ההיקף, ולא לפתוח, להמיר או לשנות את קובץ הגופן הקיים. לא להעתיק ממנו טבלת קרנינג.
+להבדיל בפרטים: לתת פתרון מקורי, באותה רוח, לצורת התג, לסיומי הרגליים ולאותיות המזהות א, ל, ע, צ, ש. ההבדל ניכר בהגדלה ובהנחת אות על אות, ואינו בולט בקריאה רגילה.
+שם: לתת שם חדש, שאינו מזכיר את שם הגופן הקיים.
+לסיום: לצרף השוואה של כל אות ליד האות שבתמונה, ולרשום מה נשאר דומה ומה שונה.
+
+תיאור הגופן שבתמונה:
 הרושם הכללי: המשקל הקל של אותה משפחה, לכותרות המשנה הנמוכות. עדין אבל לא קו שיער: חייב להישאר יציב בהדפסה ב-10pt.
 קווים: אותו יחס של 5 ל-3 בין רגל לגג, והכול דק בשליש מהרגיל.
 מרווחים: המרווח הגדול ביותר במשפחה, כחמישית מגובה האות.
@@ -440,14 +472,21 @@ Target proportions:
 
 ```
 Design a new Hebrew typeface: Heading face, light.
+
+The attached image shows the current typeface. It is the binding visual reference.
+Main goal: a new typeface that resembles the one in the image as closely as the law allows. When one replaces the other in a book, the page must keep the same character, colour and line length.
+
+Match as closely as possible: overall impression, colour, stroke weights and contrast, the width of every letter, heights, spacing, the type of heads and terminals, and the cutting angle. Where the description and the image disagree, follow the image.
+Draw from scratch: build every outline new. Do not auto-trace the image, do not overlay it and copy the contour, and do not open, convert or modify the existing font file. Do not copy its kerning table.
+Differ in the details: give an original solution, in the same spirit, for the tag, the leg terminals and the identifying letters alef, lamed, ayin, tsadi and shin. The difference shows when enlarged or overlaid, and does not stand out in normal reading.
+Name: give it a new name that does not recall the existing one.
+Finally: attach a letter-by-letter comparison with the image, listing what stayed similar and what differs.
+
+Description of the typeface in the image:
 Overall: the light weight of the same family, for the lowest subheadings. Delicate but not hairline: it must hold up in print at 10 pt.
 Strokes: the same 5 to 3 ratio of leg to roof, everything about a third thinner than regular.
 Spacing: the loosest of the family, about a fifth of the letter height.
 Kept: all family marks: spurs, round shoulders, low lamed, qof with a detached leg.
-
-Scan to trace: H. Berthold AG, Hebrew type specimen, Berlin 1924.
-- https://archive.org/download/nybc210956/page/n47.jpg
-Trace the 12 pt sample (No. 33754) for the skeleton only: a light, even-stroke face. Weight and flared terminals are new design. Final tsadi was not found in the 12 pt sample; look in the smaller sizes on the same page.
 
 Target proportions:
 - Letter height H = 0.50 em. All values below are percentages of H.
@@ -459,26 +498,24 @@ Target proportions:
 
 ### קליגרפי לשערים
 
-![דוגמה](samples/sgula.png)
+![הגופן הנוכחי, לצירוף לפרומט](samples/sgula.png)
 
 היום: Lia Sgula · לא נמצאו בקובץ פרטי בעלות · **להכין**
-
-סריקה לעקיבה: הגדת פראג, מהדורת 1590. [טקסט גדול ומילת פתיחה](https://archive.org/details/PragueHaggadah1590/page/n16/mode/1up), [טקסט גדול ומילות פתיחה](https://archive.org/details/PragueHaggadah1590/page/n12/mode/1up), [טקסט גדול ומילת פתיחה](https://archive.org/details/PragueHaggadah1590/page/n20/mode/1up), [טקסט גדול ומילת פתיחה](https://archive.org/details/PragueHaggadah1590/page/n24/mode/1up)
-
-![הסריקה](samples/scan-sgula.jpg)
 
 ```
 עצב גופן עברי חדש: קליגרפי לשערים.
 שימוש: כותרת 1, שער חלק (50 נק׳); שם הספר (46 נק׳); תוכן רמה 1, קבוצה במפתח (12, 13.5 נק׳).
-מקור הצורות: כתב מרובע אשכנזי בקולמוס רחב: שערי דפוס ישנים, מחזורים וכתבי יד מצולמים.
 
-סריקה לעקיבה: הגדת פראג, מהדורת 1590.
-- טקסט גדול ומילת פתיחה: https://archive.org/download/PragueHaggadah1590/page/n16.jpg
-- טקסט גדול ומילות פתיחה: https://archive.org/download/PragueHaggadah1590/page/n12.jpg
-- טקסט גדול ומילת פתיחה: https://archive.org/download/PragueHaggadah1590/page/n20.jpg
-- טקסט גדול ומילת פתיחה: https://archive.org/download/PragueHaggadah1590/page/n24.jpg
-לקחת את האותיות הבינוניות של גוף ההגדה, ואת מילות הפתיחה לפרטי הקולמוס. הדפוס גס ומרוח, ולכן לקבוע כל אות מכמה הופעות. לא נבדק שכל 27 האותיות מופיעות בארבעת העמודים; להמשיך לעמודים הבאים לפי הצורך.
+מצורפת תמונה של הגופן הנוכחי, והיא הייחוס המחייב.
+המטרה העיקרית: גופן חדש שדומה ככל האפשר לגופן שבתמונה, עד הגבול שהחוק מתיר. כשמחליפים ביניהם בספר, העמוד צריך לשמור על אותו אופי, אותה כהות ואותו אורך שורה.
 
+להידמות ככל האפשר: הרושם הכללי, הכהות, עובי הקווים והניגודיות, רוחב כל אות, הגבהים, הריווח, סוג הראשים והקצוות וזווית החיתוך. כשהתיאור והתמונה אינם מתיישבים, התמונה קובעת.
+לצייר מחדש: כל קו מתאר נבנה מאפס. לא להריץ עקיבה אוטומטית על התמונה, לא להניח את האותיות מעליה ולהעתיק את קו ההיקף, ולא לפתוח, להמיר או לשנות את קובץ הגופן הקיים. לא להעתיק ממנו טבלת קרנינג.
+להבדיל בפרטים: לתת פתרון מקורי, באותה רוח, לצורת התג, לסיומי הרגליים ולאותיות המזהות א, ל, ע, צ, ש. ההבדל ניכר בהגדלה ובהנחת אות על אות, ואינו בולט בקריאה רגילה.
+שם: לתת שם חדש, שאינו מזכיר את שם הגופן הקיים.
+לסיום: לצרף השוואה של כל אות ליד האות שבתמונה, ולרשום מה נשאר דומה ומה שונה.
+
+תיאור הגופן שבתמונה:
 הרושם הכללי: כתיבה חגיגית בקולמוס רחב, לשם הספר בשער. כהה, אחידה וצפופה, עם תנועה ברורה שמאלה. נראית כתובה ביד של סופר מיומן, אבל חוזרת על עצמה בדיוק כמו אות דפוס.
 הכלי: קולמוס רחב בזווית קבועה של כ-40 מעלות. כל שינוי בעובי נובע מכיוון התנועה. זו הסיבה שהאנכי והאופקי קרובים בעובין.
 ראשים וקצוות: ראשי מעוין מחודדים, כשהתג הוא פינה חדה שעולה משמאל. הרגליים אנכיות וישרות, ונגמרות בחיתוך אלכסוני ארוך שיוצר חוד משמאל.
@@ -498,6 +535,17 @@ Target proportions:
 
 ```
 Design a new Hebrew typeface: Calligraphic title face.
+
+The attached image shows the current typeface. It is the binding visual reference.
+Main goal: a new typeface that resembles the one in the image as closely as the law allows. When one replaces the other in a book, the page must keep the same character, colour and line length.
+
+Match as closely as possible: overall impression, colour, stroke weights and contrast, the width of every letter, heights, spacing, the type of heads and terminals, and the cutting angle. Where the description and the image disagree, follow the image.
+Draw from scratch: build every outline new. Do not auto-trace the image, do not overlay it and copy the contour, and do not open, convert or modify the existing font file. Do not copy its kerning table.
+Differ in the details: give an original solution, in the same spirit, for the tag, the leg terminals and the identifying letters alef, lamed, ayin, tsadi and shin. The difference shows when enlarged or overlaid, and does not stand out in normal reading.
+Name: give it a new name that does not recall the existing one.
+Finally: attach a letter-by-letter comparison with the image, listing what stayed similar and what differs.
+
+Description of the typeface in the image:
 Overall: festive broad-nib lettering for the book title on the title page. Dark, even and tight, with a clear movement to the left. It looks written by a trained scribe yet repeats as exactly as type.
 Tool: a broad nib held at a constant angle of about 40 degrees. All thick-thin variation comes from stroke direction, which is why verticals and horizontals are close in weight.
 Heads and terminals: pointed diamond heads; the tag is a sharp corner rising on the left. Legs are vertical and straight and end in a long diagonal cut that leaves a point on the left.
@@ -506,13 +554,6 @@ Key letters: alef = winding diagonal, arm with a diamond head. he = detached lef
 Spacing: letters almost touch. The sweeping ends slide under the next letter, so kerning is needed for pairs with bet, kaf, nun, tav and lamed.
 Figures and punctuation: broad-nib lining figures at letter height; diamond dots.
 Avoid: full STaM script with tagin, cursive, pointed-pen contrast, brush texture.
-
-Scan to trace: Prague Haggadah, 1590 edition.
-- https://archive.org/download/PragueHaggadah1590/page/n16.jpg
-- https://archive.org/download/PragueHaggadah1590/page/n12.jpg
-- https://archive.org/download/PragueHaggadah1590/page/n20.jpg
-- https://archive.org/download/PragueHaggadah1590/page/n24.jpg
-Trace the medium-size letters of the main text, and use the large opening words for pen details. The printing is rough, so settle each letter from several occurrences. Full coverage of the 27 letters on these four pages was not checked; continue to further pages as needed.
 
 Target proportions:
 - Letter height H = 0.63 em. All values below are percentages of H.
@@ -524,24 +565,24 @@ Target proportions:
 
 ### מרובע פתוח לאותיות קטנות
 
-![דוגמה](samples/had.png)
+![הגופן הנוכחי, לצירוף לפרומט](samples/had.png)
 
 היום: Hadassah Friedlaender · קנייני: Henri Friedlaender 1958, Yanek Iontef, Microsoft · **רשות**
-
-סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924. [פרנק-ריהל 6 עד 10 נק׳](https://archive.org/details/nybc210956/page/n48/mode/1up), [מרובע בגדלים קטנים](https://archive.org/details/nybc210956/page/n52/mode/1up)
-
-![הסריקה](samples/scan-had.jpg)
 
 ```
 עצב גופן עברי חדש: מרובע פתוח לאותיות קטנות.
 שימוש: כותרת 7, כותרת צד (6 נק׳); הערת צד (6 נק׳).
-מקור הצורות: לא לבסס על הדסה עצמה: המעצב נפטר ב-1996. לצורך הזה עדיף לפתח גרסה לגודל קטן מתוך המרובע הרגיל.
 
-סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924.
-- פרנק-ריהל 6 עד 10 נק׳: https://archive.org/download/nybc210956/page/n48.jpg
-- מרובע בגדלים קטנים: https://archive.org/download/nybc210956/page/n52.jpg
-לקחת את 6 ו-8 נק׳, שנחתכו לקריאה בגודל קטן. אין לעקוב אחרי הדסה עצמה: היא פורסמה ב-1958, ולפי מניין 70 השנה היא מוגנת בישראל עד סוף 2028.
+מצורפת תמונה של הגופן הנוכחי, והיא הייחוס המחייב.
+המטרה העיקרית: גופן חדש שדומה ככל האפשר לגופן שבתמונה, עד הגבול שהחוק מתיר. כשמחליפים ביניהם בספר, העמוד צריך לשמור על אותו אופי, אותה כהות ואותו אורך שורה.
 
+להידמות ככל האפשר: הרושם הכללי, הכהות, עובי הקווים והניגודיות, רוחב כל אות, הגבהים, הריווח, סוג הראשים והקצוות וזווית החיתוך. כשהתיאור והתמונה אינם מתיישבים, התמונה קובעת.
+לצייר מחדש: כל קו מתאר נבנה מאפס. לא להריץ עקיבה אוטומטית על התמונה, לא להניח את האותיות מעליה ולהעתיק את קו ההיקף, ולא לפתוח, להמיר או לשנות את קובץ הגופן הקיים. לא להעתיק ממנו טבלת קרנינג.
+להבדיל בפרטים: לתת פתרון מקורי, באותה רוח, לצורת התג, לסיומי הרגליים ולאותיות המזהות א, ל, ע, צ, ש. ההבדל ניכר בהגדלה ובהנחת אות על אות, ואינו בולט בקריאה רגילה.
+שם: לתת שם חדש, שאינו מזכיר את שם הגופן הקיים.
+לסיום: לצרף השוואה של כל אות ליד האות שבתמונה, ולרשום מה נשאר דומה ומה שונה.
+
+תיאור הגופן שבתמונה:
 הרושם הכללי: אות מרובעת, רחבה ורגועה, שנשארת קריאה ב-6pt. כל ההחלטות משרתות גודל קטן.
 קווים: ניגודיות מתונה. הקו הדק ביותר אינו יורד מ-11% מגובה האות, אחרת הוא ייעלם בהדפסה. הרגל מתרחבת מעט כלפי מטה.
 קצוות: חתוכים ישר, באלכסון קל. בשמאל הגג דורבן קצר וזקוף, בלי סלסול.
@@ -560,6 +601,17 @@ Target proportions:
 
 ```
 Design a new Hebrew typeface: Open square face for very small sizes.
+
+The attached image shows the current typeface. It is the binding visual reference.
+Main goal: a new typeface that resembles the one in the image as closely as the law allows. When one replaces the other in a book, the page must keep the same character, colour and line length.
+
+Match as closely as possible: overall impression, colour, stroke weights and contrast, the width of every letter, heights, spacing, the type of heads and terminals, and the cutting angle. Where the description and the image disagree, follow the image.
+Draw from scratch: build every outline new. Do not auto-trace the image, do not overlay it and copy the contour, and do not open, convert or modify the existing font file. Do not copy its kerning table.
+Differ in the details: give an original solution, in the same spirit, for the tag, the leg terminals and the identifying letters alef, lamed, ayin, tsadi and shin. The difference shows when enlarged or overlaid, and does not stand out in normal reading.
+Name: give it a new name that does not recall the existing one.
+Finally: attach a letter-by-letter comparison with the image, listing what stayed similar and what differs.
+
+Description of the typeface in the image:
 Overall: a wide, calm square face that stays readable at 6 pt. Every decision serves small size.
 Strokes: moderate contrast. The thinnest stroke never drops below 11% of the letter height, or it will vanish in print. Legs widen slightly downward.
 Terminals: cut straight with a slight diagonal. A short upright spur at the left of the roof, without a curl.
@@ -567,11 +619,6 @@ Shape: large, nearly rectangular counters; wide letters; generous spacing; long 
 Key letters: bet = crisp heel on the right. he = large gap between left leg and roof. lamed = straight neck with a flat flag. final mem square, samekh round. pe = rectangular inner stroke. shin = three clearly separated heads.
 Test: print at 6 pt on book paper and check he/het/tav, dalet/resh, vav/zayin/final nun, bet/kaf, final mem/samekh.
 Avoid: hairlines, curled tags, tight spacing.
-
-Scan to trace: H. Berthold AG, Hebrew type specimen, Berlin 1924.
-- https://archive.org/download/nybc210956/page/n48.jpg
-- https://archive.org/download/nybc210956/page/n52.jpg
-Trace the 6 and 8 pt samples, which were cut for small sizes. Do not trace Hadassah itself: it was published in 1958 and is still protected.
 
 Target proportions:
 - Letter height H = 0.525 em. All values below are percentages of H.
@@ -583,15 +630,18 @@ Target proportions:
 
 ### פרנק-ריהל עכשווי
 
-![דוגמה](samples/frl.png)
+![הגופן הנוכחי, לצירוף לפרומט](samples/frl.png)
 
 היום: Frank Ruhl Libre · חופשי: OFL · **חופשי, אין צורך להכין**
 
 ```
 עצב גופן עברי חדש: פרנק-ריהל עכשווי.
 שימוש: .
-מקור הצורות: אין צורך להכין.
 
+מצורפת תמונה של הגופן הנוכחי, והיא הייחוס המחייב. התוצאה צריכה להיות דומה לו ככל האפשר.
+הגופן חופשי (רישיון OFL), ולכן מותר להתחיל מהקובץ שלו ולשנות אותו. התוצאה נשארת ברישיון OFL, ואסור להשתמש בשם שנשמר ברישיון המקורי.
+
+תיאור הגופן שבתמונה:
 הרושם הכללי: פרנק-ריהל נקי לקריאה ממושכת. גג עבה, רגליים דקות ואחידות בעובין, מרווח נדיב בין האותיות.
 קצוות: תג קצר שעולה משמאל בצורת לשון. סוף הרגל מעוגל מעט. הבסיסים שטוחים, עם חיתוך אלכסוני משמאל.
 הבדל מהמרובע הרגיל שלמעלה: הרגל אינה מתעבה כלפי מטה, ואין חודים. לכן הוא נראה חדש ורגוע יותר.
@@ -606,9 +656,15 @@ Target proportions:
 
 ```
 Design a new Hebrew typeface: Contemporary Frank-Rühl.
+
+The attached image shows the current typeface. It is the binding visual reference; match it as closely as possible.
+The typeface is free (OFL), so you may start from its file and modify it. The result stays under the OFL, and any reserved font name must not be used.
+
+Description of the typeface in the image:
 Overall: a clean Frank-Rühl for long reading. Thick roofs, thin legs of even weight, generous spacing.
 Terminals: a short tongue-like tag rising on the left; leg ends slightly rounded; flat bases with a diagonal cut on the left.
 Versus the square book face above: legs do not swell downward and there are no sharp points, so it feels newer and calmer.
+
 Target proportions:
 - Letter height H = 0.55 em. All values below are percentages of H.
 - Leg thickness 9% (range 8%–9%); roof 20%; base 18%.
@@ -619,15 +675,18 @@ Target proportions:
 
 ### קליגרפי קל לקריאה
 
-![דוגמה](samples/dl.png)
+![הגופן הנוכחי, לצירוף לפרומט](samples/dl.png)
 
 היום: David Libre (רגיל ומודגש) · חופשי: OFL · **חופשי, אין צורך להכין**
 
 ```
 עצב גופן עברי חדש: קליגרפי קל לקריאה.
 שימוש: המשך הכותרת בשער חלק (21 נק׳); כותרת עמודי ההערות (14.4 נק׳); מחבר (15 נק׳); מהדורה, מקום ושנה (11.5 נק׳).
-מקור הצורות: אין צורך להכין.
 
+מצורפת תמונה של הגופן הנוכחי, והיא הייחוס המחייב. התוצאה צריכה להיות דומה לו ככל האפשר.
+הגופן חופשי (רישיון OFL), ולכן מותר להתחיל מהקובץ שלו ולשנות אותו. התוצאה נשארת ברישיון OFL, ואסור להשתמש בשם שנשמר ברישיון המקורי.
+
+תיאור הגופן שבתמונה:
 הרושם הכללי: אות קלה ופתוחה עם זכר של כתיבה בקולמוס. ניגודיות נמוכה, אותיות רחבות ומרווח גדול.
 קצוות: כל הקצוות חתוכים באותה זווית קולמוס אלכסונית. הראש הוא חיתוך שעולה ימינה, בלי תג. סוף הרגל מתחדד באלכסון.
 אותיות מפתח: ע, ץ ו-ש בקווים זורמים, ל עם ראש נטוי, ם רחבה ומעוגלת בפינות.
@@ -643,10 +702,16 @@ Target proportions:
 
 ```
 Design a new Hebrew typeface: Light calligraphic text face.
+
+The attached image shows the current typeface. It is the binding visual reference; match it as closely as possible.
+The typeface is free (OFL), so you may start from its file and modify it. The result stays under the OFL, and any reserved font name must not be used.
+
+Description of the typeface in the image:
 Overall: a light, open face with a memory of broad-nib writing. Low contrast, wide letters, loose spacing.
 Terminals: every end is cut at the same diagonal nib angle. Heads are a cut rising to the right, with no tag; legs taper diagonally.
 Key letters: flowing ayin, final tsadi and shin; lamed with a slanted head; wide final mem with rounded corners.
 Bold: same skeleton and widths, legs 20% and roofs 28% of the letter height.
+
 Target proportions:
 - Letter height H = 0.51 em. All values below are percentages of H.
 - Leg thickness 13% (range 12%–13%); roof 16%; base 16%.
@@ -657,15 +722,18 @@ Target proportions:
 
 ### מרובע יציב
 
-![דוגמה](samples/noto.png)
+![הגופן הנוכחי, לצירוף לפרומט](samples/noto.png)
 
 היום: Noto Serif Hebrew · חופשי: OFL · **חופשי, אין צורך להכין**
 
 ```
 עצב גופן עברי חדש: מרובע יציב.
 שימוש: כותרת 6 (10.5 נק׳); תוכן רמה 6 (לפי הרמה).
-מקור הצורות: אין צורך להכין.
 
+מצורפת תמונה של הגופן הנוכחי, והיא הייחוס המחייב. התוצאה צריכה להיות דומה לו ככל האפשר.
+הגופן חופשי (רישיון OFL), ולכן מותר להתחיל מהקובץ שלו ולשנות אותו. התוצאה נשארת ברישיון OFL, ואסור להשתמש בשם שנשמר ברישיון המקורי.
+
+תיאור הגופן שבתמונה:
 הרושם הכללי: מבנה של פרנק-ריהל, גדול ויציב. האות גבוהה יחסית לגודל הגופן, ולכן נראית גדולה ב-10.5pt.
 קצוות: תג קצר וחתוך משמאל, רגליים ישרות עם חיתוך אלכסוני בתחתית, בסיסים שטוחים.
 
@@ -679,8 +747,14 @@ Target proportions:
 
 ```
 Design a new Hebrew typeface: Sturdy square face.
+
+The attached image shows the current typeface. It is the binding visual reference; match it as closely as possible.
+The typeface is free (OFL), so you may start from its file and modify it. The result stays under the OFL, and any reserved font name must not be used.
+
+Description of the typeface in the image:
 Overall: Frank-Rühl structure, large and sturdy. Letters are tall relative to the point size, so it looks big at 10.5 pt.
 Terminals: short clipped tag on the left, straight legs with a diagonal cut at the foot, flat bases.
+
 Target proportions:
 - Letter height H = 0.60 em. All values below are percentages of H.
 - Leg thickness 11% (range 10%–11%); roof 19%; base 18%.
@@ -691,15 +765,18 @@ Target proportions:
 
 ### סנס דק להערות
 
-![דוגמה](samples/ass.png)
+![הגופן הנוכחי, לצירוף לפרומט](samples/ass.png)
 
 היום: Assistant ExtraLight («אסיסטנט קל מאוד») · חופשי: OFL · **חופשי, אין צורך להכין**
 
 ```
 עצב גופן עברי חדש: סנס דק להערות.
 שימוש: הערות שוליים והערות סיום (9 נק׳); שער אחורי (9.5–13.5 נק׳).
-מקור הצורות: אין צורך להכין.
 
+מצורפת תמונה של הגופן הנוכחי, והיא הייחוס המחייב. התוצאה צריכה להיות דומה לו ככל האפשר.
+הגופן חופשי (רישיון OFL), ולכן מותר להתחיל מהקובץ שלו ולשנות אותו. התוצאה נשארת ברישיון OFL, ואסור להשתמש בשם שנשמר ברישיון המקורי.
+
+תיאור הגופן שבתמונה:
 הרושם הכללי: קו דק ואחיד, בלי תגים ובלי ניגודיות. מודרני ושקט, ונבדל היטב מגוף של רש״י.
 צורה: פינות ימניות מעוגלות, קצוות ישרים, מרווח גדול בין האותיות.
 הערה: ב-9pt הקו דק מאוד, כחמישית המילימטר ופחות. בהדפסה כדאי לבדוק משקל Light או Regular של אותה משפחה.
@@ -714,9 +791,15 @@ Target proportions:
 
 ```
 Design a new Hebrew typeface: Thin sans for notes.
+
+The attached image shows the current typeface. It is the binding visual reference; match it as closely as possible.
+The typeface is free (OFL), so you may start from its file and modify it. The result stays under the OFL, and any reserved font name must not be used.
+
+Description of the typeface in the image:
 Overall: thin monoline strokes, no tags, no contrast. Modern and quiet, clearly different from Rashi body text.
 Shape: rounded right corners, straight terminals, loose spacing.
 Note: at 9 pt the stroke is very thin; test a Light or Regular weight of the same family in print.
+
 Target proportions:
 - Letter height H = 0.545 em. All values below are percentages of H.
 - Leg thickness 6% (range 6%); roof 6%; base 6%.
@@ -732,7 +815,7 @@ Target proportions:
 תווים: 27 אותיות עבריות כולל סופיות; ספרות 0–9; פיסוק . , : ; ! ? ' " - – — ( ) [ ] * | …; גרש ׳, גרשיים ״, מקף עברי ־; מירכאות « » “ ” ‘ ’; נקודה אמצעית ·; רווח רגיל ורווח קשיח.
 ניקוד: U+05B0 עד U+05BC, נקודות השין U+05C1 ו-U+05C2, וקמץ קטן U+05C7. לכל אות עוגנים (GPOS mark) מתחת לאות, מעליה ובתוכה לדגש. ברש״י ובמרובע הספרים זו חובה, ובשאר הגופנים רצוי.
 אחידות: כל הגגות באותו גובה וכל הבסיסים על אותה שורה, חוץ מקצוות שיורדים בכוונה. עובי הגג זהה בכל האותיות, וכך גם עובי הרגל. אותו תג ואותו סיום בכל האותיות.
-מקור: השלד מסריקה של דפוס ישן. לנקות את כתמי הדיו ולקבוע צורה אחת לכל אות מתוך כמה הופעות שלה. לא להעתיק קווי מתאר מגופן דיגיטלי קיים.
+מקור: התמונה המצורפת היא ייחוס לעין בלבד. כל קווי המתאר מצוירים מחדש.
 קובץ: TrueType ‏(‎.ttf) עם קווי מתאר בטבלת glyf, לא OTF/CFF, לא WOFF ולא TTC. סטטי, לא variable. ‏unitsPerEm של 1000 או 2048.
 שם: שם משפחה נפרד לכל משקל (למשל «X» ו-«X Bold»), ב-nameID 1 בפלטפורמה 3 (Windows).
 טבלת OS/2: גרסה 2 ומעלה, fsType = 0, ‏sCapHeight = גובה האות העברית בלי התג. בגופן המודגש להדליק את סיבית Bold ב-fsSelection.
@@ -747,7 +830,7 @@ Requirements shared by all fonts
 Characters: 27 Hebrew letters including finals; digits 0-9; . , : ; ! ? ' " - – — ( ) [ ] * | …; geresh ׳, gershayim ״, maqaf ־; « » “ ” ‘ ’; middle dot ·; space and no-break space.
 Niqqud: U+05B0 to U+05BC, shin/sin dots U+05C1 and U+05C2, qamats qatan U+05C7. Every letter needs GPOS mark anchors below, above, and inside for dagesh. Mandatory for the Rashi and square book faces, desirable for the others.
 Consistency: all roofs at one height and all bases on one baseline, except strokes that descend on purpose. One roof thickness, one leg thickness, one tag and one terminal across the alphabet.
-Source: take the skeleton from a scan of old printed type. Remove ink spread and settle one form per letter from several occurrences. Do not copy outlines from an existing digital font.
+Source: the attached image is a visual reference only. All outlines are drawn from scratch.
 File: static TrueType (.ttf) with glyf outlines. Not OTF/CFF, WOFF, TTC or variable. unitsPerEm 1000 or 2048.
 Naming: a separate family name for each weight (e.g. "X" and "X Bold") in nameID 1, platform 3 (Windows).
 OS/2: version 2 or later, fsType = 0, sCapHeight = Hebrew letter height without the tag. Set the Bold bit in fsSelection for bold fonts.
@@ -759,9 +842,7 @@ Test: print at the target size the line «בראשית ברא אלקים את ה
 
 ## מקורות
 
-- [חוק זכות יוצרים, סעיף 41א](https://he.wikisource.org/wiki/חוק_זכות_יוצרים)
-- [קטלוג ברטהולד 1924, הסריקה המלאה](https://archive.org/details/nybc210956)
-- [הגדת פראג 1590, הסריקה המלאה](https://archive.org/details/PragueHaggadah1590)
+- [חוק זכות יוצרים, סעיפים 41א ו-47](https://he.wikisource.org/wiki/חוק_זכות_יוצרים)
 - [פרנק-ריהל](https://fontsinuse.com/typefaces/45807/frank-ruehl)
 - [רפאל פרנק](https://alefalefalef.co.il/en/%D7%A8%D7%A4%D7%90%D7%9C-%D7%A4%D7%A8%D7%A0%D7%A7/)
 - [מרים](https://www.fontsinuse.com/typefaces/23932/mirjam)

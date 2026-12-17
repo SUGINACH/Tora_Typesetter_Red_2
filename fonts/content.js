@@ -6,7 +6,7 @@ exports.fonts=[
  m:{H:.60,leg:.11,legR:'.09–.15',roof:.22,base:.20,lam:.45,desc:.21,tag:.09,sb:.09,avg:.439,sp:.324},w:'א.79 ב.67 ג.50 ד.64 ה.78 ו.36 ח.79 י.36 ל.62 מ.85 ם.84 נ.44 ס.84 ע.88 פ.71 ק.77 ר.67 ש.78 ת.78',
  roles:'גוף הספר 12pt, הקדמה 11.5, סוגריים 10, סימון הערה 8',
  lic:'קנייני: Shmuel Guttman, 1992–2000',
- basis:'אותיות רש״י של דפוסים ישנים: גמרות, מקראות גדולות ושו״ת. לבחור סריקה של גוף 10–14pt ולא של כותרת.',
+
  he:[
  ['הרושם הכללי','אות רש״י זקופה, עגולה וקומפקטית, לקריאה רצופה של מאות עמודים. זו האות הספרדית החצי-רהוטה של דפוס הספרים, ולא כתב יד. השורה נראית כפס אפור אחיד, והאותיות צפופות זו לזו בלי לגעת.'],
  ['קווים וניגודיות','האופקיים עבים פי שניים מהאנכיים. הגג הוא קו עבה עם תחתית כמעט ישרה. הרגל הימנית יוצאת ממנו בכתף רחבה ומעוגלת, מתקמרת החוצה, ומתכנסת למטה שמאלה אל סיום דמוי טיפה. הרגל השמאלית דקה, בקו S עדין, ומתחדדת למטה.'],
@@ -27,7 +27,7 @@ Avoid: slant, ceremonial calligraphy, square Hebrew with a Rashi accent, extreme
  m:{H:.51,leg:.10,legR:'.07–.12',roof:.215,base:.20,lam:.53,desc:.31,tag:.09,sb:.10,avg:.399,sp:.170},w:'א.84 ב.81 ג.50 ד.71 ה.76 ו.32 ח.82 י.33 ל.70 מ.88 ם.80 נ.42 ס.81 ע.74 פ.82 ק.77 ר.66 ש1.08 ת.93',
  roles:'כותרת עליונה 15pt (מרכז 11), כותרת משנה בשער 21, תיאור בשער 12',
  lic:'קנייני: FontBit',
- basis:'אות מרובעת של ספרי קודש מהמאה ה-19 ומתחילת המאה ה-20, בניגודיות גבוהה. גם פרנק-ריהל המקורי (1908–1910) מתאים כשלד.',
+
  he:[
  ['הרושם הכללי','אות מרובעת קלאסית של ספרי קודש: צרה, אלגנטית ומנוגדת. נראית חגיגית בגודל 15 ונקייה גם ב-11. האותיות צרות, ורווח המילה קטן.'],
  ['קווים וניגודיות','הגג עבה פי שניים מהרגל. הרגל מתחילה מתחת לגג כקו דק מאוד, מתעבה כלפי מטה כמו להב או עלה תלוי, ונגמרת בחוד אלכסוני. הצד השמאלי שלה ישר והימני קמור.'],
@@ -48,7 +48,7 @@ Avoid: thickening the legs, blunting the points, widening the letters.`},
  m:{H:.51,leg:.13,legR:'.09–.16',roof:.295,base:.28,lam:.57,desc:.31,tag:.09,sb:.07,avg:.386,sp:.180},w:'א.86 ב.78 ג.50 ד.71 ה.78 ו.32 ח.82 י.33 ל.72 מ.89 ם.80 נ.44 ס.83 ע.71 פ.78 ק.78 ר.63 ש1.06 ת.90',
  roles:'מספר העמוד 11pt (אותיות עבריות)',
  lic:'קנייני: FontBit',
- basis:'אותה סריקה של המרובע הרגיל. אפשר לגזור ממנו.',
+
  he:[
  ['הרושם הכללי','המשקל הכבד של המרובע הרגיל, באותו שלד ובאותו רוחב. הוא מוסיף כהות לשורה בלי להאריך אותה.'],
  ['מה משתנה','כמעט כל העיבוי באופקיים: הגג והבסיס עבים ב-40% מהרגיל, והרגליים רק ב-30%. החללים הפנימיים נשארים פתוחים. המרווח בין האותיות מצטמצם מעט.'],
@@ -65,7 +65,7 @@ Avoid: uniform outline thickening (synthetic bold).`},
  m:{H:.52,leg:.13,legR:'.10–.16',roof:.35,base:.33,lam:.45,desc:.25,tag:.11,sb:.10,avg:.425,sp:.190},w:'א.88 ב.77 ג.58 ד.75 ה.80 ו.42 ח.83 י.42 ל.72 מ.89 ם.83 נ.46 ס.83 ע.83 פ.77 ק.80 ר.67 ש1.10 ת.90',
  roles:'המילה הראשונה בסימן וה«חלון» 18pt (17.25 בהקדמה)',
  lic:'קנייני: Fontbit 2002, Nadav Ezra',
- basis:'המשקל הכבד של פרנק-ריהל בדפוסים מתחילת המאה ה-20. האות המקורית תוכננה ב-1908–1910 בידי רפאל פרנק, שנפטר ב-1920.',
+
  he:[
  ['הרושם הכללי','מרובע כבד ומסורתי, לפתיחת סימן. כתם שחור בולט ליד גוף של רש״י, ועדיין אות של ספר קודש ולא של כרזה. מופיע כמילה אחת או שתיים.'],
  ['קווים וניגודיות','אופקיים כבדים מאוד, שליש מגובה האות. הרגליים דקות מתחת לגג ומתרחבות כלפי מטה, והסיום שלהן חתוך באלכסון. ככל שהרגל יורדת הצד הימני מתקמר.'],
@@ -86,7 +86,7 @@ Avoid: a uniformly fat square letter. Without the thin legs the character is los
  m:{H:.50,leg:.36,legR:'.36',roof:.28,base:.24,lam:.33,desc:.32,tag:.03,sb:.09,avg:.517,sp:.220},w:'א1.12 ב1.00 ג.77 ד.99 ה1.04 ו.49 ח1.14 י.43 ל.94 מ1.23 ם1.15 נ.69 ס1.14 ע1.11 פ1.03 ק1.11 ר.87 ש1.39 ת1.19',
  roles:'כותרת-על 26pt, «סימן» 20, כותרת 2 ב-17, כותרת התוכן 17, רמה 2 בתוכן 11',
  lic:'קנייני: FontBit',
- basis:'הסגנון מודרני, ואין לו מקור בדפוס ישן. בסיס אפשרי: אות ללא ניגודיות מתחילת המאה ה-20, כמו מרים של רפאל פרנק (1908). את ההתרחבות בקצוות מוסיפים בעיצוב חדש.',
+
  he:[
  ['הרושם הכללי','אות כותרת כבדה, רחבה ובטוחה, נקייה ממסורת של תגים אבל לא קרה. סנס-סריף הומניסטי, שהקווים בו מתרחבים מעט לקראת הקצוות.'],
  ['קווים וניגודיות','הניגודיות הפוכה מהמרובע המסורתי: האנכיים עבים יותר מהאופקיים. הרגליים ישרות ואחידות בעובין.'],
@@ -106,7 +106,7 @@ Avoid: uniform geometric letters, perfectly sharp corners, tags.`},
 {key:'alpha',name:'כותרות, רגיל',en:'Heading face, regular',now:'Alpha',file:'Alpha-Regular.ttf',must:1,
  m:{H:.50,leg:.20,legR:'.20',roof:.12,base:.125,lam:.38,desc:.36,tag:.03,sb:.15,avg:.473,sp:.246},w:'א.96 ב.90 ג.63 ד.84 ה.89 ו.30 ח.99 י.26 ל.85 מ1.10 ם.99 נ.50 ס1.01 ע.89 פ.89 ק.98 ר.78 ש1.24 ת1.07',
  roles:'כותרת 3 ב-13.5pt, כותרת 4 ב-12.5, רמות 3–4 בתוכן 10.5, ערכי המפתח 10.5',
- lic:'קנייני: FontBit',basis:'אותו שלד של הכותרות הכבדות.',
+ lic:'קנייני: FontBit',
  he:[
  ['הרושם הכללי','המשקל הרגיל של משפחת הכותרות. נקי, פתוח וקריא ב-10.5pt, ובולט בסגנון ולא בכובד.'],
  ['קווים','הרגל עבה מהגג ביחס של 5 ל-3. הקווים ישרים ונקיים.'],
@@ -122,7 +122,7 @@ Avoid: monoline strokes. The difference between leg and roof is the family's cha
 {key:'light',name:'כותרות, קל',en:'Heading face, light',now:'Alpha Light',file:'Alpha-Light.ttf',must:1,
  m:{H:.50,leg:.135,legR:'.135',roof:.085,base:.09,lam:.37,desc:.36,tag:.03,sb:.19,avg:.469,sp:.256},w:'א.94 ב.89 ג.56 ד.82 ה.83 ו.26 ח.95 י.22 ל.79 מ1.06 ם.99 נ.45 ס.99 ע.88 פ.89 ק.94 ר.75 ש1.18 ת1.09',
  roles:'כותרת 5 ב-11.5pt, רמה 5 בתוכן',
- lic:'קנייני: FontBit',basis:'אותו שלד של הכותרות הכבדות.',
+ lic:'קנייני: FontBit',
  he:[
  ['הרושם הכללי','המשקל הקל של אותה משפחה, לכותרות המשנה הנמוכות. עדין אבל לא קו שיער: חייב להישאר יציב בהדפסה ב-10pt.'],
  ['קווים','אותו יחס של 5 ל-3 בין רגל לגג, והכול דק בשליש מהרגיל.'],
@@ -137,7 +137,7 @@ Kept: all family marks: spurs, round shoulders, low lamed, qof with a detached l
  m:{H:.63,leg:.21,legR:'.20–.21',roof:.255,base:.22,lam:.66,desc:.61,tag:.12,sb:.02,avg:.582,sp:.323},w:'א.98 ב1.08 ג.66 ד1.00 ה.89 ו.41 ח.92 י.42 ל1.10 מ1.09 ם1.10 נ.75 ס1.06 ע.98 פ1.00 ק.97 ר.86 ש1.19 ת1.40',
  roles:'שם הספר בשער 46pt, שער חלק 50, רמה 1 בתוכן 12, כותרת קבוצה במפתח 13.5',
  lic:'לא נמצאו בקובץ פרטי בעלות',
- basis:'כתב מרובע אשכנזי בקולמוס רחב: שערי דפוס ישנים, מחזורים וכתבי יד מצולמים.',
+
  he:[
  ['הרושם הכללי','כתיבה חגיגית בקולמוס רחב, לשם הספר בשער. כהה, אחידה וצפופה, עם תנועה ברורה שמאלה. נראית כתובה ביד של סופר מיומן, אבל חוזרת על עצמה בדיוק כמו אות דפוס.'],
  ['הכלי','קולמוס רחב בזווית קבועה של כ-40 מעלות. כל שינוי בעובי נובע מכיוון התנועה. זו הסיבה שהאנכי והאופקי קרובים בעובין.'],
@@ -160,7 +160,7 @@ Avoid: full STaM script with tagin, cursive, pointed-pen contrast, brush texture
  m:{H:.525,leg:.12,legR:'.11–.13',roof:.19,base:.20,lam:.43,desc:.46,tag:.09,sb:.16,avg:.516,sp:.215},w:'א1.05 ב.87 ג.64 ד.88 ה.98 ו.46 ח.95 י.42 ל.85 מ.99 ם.97 נ.55 ס.90 ע.95 פ.86 ק.85 ר.85 ש1.22 ת1.06',
  roles:'כותרת צד והערת צד 6pt',
  lic:'קנייני: Henri Friedlaender 1958, Yanek Iontef, Microsoft',
- basis:'לא לבסס על הדסה עצמה: המעצב נפטר ב-1996. לצורך הזה עדיף לפתח גרסה לגודל קטן מתוך המרובע הרגיל.',
+
  he:[
  ['הרושם הכללי','אות מרובעת, רחבה ורגועה, שנשארת קריאה ב-6pt. כל ההחלטות משרתות גודל קטן.'],
  ['קווים','ניגודיות מתונה. הקו הדק ביותר אינו יורד מ-11% מגובה האות, אחרת הוא ייעלם בהדפסה. הרגל מתרחבת מעט כלפי מטה.'],
@@ -180,7 +180,7 @@ Avoid: hairlines, curled tags, tight spacing.`},
 {key:'frl',name:'פרנק-ריהל עכשווי',en:'Contemporary Frank-Rühl',now:'Frank Ruhl Libre',file:'FrankRuhlLibre-VF.ttf',must:0,
  m:{H:.55,leg:.086,legR:'.08–.09',roof:.196,base:.18,lam:.46,desc:.28,tag:.07,sb:.17,avg:.454,sp:.239},w:'א.81 ב.75 ג.51 ד.70 ה.73 ו.32 ח.75 י.39 ל.76 מ.81 ם.76 נ.47 ס.74 ע.73 פ.75 ק.73 ר.70 ש.98 ת.86',
  roles:'ברירת המחדל של הקדמה (בפועל ההקדמה יורשת את גופן הגוף), וגופן החלפה כללי',
- lic:'חופשי: OFL',basis:'אין צורך להכין.',
+ lic:'חופשי: OFL',
  he:[['הרושם הכללי','פרנק-ריהל נקי לקריאה ממושכת. גג עבה, רגליים דקות ואחידות בעובין, מרווח נדיב בין האותיות.'],
  ['קצוות','תג קצר שעולה משמאל בצורת לשון. סוף הרגל מעוגל מעט. הבסיסים שטוחים, עם חיתוך אלכסוני משמאל.'],
  ['הבדל מהמרובע הרגיל שלמעלה','הרגל אינה מתעבה כלפי מטה, ואין חודים. לכן הוא נראה חדש ורגוע יותר.']],
@@ -191,7 +191,7 @@ Versus the square book face above: legs do not swell downward and there are no s
 {key:'dl',name:'קליגרפי קל לקריאה',en:'Light calligraphic text face',now:'David Libre (רגיל ומודגש)',file:'DavidLibre-Regular.ttf',must:0,
  m:{H:.51,leg:.127,legR:'.12–.13',roof:.164,base:.16,lam:.37,desc:.36,tag:.09,sb:.21,avg:.519,sp:.205},w:'א1.06 ב.85 ג.51 ד.80 ה.98 ו.46 ח.97 י.51 ל.80 מ1.01 ם1.05 נ.51 ס1.06 ע.80 פ.77 ק1.03 ר.79 ש1.04 ת1.02',
  roles:'מחבר בשער 15pt, מהדורה 11.5, המשך שער חלק 21; מודגש: כותרת עמודי ההערות 14.4',
- lic:'חופשי: OFL',basis:'אין צורך להכין.',
+ lic:'חופשי: OFL',
  he:[['הרושם הכללי','אות קלה ופתוחה עם זכר של כתיבה בקולמוס. ניגודיות נמוכה, אותיות רחבות ומרווח גדול.'],
  ['קצוות','כל הקצוות חתוכים באותה זווית קולמוס אלכסונית. הראש הוא חיתוך שעולה ימינה, בלי תג. סוף הרגל מתחדד באלכסון.'],
  ['אותיות מפתח','ע, ץ ו-ש בקווים זורמים, ל עם ראש נטוי, ם רחבה ומעוגלת בפינות.'],
@@ -204,7 +204,7 @@ Bold: same skeleton and widths, legs 20% and roofs 28% of the letter height.`},
 {key:'noto',name:'מרובע יציב',en:'Sturdy square face',now:'Noto Serif Hebrew',file:'NotoSerifHebrew-VF.ttf',must:0,
  m:{H:.60,leg:.106,legR:'.10–.11',roof:.185,base:.18,lam:.47,desc:.39,tag:.09,sb:.17,avg:.513,sp:.260},w:'א.83 ב.77 ג.58 ד.72 ה.78 ו.35 ח.82 י.39 ל.72 מ.88 ם.75 נ.46 ס.79 ע.78 פ.76 ק.73 ר.68 ש1.06 ת.86',
  roles:'כותרת 6 ב-10.5pt, רמה 6 בתוכן',
- lic:'חופשי: OFL',basis:'אין צורך להכין.',
+ lic:'חופשי: OFL',
  he:[['הרושם הכללי','מבנה של פרנק-ריהל, גדול ויציב. האות גבוהה יחסית לגודל הגופן, ולכן נראית גדולה ב-10.5pt.'],
  ['קצוות','תג קצר וחתוך משמאל, רגליים ישרות עם חיתוך אלכסוני בתחתית, בסיסים שטוחים.']],
  eng:`Overall: Frank-Rühl structure, large and sturdy. Letters are tall relative to the point size, so it looks big at 10.5 pt.
@@ -213,7 +213,7 @@ Terminals: short clipped tag on the left, straight legs with a diagonal cut at t
 {key:'ass',name:'סנס דק להערות',en:'Thin sans for notes',now:'Assistant ExtraLight («אסיסטנט קל מאוד»)',file:'Assistant-Extra-Light.ttf',must:0,
  m:{H:.545,leg:.059,legR:'.06',roof:.055,base:.055,lam:.32,desc:.37,tag:0,sb:.22,avg:.446,sp:.200},w:'א.81 ב.75 ג.47 ד.74 ה.70 ו.08 ח.72 י.08 ל.66 מ.84 ם.74 נ.41 ס.79 ע.74 פ.72 ק.74 ר.61 ש.88 ת.89',
  roles:'הערות שוליים והערות סיום 9pt, שער אחורי 9.5–13.5',
- lic:'חופשי: OFL',basis:'אין צורך להכין.',
+ lic:'חופשי: OFL',
  he:[['הרושם הכללי','קו דק ואחיד, בלי תגים ובלי ניגודיות. מודרני ושקט, ונבדל היטב מגוף של רש״י.'],
  ['צורה','פינות ימניות מעוגלות, קצוות ישרים, מרווח גדול בין האותיות.'],
  ['הערה','ב-9pt הקו דק מאוד, כחמישית המילימטר ופחות. בהדפסה כדאי לבדוק משקל Light או Regular של אותה משפחה.']],
@@ -233,7 +233,7 @@ exports.sharedHe=`דרישות משותפות לכל הגופנים
 תווים: 27 אותיות עבריות כולל סופיות; ספרות 0–9; פיסוק . , : ; ! ? ' " - – — ( ) [ ] * | …; גרש ׳, גרשיים ״, מקף עברי ־; מירכאות « » “ ” ‘ ’; נקודה אמצעית ·; רווח רגיל ורווח קשיח.
 ניקוד: U+05B0 עד U+05BC, נקודות השין U+05C1 ו-U+05C2, וקמץ קטן U+05C7. לכל אות עוגנים (GPOS mark) מתחת לאות, מעליה ובתוכה לדגש. ברש״י ובמרובע הספרים זו חובה, ובשאר הגופנים רצוי.
 אחידות: כל הגגות באותו גובה וכל הבסיסים על אותה שורה, חוץ מקצוות שיורדים בכוונה. עובי הגג זהה בכל האותיות, וכך גם עובי הרגל. אותו תג ואותו סיום בכל האותיות.
-מקור: השלד מסריקה של דפוס ישן. לנקות את כתמי הדיו ולקבוע צורה אחת לכל אות מתוך כמה הופעות שלה. לא להעתיק קווי מתאר מגופן דיגיטלי קיים.
+מקור: התמונה המצורפת היא ייחוס לעין בלבד. כל קווי המתאר מצוירים מחדש.
 קובץ: TrueType ‏(‎.ttf) עם קווי מתאר בטבלת glyf, לא OTF/CFF, לא WOFF ולא TTC. סטטי, לא variable. ‏unitsPerEm של 1000 או 2048.
 שם: שם משפחה נפרד לכל משקל (למשל «X» ו-«X Bold»), ב-nameID 1 בפלטפורמה 3 (Windows).
 טבלת OS/2: גרסה 2 ומעלה, fsType = 0, ‏sCapHeight = גובה האות העברית בלי התג. בגופן המודגש להדליק את סיבית Bold ב-fsSelection.
@@ -245,7 +245,7 @@ exports.sharedEn=`Requirements shared by all fonts
 Characters: 27 Hebrew letters including finals; digits 0-9; . , : ; ! ? ' " - – — ( ) [ ] * | …; geresh ׳, gershayim ״, maqaf ־; « » “ ” ‘ ’; middle dot ·; space and no-break space.
 Niqqud: U+05B0 to U+05BC, shin/sin dots U+05C1 and U+05C2, qamats qatan U+05C7. Every letter needs GPOS mark anchors below, above, and inside for dagesh. Mandatory for the Rashi and square book faces, desirable for the others.
 Consistency: all roofs at one height and all bases on one baseline, except strokes that descend on purpose. One roof thickness, one leg thickness, one tag and one terminal across the alphabet.
-Source: take the skeleton from a scan of old printed type. Remove ink spread and settle one form per letter from several occurrences. Do not copy outlines from an existing digital font.
+Source: the attached image is a visual reference only. All outlines are drawn from scratch.
 File: static TrueType (.ttf) with glyf outlines. Not OTF/CFF, WOFF, TTC or variable. unitsPerEm 1000 or 2048.
 Naming: a separate family name for each weight (e.g. "X" and "X Bold") in nameID 1, platform 3 (Windows).
 OS/2: version 2 or later, fsType = 0, sCapHeight = Hebrew letter height without the tag. Set the Bold bit in fsSelection for bold fonts.
@@ -253,21 +253,3 @@ hhea: ascender covers the top of lamed, descender covers finals and niqqud.
 Kerning: GPOS pairs wherever a gap or collision appears.
 Outlines: closed, no self-intersections, correct winding, points at extremes, no redundant points.
 Test: print at the target size the line «בראשית ברא אלקים את השמים ואת הארץ», the full alphabet, and the pairs ב/כ, ג/נ, ד/ר, ה/ח/ת, ו/ז/ן, ם/ס, ט/מ, ע/צ.`;
-
-// סריקה לעקיבה לכל גופן שמכינים: book = מפתח ב-BOOKS, pages = [מספר עמוד בכתובת, מה יש בו], img = קטע לדוגמה ב-samples/scan-<img>.jpg
-const BOOKS = {
-  berthold: { he: 'קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924', en: 'H. Berthold AG, Hebrew type specimen, Berlin 1924', id: 'nybc210956', rights: 'פורסם לפני יותר מ-70 שנה, ולכן הזכות באותיות שבו פקעה בישראל. לסריקה עצמה (Yiddish Book Center) לא מצוין רישיון.', quality: '600 נקודות לאינץ׳' },
-  prague: { he: 'הגדת פראג, מהדורת 1590', en: 'Prague Haggadah, 1590 edition', id: 'PragueHaggadah1590', rights: 'מסומנת באתר נחלת הכלל (Public Domain Mark). הסריקה של הספרייה הלאומית.', quality: '300 נקודות לאינץ׳, נייר כהה ופגום בשוליים' }
-};
-const miriam = { book: 'berthold', img: 'alpha', pages: [[47, 'מרים, 6 עד 12 נק׳']], he: 'לקחת את 12 נק׳ (מס׳ 33754), ורק את השלד: אות דקה ואחידה. את העובי ואת ההתרחבות בקצוות מעצבים מחדש. האות ץ לא נמצאה בדוגמה של 12 נק׳; לחפש אותה בגדלים הקטנים באותו עמוד.', en: 'Trace the 12 pt sample (No. 33754) for the skeleton only: a light, even-stroke face. Weight and flared terminals are new design. Final tsadi was not found in the 12 pt sample; look in the smaller sizes on the same page.' };
-const SCANS = {
-  rashi: { book: 'berthold', img: 'rashi', pages: [[55, 'רש״י 10 ו-12 נק׳'], [54, 'רש״י 5 עד 8 נק׳']], he: 'לקחת את 12 נק׳ (מס׳ 82587, ולידו 82588 הכבד יותר). האות ף לא נמצאה בעמוד הזה; לחפש אותה בעמוד הגדלים הקטנים.', en: 'Trace the 12 pt sample No. 82587 (No. 82588 beside it is heavier). Final pe was not found on this page; look for it on the small-size page.' },
-  liv: { book: 'berthold', img: 'liv', pages: [[53, 'מרובע 14 עד 28 נק׳'], [52, 'מרובע בגדלים קטנים, כל 27 האותיות'], [58, 'אותה אות עם ניקוד']], he: 'לקחת את 28 נק׳ (מס׳ 82582), ואות שחסרה בו מ-20 נק׳ (82581). האות ף לא נמצאה בעמוד הזה; לקחת אותה מעמוד הגדלים הקטנים. הניגודיות שם חזקה יותר מהיעד, ולכן מעבים את הקווים הדקים לפי המידות.', en: 'Trace the 28 pt sample No. 82582, taking missing letters from 20 pt No. 82581. Final pe was not found on this page; take it from the small-size page. Its contrast is stronger than the target, so thicken the hairlines to the measurements below.' },
-  livb: { book: 'berthold', img: 'frank', pages: [[49, 'פרנק-ריהל 12 עד 72 נק׳'], [53, 'מרובע, לשלד של המשקל הרגיל']], he: 'השלד מהמרובע הרגיל, והעובי לפי פרנק-ריהל באותו קטלוג.', en: 'Take the skeleton from the regular weight and the stroke weight from the Frank-Rühl pages of the same catalogue.' },
-  frank: { book: 'berthold', img: 'frank', pages: [[49, 'פרנק-ריהל 12 עד 72 נק׳'], [50, 'אותיות עץ גדולות'], [48, 'גדלים קטנים, כל 27 האותיות'], [57, 'עם ניקוד']], he: 'לקחת את 36 עד 72 נק׳, שהם הגדולים והנקיים ביותר. האות ף לא נמצאה בגדלים הגדולים; לקחת אותה מעמוד הגדלים הקטנים.', en: 'Trace the 36 to 72 pt samples, the largest and cleanest. Final pe was not found in the large sizes; take it from the small-size page.' },
-  black: miriam, alpha: miriam, light: miriam,
-  sgula: { book: 'prague', img: 'sgula', pages: [[16, 'טקסט גדול ומילת פתיחה'], [12, 'טקסט גדול ומילות פתיחה'], [20, 'טקסט גדול ומילת פתיחה'], [24, 'טקסט גדול ומילת פתיחה']], he: 'לקחת את האותיות הבינוניות של גוף ההגדה, ואת מילות הפתיחה לפרטי הקולמוס. הדפוס גס ומרוח, ולכן לקבוע כל אות מכמה הופעות. לא נבדק שכל 27 האותיות מופיעות בארבעת העמודים; להמשיך לעמודים הבאים לפי הצורך.', en: 'Trace the medium-size letters of the main text, and use the large opening words for pen details. The printing is rough, so settle each letter from several occurrences. Full coverage of the 27 letters on these four pages was not checked; continue to further pages as needed.' },
-  had: { book: 'berthold', img: 'had', pages: [[48, 'פרנק-ריהל 6 עד 10 נק׳'], [52, 'מרובע בגדלים קטנים']], he: 'לקחת את 6 ו-8 נק׳, שנחתכו לקריאה בגודל קטן. אין לעקוב אחרי הדסה עצמה: היא פורסמה ב-1958, ולפי מניין 70 השנה היא מוגנת בישראל עד סוף 2028.', en: 'Trace the 6 and 8 pt samples, which were cut for small sizes. Do not trace Hadassah itself: it was published in 1958 and is still protected.' }
-};
-for (const f of exports.fonts) f.scan = SCANS[f.key];
-exports.BOOKS = BOOKS;
