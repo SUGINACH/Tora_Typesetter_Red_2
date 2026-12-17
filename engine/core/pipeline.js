@@ -60,6 +60,7 @@ const { applyHeadingModes } = require('../layout/headings-escort');
 // **S5.2 (תיקון 11):** splitPlaceholder הוסר מ-markers — קוד מת מלכודתי
 // (פיצול על ':' היה מבתק שעות כמו 12:30; ה-placeholder האמיתי משתמש ב-U+E000).
 const { markerFor, markerForSettings, makeCounter, MARK_TAG } = require('../notes/markers');
+const { twoSeries, tagSecondSeries, secondSettings } = require('../notes/series');
 // **מקטע ב׳:** רווח אטומי (E000) — מפריד placeholder סמן טקסט בחשבונאות שימור התוכן (D-30). במנוע השורות הקינוני ה-placeholder
 // סונזז בגשר עם אותו מפריד — התוכן זהה לביט.
 const ATOMIC = '\uE000';
@@ -468,6 +469,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
   const markersByToken = new Map(); // tokenId → [{noteIndex, marker}] (סמן אחיד — D-30)
   // **S11:** חשבונאות שימור תוכן לסגנונות שמסיטים פסקה שלמה מהגוף —
   // הסמן נספר במקור פעם אחת, בדיוק כמו note-ref רגיל (D-30).
+  const ownCounterMarks = new Set(); // סמנים ממונה של סגנון מותאם — אינם משתתפים באיפוס לפי עמוד
   const customFootnoteMarkers = new Map(); // tokenId → סמן (מוצג בגוף, הטקסט במרזב)
   const customEndnoteTokens = new Set();   // tokenIds שזרמו לעמודי ההערות (הסמן מודפס שם)
   // **עימוד פרק יחיד (עריכה מיידית):** env.chapterContext ממשיך את המונים מהנקודה
@@ -481,6 +483,15 @@ function _typesetCore(rawText, settingsIn, env = {}) {
   const nextMarkerNum = chapterCtx && chapterCtx.note
     ? makeCounter(resetPolicy, chapterCtx.note.counter, chapterCtx.note.lastKey)
     : makeCounter(resetPolicy); // מדיניות איפוס (D-41)
+  // מערכת הערות שנייה («מקור: …») — מונה וסימון משלה
+  const twoNotes = twoSeries(settings), settings2 = twoNotes ? secondSettings(settings) : null;
+  const nextMarkerNum2 = twoNotes
+    ? (chapterCtx && chapterCtx.note2 ? makeCounter(resetPolicy, chapterCtx.note2.counter, chapterCtx.note2.lastKey) : makeCounter(resetPolicy)) : null;
+  const refMarkerOf = (t, p) => {
+    const ctx = { page: null, part: currentPart || 1 };
+    return nextMarkerNum2 && t.noteSeries && t.noteSeries[p.noteIndex]
+      ? markerForSettings(nextMarkerNum2(ctx), settings2) : markerForSettings(nextMarkerNum(ctx), settings);
+  };
   if (chapterCtx) for (const [k, v] of (chapterCtx.custom || [])) counters.state.set(k, { ...v });
 
   // **שלב ההעברה — מקטע 1 (גאומטריית עמוד וטורים):** מעקב אחרי הכותרת
@@ -491,10 +502,11 @@ function _typesetCore(rawText, settingsIn, env = {}) {
   let lastHeadingLevel = null;
   for (const t of tokens) {
     if (t.type === 'editorial') continue;
+    if (twoNotes) tagSecondSeries(t, settings);
     if (!chapterStates.length || (t.type === 'heading' && t.level <= 2)) {
       chapterStates.push({
         tokenId: t.id, level: t.type === 'heading' ? t.level : null, part: currentPart,
-        note: nextMarkerNum.state(), custom: [...counters.state].map(([k, v]) => [k, { ...v }])
+        note: nextMarkerNum.state(), ...(nextMarkerNum2 ? { note2: nextMarkerNum2.state() } : {}), custom: [...counters.state].map(([k, v]) => [k, { ...v }])
       });
     }
 
@@ -858,6 +870,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
     // נתיב זה דורש מרזב פעיל; בלי מרזב — הסגנון חוזר להיות חזותי בלבד (BRZ-15: לא מאבדים תוכן).
     if (csBlock && csBlock.style.layoutMode === 'footnote' && notesMode === 'footnotes' && settings['footnotes-enabled']) {
       const mark = counters.nextMark(csBlock.style, { part: currentPart || 1, page: null });
+      if (mark) ownCounterMarks.add(String(mark));
       const fnMark = mark || markerForSettings(nextMarkerNum({ page: null, part: currentPart || 1 }), settings);
       const embeddedRefs = (t.parts || []).filter(p => p.kind === 'note-ref');
       const fnNotes = [{ text: flatBody, marker: fnMark, tokenId: t.id, part: currentPart || 1, customStyle: csBlock.style.id }];
@@ -866,10 +879,10 @@ function _typesetCore(rawText, settingsIn, env = {}) {
       if (embeddedRefs.length > 0) {
         const inlineAssigns = [];
         for (const p of embeddedRefs) {
-          const refMark = markerForSettings(nextMarkerNum({ page: null, part: currentPart || 1 }), settings);
+          const refMark = refMarkerOf(t, p);
           inlineAssigns.push({ noteIndex: p.noteIndex, marker: refMark });
           fnNotes[0].text += ' ' + refMark;
-          fnNotes.push({ text: String(t.notes[p.noteIndex] || '').replace(/\uE000/g, ' '), marker: refMark, tokenId: t.id, noteIndex: p.noteIndex, part: currentPart || 1 });
+          fnNotes.push({ text: String(t.notes[p.noteIndex] || '').replace(/\uE000/g, ' '), marker: refMark, tokenId: t.id, noteIndex: p.noteIndex, part: currentPart || 1, ...(t.noteSeries && t.noteSeries[p.noteIndex] ? { series: t.noteSeries[p.noteIndex] } : {}) });
         }
         markersByToken.set(t.id, inlineAssigns);
       }
@@ -959,7 +972,8 @@ function _typesetCore(rawText, settingsIn, env = {}) {
       const csMark = (p._csStyle && p._csStyle.counter && p._csStyle.counter.enabled)
         ? counters.nextMark(p._csStyle, { part: currentPart || 1, page: null })
         : null;
-      const marker = csMark || markerForSettings(nextMarkerNum({ page: null, part: currentPart || 1 }), settings);
+      if (csMark) ownCounterMarks.add(String(csMark));
+      const marker = csMark || refMarkerOf(t, p);
       noteAssignments.push({ noteIndex: p.noteIndex, marker });
       const mItem = markerItems[markerItemIdx++];
       if (mItem && mItem.payload && mItem.payload.noteRef) {
@@ -972,7 +986,8 @@ function _typesetCore(rawText, settingsIn, env = {}) {
           {
             text: String(noteRaw).replace(/\uE000/g, ' '), marker, tokenId: t.id,
             noteIndex: p.noteIndex, part: currentPart || 1,
-            ...(p._csStyle ? { customStyle: p._csStyle.id } : {})
+            ...(p._csStyle ? { customStyle: p._csStyle.id } : {}),
+            ...(t.noteSeries && t.noteSeries[p.noteIndex] ? { series: t.noteSeries[p.noteIndex] } : {})
           },
           {
             kind: notesMode === 'endnotes' ? NOTE_KINDS.ENDNOTE : NOTE_KINDS.FOOTNOTE,
@@ -1240,10 +1255,10 @@ function _typesetCore(rawText, settingsIn, env = {}) {
   // (מספר פר-עמוד ≤ הרציף) ⇒ אין סיכון עטיפה מחדש. ברירת המחדל (section) —
   // המעבר אינו פועל כלל; במצב endnotes אין מרזב פר-עמוד ואין טעם באיפוס.
   if (resetPolicy === 'page' && notesMode === 'footnotes') {
-    const customMarks = new Set(customFootnoteMarkers.values());
+    const customMarks = ownCounterMarks;
     const { renumbered, skipped } = require('../notes/markers').renumberPageScopedMarkers(pages, {
-      markerStyle, markerSeparator: settings['note-num-separator'] != null ? settings['note-num-separator']
-        : (settings._imudRaw && settings._imudRaw['note-num-separator'] != null ? settings._imudRaw['note-num-separator'] : '.'), markersByToken, customMarks, blocks, eventLog,
+      markerStyle, secondStyle: settings['fn2-marker-style'], markerSeparator: settings['note-num-separator'] != null ? settings['note-num-separator']
+        : (settings._imudRaw && settings._imudRaw['note-num-separator'] != null ? settings._imudRaw['note-num-separator'] : '.'), markersByToken, customFootnoteMarkers, customMarks, blocks, eventLog,
     });
     if (renumbered > 0) {
       eventLog.emit('notes', 'fn-reset-page-applied', { renumbered, skipped: skipped || null });

@@ -16,8 +16,8 @@ const { BINDINGS, PANELS } = require('./bindings.generated');
 const { createUiIcon } = require('./appearance-manager');
 // **D-192 (04.12 — בקשת משתמש):** רישום הסברי-העזרה (what/body דו-לשוני +
 // פירוט אפשרויות enum) — נוצר ע"י tools/gen-ui-help.js מהרישום.
-const { HELP, OPT_HELP } = require('./help-registry');
-const { attachVisualSelect, enumPreview, hasEnumPreview, enumLabel } = require('./visual-select');
+const { HELP } = require('./help-registry');
+const { attachVisualSelect, enumPreview, hasEnumPreview, enumLabel, optHelp } = require('./visual-select');
 
 /** **S6.2:** בוררי העיצובים החיים (מיוזרשים ב-refreshValues — כך הבחירה
  * הפעילה אחרי אתחול/טעינת ערכה מוצגת בבוררים גם כשנבנו מוקדם יותר). */
@@ -82,7 +82,7 @@ function buildHelpTipContent(doc, b, currentValue) {
       const val = doc.createElement('code');
       val.textContent = String(v);
       const desc = doc.createElement('span');
-      const oh = OPT_HELP[v];
+      const oh = optHelp(b.id, v);
       desc.textContent = oh ? (oh[lang] || oh.he) : '';
       row.appendChild(val); row.appendChild(desc);
       opts.appendChild(row);

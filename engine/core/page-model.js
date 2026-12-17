@@ -254,7 +254,7 @@ function buildPageModel(result, opts = {}) {
     } else {
       const projFns = ((pp && pp.footnotes) || []).slice();
       footnotes = (page.footnotes || []).map(n => {
-        const idx = projFns.findIndex(p => p.marker === String(n.marker || '') && p.text === String(n.text || '').replace(/\uE000/g, ' '));
+        const idx = projFns.findIndex(p => (p.series || 0) === (n.series || 0) && p.marker === String(n.marker || '') && p.text === String(n.text || '').replace(/\uE000/g, ' '));
         const proj = idx >= 0 ? projFns.splice(idx, 1)[0] : null;
         if (!proj) diagnostics.push({ kind: 'page-model-note-not-projected', note: n.noteId || n.tokenId || null, page: page.index });
         return notePlacement(n, proj, { page: page.index, area: 'footnote-gutter' });
@@ -659,6 +659,7 @@ function notePlacement(n, proj, where) {
   return {
     noteId: n.noteId || null,
     kind: n.kind || 'footnote',
+    ...(n.series ? { series: n.series } : {}), // מערכת ההערות השנייה
     sourceId: n.sourceId || (n.tokenId != null ? String(n.tokenId) : null),
     anchorId: n.anchorId || (n.tokenId != null ? String(n.tokenId) : null),
     marker: n.marker != null ? String(n.marker) : null,

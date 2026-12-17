@@ -224,6 +224,14 @@ const registry = [
   // מקור אמת אחד — repackNoteLane (notes-model) — לתקציב הגובה ולהקרנה כאחד.
   // ברירת המחדל false שומרת את ההיום: כל הערה פותחת שורה משלה.
   K('footnote-run-on', 'bool', false, P.NOTES, 'chk-fn-run-on', ['layout/notes-model', 'layout/footnote-budget', 'layout/dp-planner', 'core/materialize'], 'fx:fn-run-on', { note: 'D-12ג / N-3 / D-156(4): הערות רציפות — ההערה הבאה נפתחת בשורה שבה הסתיימה קודמתה (היסק = רוחב השורה האחרונה הטבעי + רווח כפול); המשכי פיצול פותחים שורה משלהם; חיבור לא חוצה עמוד. כבוי = כל הערה פותחת שורה משלה, כמו היום' }),
+  // מערכת הערות שנייה בתחתית אותו עמוד: הערה שנפתחת במילת הפתיחה («[מקור: …]») — engine/notes/series.js
+  K('fn2-enabled', 'bool', false, P.NOTES, 'chk-fn2', ['notes/series', 'core/pipeline', 'layout/footnote-budget', 'layout/dp-planner', 'core/materialize'], 'fx:fn2', { note: 'שתי מערכות הערות בתחתית העמוד: «מקורות» בנפרד מההערות, עם מספור, גופן וקו משלהן. פועל כשההערות בתחתית העמוד' }),
+  K('fn2-prefix', 'string', 'מקור:', P.NOTES, 'inp-fn2-prefix', ['notes/series'], 'fx:fn2-prefix', { note: 'הערה שנפתחת במילה זו שייכת למערכת השנייה. המילה אינה מודפסת' }),
+  K('fn2-marker-style', 'enum', 'decimal', P.NOTES, 'sel-fn2-marker', ['notes/series'], 'fx:fn2-marker', { enum: ['hebrew', 'hebrew-geresh', 'parenthesis', 'asterisk', 'decimal'], note: 'סימון המערכת השנייה; כדאי שיהיה שונה מהסימון של ההערות' }),
+  K('fn2-position', 'enum', 'below-notes', P.NOTES, 'sel-fn2-position', ['notes/series'], 'fx:fn2-position', { enum: ['below-notes', 'above-notes'], note: 'המערכת השנייה מתחת להערות או מעליהן' }),
+  K('fn2-run-on', 'bool', true, P.NOTES, 'chk-fn2-run-on', ['notes/series'], 'fx:fn2-run-on', { note: 'המערכת השנייה ברצף: כל מקור בהמשך לקודמו' }),
+  K('fn2-separator-rule', 'enum', 'regular', P.NOTES, 'sel-fn2-rule', ['core/materialize'], 'fx:fn2-rule', { enum: ['none', 'regular', 'circles', 'sparkle', 'star', 'diamond', 'symbols-circles', 'symbols-diamonds'], note: 'הקו שמעל המערכת השנייה' }),
+  K('fn2-font', 'font', '', P.NOTES, 'sel-fn2-font', ['layout/notes-model', 'core/materialize', 'output/export-api'], 'fx:fn2-font', { note: 'גופן המערכת השנייה; ריק = כמו ההערות' }),
   // **S75 (בקשה 1 — 12.11, הכרעת משתמש) · פורט המנוע המאוחד הושלם (29.11):**
   // body-first (ברירת המחדל, כהכרעת S75) — הגוף ממלא את אזור
   // הטקסט תמיד (פסקה נושאת-הערות אינה נדחקת לעמוד הבא
