@@ -71,7 +71,7 @@ function shaarBoxOf(pageOrType, settings) {
   // לציור מהספרייה יש מסגרת משלו, והטקסט מתחלק בתוכה במקום לשבת במיקומים של העיצוב המובנה
   const art = shaarArtOf(type, settings, pageOrType && pageOrType.template);
   const builtin = dflt;
-  if (art) dflt = { ...dflt, ...art.box, mode: type === 'shaar-main' ? 'between' : 'center' };
+  if (art) dflt = { ...dflt, ...art.box, mode: type === 'shaar-main' ? 'between' : type === 'shaar-sub' ? 'center' : 'even' };
   let saved = parseSavedShaarPositions(settings['shaar-box-positions']);
   const category = type === 'shaar-main' ? 'main' : type === 'shaar-sub' ? 'sub' : 'back';
   // מיקום שמור שזהה לעיצוב המובנה לא נבחר עבור הציור הזה
@@ -181,12 +181,13 @@ function buildShaarBlocks(page, settings, metadata) {
     const contact = settings['imud-book-back-contact'] || meta['פרטי קשר'] || '';
     const extra = settings['imud-book-back-extra'] || meta['פרטים נוספים'] || '';
     const imudProf = isImudProfile(settings);
-    const pushSection = (value, sizePt, yTop) => {
+    // joined = שורה שממשיכה את המקטע. במצב 'even' הרווחים נכנסים רק בין המקטעים
+    const pushSection = (value, sizePt, yTop, hasHeader) => {
       String(value).split('\n').map(l => l.trim()).filter(Boolean)
-        .forEach(l => B.push({ cls: 'back-shaar-text-line', text: l, sizePt, ...(imudProf && yTop != null ? { yTop } : {}) }));
+        .forEach((l, i) => B.push({ cls: 'back-shaar-text-line', text: l, sizePt, ...(i || hasHeader ? { joined: true } : {}), ...(imudProf && yTop != null ? { yTop } : {}) }));
     };
     if (copyright) B.push({ cls: 'back-shaar-copyright-header', text: 'כל הזכויות שמורות', sizePt: num(settings['shaar-back-header-size-pt'] ?? 13.5), bold: !imudProf, ...(imudProf ? { yTop: PT(191.8) } : {}) });
-    pushSection(copyright, num(settings['shaar-back-copyright-size-pt'] ?? 10), PT(216.4));
+    pushSection(copyright, num(settings['shaar-back-copyright-size-pt'] ?? 10), PT(216.4), true);
     pushSection(publisher, num(settings['shaar-back-publishing-size-pt'] ?? 11), PT(357.3));
     pushSection(contact, num(settings['shaar-back-contact-size-pt'] ?? 10), PT(500.9));
     pushSection(extra, num(settings['shaar-back-extra-size-pt'] ?? 9.5), PT(644.3));

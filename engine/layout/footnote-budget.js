@@ -93,10 +93,9 @@ function stampNoteMetrics(note, settings, measure) {
   return note;
 }
 
-/** המרחק מהקו המפריד עד ההערות (footnote-rule-gap-px); 0 כשאין קו. */
+/** הרווח שמעל ההערות (footnote-rule-gap-px): מהקו המפריד עד ההערות, וכשאין קו — מסוף הטקסט עד ההערות. */
 function noteRuleGapPx(settings) {
-  const rule = settings['footnote-separator-rule'];
-  return rule && rule !== 'none' ? Math.max(0, Number(settings['footnote-rule-gap-px']) || 0) : 0;
+  return Math.max(0, Number(settings['footnote-rule-gap-px']) || 0);
 }
 
 function laneWidth(settings) {

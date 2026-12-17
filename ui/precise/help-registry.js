@@ -1656,12 +1656,12 @@ const HELP = {
  },
  "footnote-rule-gap-px": {
   "he": {
-   "what": "המרחק בין קו ההפרדה לשורה הראשונה של ההערות.",
-   "body": "העמוד מוותר על הרווח רק כשבגללו שורה או הערה היו עוברות לעמוד הבא."
+   "what": "הרווח שמעל השורה הראשונה של ההערות.",
+   "body": "כשיש קו הפרדה הרווח הוא בין הקו להערות, וכשאין קו הוא בין הטקסט להערות. הוא נלקח מהמקום של הטקסט, ולכן ספר עם הרבה הערות עשוי להתארך מעט. העמוד מוותר עליו כשבגללו ההערה הייתה נחתכת, השורה שלה הייתה עוברת לעמוד הבא, או ששורה אחת הייתה נשארת לבדה בראש טור."
   },
   "en": {
-   "what": "Distance between the separator rule and the first note line.",
-   "body": "The page gives the gap up only when a line or a note would otherwise move to the next page."
+   "what": "Space above the first note line.",
+   "body": "With a separator rule the space is between the rule and the notes; without one it is between the text and the notes. It is taken from the space of the text, so a book with many notes may grow slightly. The page gives it up when the note would otherwise be cut, its line would move to the next page, or a single line would be left alone at the top of a column."
   }
  },
  "fn2-enabled": {
@@ -4551,7 +4551,7 @@ const EN_LABELS = {
  "fn-layout-mode": "Notes layout mode (block / continuous)",
  "footnote-run-on": "Run-on notes — next note continues the previous",
  "footnote-last-line": "Run-on notes — last line",
- "footnote-rule-gap-px": "Gap between the separator rule and the notes (px)",
+ "footnote-rule-gap-px": "Gap above the notes (px)",
  "band-balance": "Level the columns above a wide heading",
  "image-text-gap-px": "Gap between an image and the text beside it (px)",
  "toc-layout": "TOC — layout of the original style",

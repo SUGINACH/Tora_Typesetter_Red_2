@@ -1108,7 +1108,7 @@ const EN = {
   'תוכן מפורט — סגנון': "Detailed TOC — style",
   'תוכן מורחב — כל סימן עם תקציר': "Extended TOC — summaries",
   'הערות רציפות — השורה האחרונה': "Run-on notes — last line",
-  'רווח בין קו ההפרדה להערות (px)': "Gap between the separator rule and the notes (px)",
+  'רווח מעל ההערות (px)': "Gap above the notes (px)",
   'איזון הטורים שמעל כותרת רחבה': "Level the columns above a wide heading",
   'רווח בין תמונה לטקסט שלצידה (px)': "Gap between an image and the text beside it (px)",
   'תוכן עניינים — פריסת הסגנון המקורי': "TOC — layout of the original style",

@@ -1521,7 +1521,7 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
     const explicit = Number(settings['fn-bar-max-height-px']);
     let avail = Math.max(0, Math.min(caps.fullCapPx, usableH - maxUsed));
     if (Number.isFinite(explicit) && explicit > 0) avail = Math.min(avail, explicit);
-    // הערה שממילא נחתכת משאירה גם את הרווח שמתחת לקו; הערה שנכנסת בדיוק מוותרת עליו
+    // הערה שממילא נחתכת משאירה גם את הרווח שמעל ההערות; הערה שנכנסת בדיוק מוותרת עליו
     const ruleGap = noteRuleGapPx(settings);
     if (ruleGap && getFootnotesReservedHeight(page.footnotes, settings, measureFn) > avail + 0.01
       && avail - ruleGap >= bodyFirstStartsFloorPx(page.footnotes, settings, measureFn)) avail -= ruleGap;
@@ -1757,8 +1757,9 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
   /**
    * האם שורה בגובה needPx נכנסת כשגובה הטורים הוא cap. אם לא — שני הטורים מתמלאים מחדש
    * בגובה הזה: שורות עוברות מסוף הטור הראשון לראש השני, בתפר נקי אם יש כזה.
+   * cleanOnly: רק בתפר נקי, ואם אין — false והעמוד לא השתנה.
    */
-  function makeRoom(cap, needPx, startCol) {
+  function makeRoom(cap, needPx, startCol, cleanOnly) {
     const cols = cur.columns, h = (x) => (x.heightPx || 0) * (x.aqStretch || 1) + (x.gapBeforePx || 0);
     const within = (px) => px <= cap + CM.CAPACITY_EPS;
     const from = Math.max(startCol, flowCol);
@@ -1767,15 +1768,15 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
     const s0 = tailStartOf(cols[0]), s1 = tailStartOf(cols[1]), n0 = cols[0].length - s0;
     const seq = [...cols[0].slice(s0), ...cols[1].slice(s1)];
     const top0 = usedHeight(cols[0].slice(0, s0), cur), top1 = usedHeight(cols[1].slice(0, s1), cur);
-    let H0 = top0 + seq.slice(0, n0).reduce((a, x) => a + h(x), 0), H1 = top1 + seq.slice(n0).reduce((a, x) => a + h(x), 0), best = -1;
+    let H0 = top0 + seq.slice(0, n0).reduce((a, x) => a + h(x), 0), H1 = top1 + seq.slice(n0).reduce((a, x) => a + h(x), 0), best = -1, clean = false;
     for (let k = n0; k >= 0; k--) {
       if (k < n0) { H0 -= h(seq[k]); H1 += h(seq[k]); }
       if (!within(H1 - (seq[k] && seq[k].gapBeforePx || 0) + needPx)) break;
       if (!within(H0)) continue;
       if (best < 0) best = k;
-      if (CM.seamIsClean(seq, k) && CM.escortCleanBoundary(seq, k)) { best = k; break; }
+      if (CM.seamIsClean(seq, k) && CM.escortCleanBoundary(seq, k)) { best = k; clean = true; break; }
     }
-    if (best < 0) return false;
+    if (best < 0 || (cleanOnly && !clean)) return false;
     const low = seq.slice(best);
     if (low.length && low[0].gapBeforePx) low[0] = { ...low[0], gapBeforePx: 0 };
     cur.columns[0] = [...cols[0].slice(0, s0), ...seq.slice(0, best)];
@@ -1797,11 +1798,11 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
     const need = getFootnotesReservedHeight(page.footnotes, settings, measureFn), starts = Math.min(need, startsPx(page.footnotes));
     const want = Math.max(starts, Math.min(need, bodyFirstCaps(settings, usableHeightOf(page), lineH).relCapPx));
     if (starts <= maxBar + 0.5) {
-      // הרווח שמתחת לקו המפריד נשמר כל עוד אינו מעביר שורה או הערה לעמוד הבא
+      // הרווח שמעל ההערות נשמר, אלא אם בגללו ההערה נחתכת, שורת הסמן עוברת לעמוד הבא או שורה נשארת לבדה בראש טור
       const ruleGap = noteRuleGapPx(settings), bars = want > starts ? [Math.min(want, maxBar), starts] : [starts];
       for (const h of ruleGap ? bars.flatMap((b) => [b + ruleGap, b]) : bars) {
         const px = h + CM.CAPACITY_EPS; // הצבת שורה מתירה חריגה של EPS; בלי התוספת היא נלקחת משורת ההערה
-        if (makeRoom(base - px, needPx, startCol)) { page.fnHardPx = px; page.fnCarried = false; recomputeFnBudget(page); return true; }
+        if (makeRoom(base - px, needPx, startCol, ruleGap && !bars.includes(h))) { page.fnHardPx = px; page.fnCarried = false; recomputeFnBudget(page); return true; }
       }
     }
     if (snap.clean && !force) { uncommitNotes(page, snap); return false; }

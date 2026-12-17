@@ -400,7 +400,8 @@ function stampTocLayout(page, settings, measure, measureFor) {
 
 /**
  * הטבעת תוכן עמודי השער — בלוקים, שבירת שורות ברוחב התיבה, פריסה אנכית
- * ('between' — פיזור שווה; 'center' — מחסנית ממורכזת), גופן וצבע פר-בלוק.
+ * ('between' — פיזור שווה; 'center' — מחסנית ממורכזת; 'even' — רווח שווה מעל
+ * כל מקטע ומתחת לאחרון, כמו במיקומים המכוילים של השער האחורי), גופן וצבע פר-בלוק.
  * אותה גיאומטריה שהייתה נבנית בהקרנה — כעת פעם אחת בהטבעה. נשמר ב-page.shaarLayout.
  */
 function stampShaarLayout(page, settings, measure, measureFor) {
@@ -469,6 +470,11 @@ function stampShaarLayout(page, settings, measure, measureFor) {
     const total = blocks.reduce((a2, b2) => a2 + b2.h, 0);
     y = boxY + Math.max(0, (boxH - total) / 2);
     for (const bl of blocks) { placed.push({ ...bl, yTop: y }); y += bl.h; }
+  } else if (model.mode === 'even') {
+    const total = blocks.reduce((a2, b2) => a2 + b2.h, 0), parts = blocks.filter((bl) => !bl.joined).length;
+    const gap = Math.max(0, (boxH - total) / (parts + 1));
+    y = boxY;
+    for (const bl of blocks) { if (!bl.joined) y += gap; placed.push({ ...bl, yTop: y }); y += bl.h; }
   } else {
     // **Iteration-003 (legacy parity — מיקומים קבועים):** כל בלוק נעוץ
     // ב-yTop המכויל שלו; בלוק עם followGap לא עולה מעל תחתית הקודם+המרווח
