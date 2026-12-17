@@ -927,11 +927,11 @@ const HELP = {
  "siman-reset-on-part": {
   "he": {
    "what": "איפוס מונה הסימנים בתחילת כל חלק (H1).",
-   "body": "כשמאופשר — הסימנים נספרים ברצף לאורך הספר כולו; כשכבוי — כל חלק מתחיל את הסימנים מחדש (א, ב, ג בכל מסכת, כנהוג בש״ס)."
+   "body": "כשפעיל — כל חלק מתחיל את הסימנים מחדש (א, ב, ג); כשכבוי — הסימנים נספרים ברצף לאורך הספר כולו."
   },
   "en": {
    "what": "Reset the siman counter at every part (H1).",
-   "body": "Enabled — simanim run continuously through the whole book; disabled — each part restarts them (Alef, Bet, Gimel per tractate, as in the Talmud)."
+   "body": "On — each part restarts the simanim (Alef, Bet, Gimel); off — they run continuously through the whole book."
   }
  },
  "siman-font": {
@@ -1547,11 +1547,11 @@ const HELP = {
  "footnote-reset-policy": {
   "he": {
    "what": "מתי מונה ההערות מתאפס.",
-   "body": "«לפי פרק» (ברירת המחדל) — ההערות נספרות מחדש בכל H2; «לפי עמוד» — איפוס בכל עמוד (מספרים נמוכים תמיד); «רציף» — מונה אחד לכל הספר; «לפי חלק» — איפוס בכל H1."
+   "body": "ברירת המחדל — ההערות נספרות מחדש בכל חלק (H1), ולא בכל סימן; «בכל עמוד» — המספרים נשארים נמוכים; «מונה רציף» — מספור אחד לכל הספר."
   },
   "en": {
    "what": "When the note counter resets.",
-   "body": "“Per chapter” (the default) — notes renumber at every H2; “Per page” — reset on every page (always small numbers); “Continuous” — one counter for the whole book; “Per part” — reset at every H1."
+   "body": "By default notes renumber at every part (H1), not at every siman; “every page” keeps the numbers small; “continuous” uses one counter for the whole book."
   }
  },
  "footnote-columns": {
@@ -3912,8 +3912,8 @@ const OPT_HELP = {
   "en": "Inline — the note appears right after the marker (pamphlet style)."
  },
  "hebrew-geresh": {
-  "he": "אותיות עבריות בסוגריים (א).",
-  "en": "Hebrew letters in parentheses (Alef)."
+  "he": "אותיות עם גרש (א׳, י״א).",
+  "en": "Hebrew letters with geresh marks (א׳, י״א)."
  },
  "asterisk": {
   "he": "כוכביות — *, **, ***…",
@@ -3928,12 +3928,12 @@ const OPT_HELP = {
   "en": "Reset on every page."
  },
  "section": {
-  "he": "איפוס בכל פרק (H2).",
-  "en": "Reset on every chapter (H2)."
- },
- "part": {
   "he": "איפוס בכל חלק (H1).",
   "en": "Reset on every part (H1)."
+ },
+ "part": {
+  "he": "כמו «איפוס בכל חלק» — שתי האפשרויות עושות אותו דבר.",
+  "en": "Same as “Reset on every part” — the two options do the same thing."
  },
  "regular@footnote-separator-rule": {
   "he": "קו הפרדה רגיל מעל סרגל ההערות.",
@@ -4126,6 +4126,22 @@ const OPT_HELP = {
  "column": {
   "he": "לפי הטור — יישור כלפי טור ההערות.",
   "en": "Column — aligned toward the notes column."
+ },
+ "1@footnote-columns": {
+  "he": "טור אחד.",
+  "en": "One column."
+ },
+ "2@footnote-columns": {
+  "he": "שני טורים.",
+  "en": "Two columns."
+ },
+ "1@endnote-columns": {
+  "he": "טור אחד.",
+  "en": "One column."
+ },
+ "2@endnote-columns": {
+  "he": "שני טורים.",
+  "en": "Two columns."
  },
  "page-num": {
   "he": "מספר העמוד הנוכחי.",

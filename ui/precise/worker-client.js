@@ -191,7 +191,10 @@ class WorkerEngineClient {
     const { jobId, promise } = this._newPendingJob('assets');
     this.transport.post({ type: 'register-assets', jobId, collection, items });
     return promise.then((res) => {
-      this._registeredAssets.set(collection, items);
+      // העיצובים נרשמים אחד אחד, וה-Worker שומר את כולם. כך גם הרישום החוזר אחרי הפעלה מחדש.
+      const fresh = new Set(items.map((i) => i.id));
+      const before = this._registeredAssets.get(collection) || [];
+      this._registeredAssets.set(collection, before.filter((i) => !fresh.has(i.id)).concat(items));
       return res;
     });
   }

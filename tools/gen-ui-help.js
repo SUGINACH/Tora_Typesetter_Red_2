@@ -530,13 +530,13 @@ const OPT_HELP = {
   'endnotes': { he: 'הערות סיום — בסוף הספר (עמודי הערות ייעודיים).', en: 'Endnotes — at the end of the book (dedicated note pages).' },
   'inline': { he: 'בתוך הטקסט — ההערה מוצגת מיד אחרי הסמן (קונטרס).', en: 'Inline — the note appears right after the marker (pamphlet style).' },
   // footnote-marker-style
-  'hebrew-geresh': { he: 'אותיות עבריות בסוגריים (א).', en: 'Hebrew letters in parentheses (Alef).' },
+  'hebrew-geresh': { he: 'אותיות עם גרש (א׳, י״א).', en: 'Hebrew letters with geresh marks (א׳, י״א).' },
   'asterisk': { he: 'כוכביות — *, **, ***…', en: 'Asterisks — *, **, ***…' },
   // footnote-reset-policy
   'continuous@footnote-reset-policy': { he: 'מונה רציף — אין איפוס בכל הספר.', en: 'Continuous — the counter never resets.' },
   'page': { he: 'איפוס בכל עמוד.', en: 'Reset on every page.' },
-  'section': { he: 'איפוס בכל פרק (H2).', en: 'Reset on every chapter (H2).' },
-  'part': { he: 'איפוס בכל חלק (H1).', en: 'Reset on every part (H1).' },
+  'section': { he: 'איפוס בכל חלק (H1).', en: 'Reset on every part (H1).' },
+  'part': { he: 'כמו «איפוס בכל חלק» — שתי האפשרויות עושות אותו דבר.', en: 'Same as “Reset on every part” — the two options do the same thing.' },
   // footnote-separator-rule
   'regular@footnote-separator-rule': { he: 'קו הפרדה רגיל מעל סרגל ההערות.', en: 'A regular separator line above the note bar.' },
   'regular@fn2-separator-rule': { he: 'קו רגיל מעל המערכת השנייה.', en: 'A regular line above the second series.' },
@@ -604,6 +604,10 @@ const OPT_HELP = {
   // first-word-length
   '1': { he: 'מילה ראשונה אחת.', en: 'A single first word.' },
   '2': { he: 'שתי המילים הראשונות.', en: 'The first two words.' },
+  '1@footnote-columns': { he: 'טור אחד.', en: 'One column.' },
+  '2@footnote-columns': { he: 'שני טורים.', en: 'Two columns.' },
+  '1@endnote-columns': { he: 'טור אחד.', en: 'One column.' },
+  '2@endnote-columns': { he: 'שני טורים.', en: 'Two columns.' },
   // header sources — מקורות נוספים
   'page-num': { he: 'מספר העמוד הנוכחי.', en: 'The current page number.' },
   'first-word': { he: 'המילה הראשונה של הפרק (H2) הנוכחי.', en: 'The first word of the current chapter (H2).' },
@@ -844,8 +848,8 @@ const ID_HELP = {
     en: { what: 'Automatic “Siman” numbering above every H2.', body: 'As in the Talmud and the codifiers, each chapter carries a siman number (Alef, Bet, Gimel…) in an enlarged, ornamented setting. Reset, font, size and ornament are controlled by the siman settings below.' }
   },
   'siman-reset-on-part': {
-    he: { what: 'איפוס מונה הסימנים בתחילת כל חלק (H1).', body: 'כשמאופשר — הסימנים נספרים ברצף לאורך הספר כולו; כשכבוי — כל חלק מתחיל את הסימנים מחדש (א, ב, ג בכל מסכת, כנהוג בש״ס).' },
-    en: { what: 'Reset the siman counter at every part (H1).', body: 'Enabled — simanim run continuously through the whole book; disabled — each part restarts them (Alef, Bet, Gimel per tractate, as in the Talmud).' }
+    he: { what: 'איפוס מונה הסימנים בתחילת כל חלק (H1).', body: 'כשפעיל — כל חלק מתחיל את הסימנים מחדש (א, ב, ג); כשכבוי — הסימנים נספרים ברצף לאורך הספר כולו.' },
+    en: { what: 'Reset the siman counter at every part (H1).', body: 'On — each part restarts the simanim (Alef, Bet, Gimel); off — they run continuously through the whole book.' }
   },
   // ---- HEADERS ----
   'header-enabled': {
@@ -882,8 +886,8 @@ const ID_HELP = {
     en: { what: 'The note marker style in body and list.', body: '“Hebrew” (Alef, Bet, Gimel) is the convention in sacred books; “Hebrew-parenthesis” tones the marker down; “Asterisk” and “Decimal” suit academic projects.' }
   },
   'footnote-reset-policy': {
-    he: { what: 'מתי מונה ההערות מתאפס.', body: '«לפי פרק» (ברירת המחדל) — ההערות נספרות מחדש בכל H2; «לפי עמוד» — איפוס בכל עמוד (מספרים נמוכים תמיד); «רציף» — מונה אחד לכל הספר; «לפי חלק» — איפוס בכל H1.' },
-    en: { what: 'When the note counter resets.', body: '“Per chapter” (the default) — notes renumber at every H2; “Per page” — reset on every page (always small numbers); “Continuous” — one counter for the whole book; “Per part” — reset at every H1.' }
+    he: { what: 'מתי מונה ההערות מתאפס.', body: 'ברירת המחדל — ההערות נספרות מחדש בכל חלק (H1), ולא בכל סימן; «בכל עמוד» — המספרים נשארים נמוכים; «מונה רציף» — מספור אחד לכל הספר.' },
+    en: { what: 'When the note counter resets.', body: 'By default notes renumber at every part (H1), not at every siman; “every page” keeps the numbers small; “continuous” uses one counter for the whole book.' }
   },
   'footnote-columns': {
     he: { what: 'מספר הטורים בסרגל הערות השוליים.', body: 'טור אחד — קריא ופשוט; שני טורים — מאוורר יותר וחוסך גובה בעמודים עמוסי הערות (סגנון מקראות גדולות).' },

@@ -29,15 +29,16 @@ const { buildPreviewTab } = require('./preview-tab');
 const { createShaarBoxEditor } = require('./shaar-box-editor');
 const { buildTestingTab } = require('./testing-tab');
 const { buildProofTab } = require('./proof-tab'); // מצב הגהה
-const BOOK_KEYS = ['_proofAccepted', '_tocSummaries', '_tocSummaryDrafts', '_edition']; // מפתחות ששייכים לספר אחד ולא לעיצוב
+const { createSettingsStore, scopeOf, same } = require('../store/settings-store');
+const { createProfiles, createProfileStorage } = require('../store/profiles');
+const { attachSimpleSettings } = require('../simple');
+const { lexDocument } = require('../../engine/parser/dfa-lexer');
+const { BINDINGS } = require('./bindings.generated');
+const BOOK_KEYS = ['_proofAccepted', '_tocSummaries', '_tocSummaryDrafts', '_edition', '_profile']; // של ספר אחד: נמחקים כשנפתח ספר אחר ואינם נכנסים לתבנית
 const { buildEditGoal } = require('./edit-goal');
 const { WorkerEngineClient, RESTART_ERROR } = require('./worker-client');
 const { classifyChange, getDebounceMs } = require('./retypeset-policy'); // **D-186:** policyTable ירד — עזרת «מדיניות עדכון» נמחקה מהממשק
 const { receivePageModel } = require('./page-model-transport'); // **שלב 8 פרוסה 2 (§4.3):** קליטת PageModel מעבר לגבול ה-Worker
-// **D-10 / X-07 + X-09:** מקורות האמת של פרופיל האיזון ותבנית הכותרות — המנוע
-// (stageBounds/buildHeader) והמילוי בלוח קוראים מאותן טבלאות (אין עותק שני).
-const { SPEC_BOUNDS } = require('../../engine/layout/balancing');
-const { HEADER_PRESET_SOURCES } = require('../../engine/decoration/headers-builder');
 // **D-05 (U-9):** גופנים מקומיים — קבצים/מערכת ← IndexedDB ← רישום דו-צדדי; ללא רשת.
 const { createLocalFonts } = require('./local-fonts');
 const { createLiveChapters } = require('./live-chapter');
@@ -80,7 +81,12 @@ function readSavedSplitPct() {
 }
 
 function createApp(doc, opts = {}) {
-  const settings = getDefaultSettings();
+  const store = createSettingsStore({
+    defs: getSettingDefs(), initial: getDefaultSettings(),
+    locked: (def) => branchProfile === 'unified' && def.unifiedSupport === false
+  });
+  const settings = store.all(); // לקריאה בלבד: כל שינוי עובר דרך store
+  const profiles = createProfiles({ store, base: getDefaultSettings(), storage: opts.storage ? createProfileStorage(opts.storage) : null });
   // **ענף preview (engine/legacy-parity-preview-20261119):** הענף מוגדר כסביבת
   // המנוע המאוחד. מרגע הפיכת המאוחד למנוע היחיד (הסרת legacy) אין עוד דגל
   // dispatch — branchProfile נשאר לתצוגה/לשמירת הגדרות לא-מחוברות בלבד.
@@ -276,11 +282,10 @@ function createApp(doc, opts = {}) {
       pendingResetView = true;
       // הגדרות: מיזוג מלא דרך project-io כבר בוצע ב-Worker; כאן החלה ישירה
       // (settings שהתקבלו כבר merged+migrated — mergeWithDefaults רץ שם)
-      for (const k of BOOK_KEYS) delete settings[k]; // מה שנכתב לספר הקודם אינו עובר לספר שנפתח
-      for (const [k, v] of Object.entries(res.settings || {})) settings[k] = v;
-      if (res.theme && res.theme['theme-set-id'] != null) settings['theme-set-id'] = res.theme['theme-set-id'];
-      settingsPanel.refreshValues();
-      schedulePersistSettings();
+      const opened = { ...(res.settings || {}) };
+      if (res.theme && res.theme['theme-set-id'] != null) opened['theme-set-id'] = res.theme['theme-set-id'];
+      for (const k of BOOK_KEYS) if (!(k in opened)) opened[k] = undefined; // מה שנכתב לספר הקודם אינו עובר לספר שנפתח
+      store.load(opened, 'project');
       // הרחבות: תוצאת importExtensions מה-Worker — אותה צורה ש-importFromText
       // מזין ל-setBundle; אין קריאת קובץ שנייה.
       if (res.extensions && res.extensions.ok) {
@@ -293,7 +298,7 @@ function createApp(doc, opts = {}) {
       projectLocalFontRefs = projectLocalFontRefs.filter(r => r && !r.hash);
       let fontChanges = [];
       if (windowsRefs.length && opts.imudLibrary && opts.imudLibrary.systemFontRefs) {
-        await loadFontsForCurrentSettings();
+        await loadAssetsForCurrentSettings();
         const here = new Map(opts.imudLibrary.systemFontRefs(windowsRefs.map(r => r.family)).map(r => [r.family, r.hash]));
         fontChanges = windowsRefs.filter(r => here.get(r.family) !== r.hash).map(r => `«${r.family}»`);
       }
@@ -375,39 +380,18 @@ function createApp(doc, opts = {}) {
     if (!persist) return { restored: 0, skipped: [] };
     const diff = persist.load();
     if (!diff) return { restored: 0, skipped: [] };
-    const { getSettingDefs } = require('../../engine/core/settings-registry');
-    const defs = getSettingDefs();
-    const regKeys = new Set(defs.map(r => r.id));
-    const defById = new Map(defs.map(r => [r.id, r]));
-    let applied = 0;
-    const skipped = [];
-    const invalid = [];
-    for (const [k, v] of Object.entries(diff)) {
-      if (k.startsWith('_')) { settings[k] = v; applied++; continue; } // הרחבות/מצב פנימי
-      if (k === 'settings_version' || !regKeys.has(k)) { skipped.push(k); continue; }
-      // **T7.1:** חיטוי פר-מפתח — אותו כלל אימות כמו ייבוא תבנית (enum/min/max/סוג)
-      const def = defById.get(k);
-      let bad = false;
-      if (def) {
-        if (def.type === 'enum' && Array.isArray(def.enum) && !def.enum.includes(v)) bad = true;
-        else if (def.type === 'number') bad = !(typeof v === 'number' && Number.isFinite(v)
-          && (def.min == null || v >= def.min) && (def.max == null || v <= def.max));
-        else if (def.type === 'bool') bad = typeof v !== 'boolean';
-        else if (def.type === 'font' || def.type === 'string') bad = typeof v !== 'string';
-      }
-      if (bad) { invalid.push(k); skipped.push(k + ':invalid-value'); continue; }
-      settings[k] = v;
-      applied++;
-    }
+    const { rejected } = store.setMany(diff, 'restore');
+    const invalid = rejected.filter((r) => r.reason !== 'unregistered').map((r) => r.key);
+    const skipped = rejected.map((r) => (r.reason === 'unregistered' ? r.key : r.key + ':invalid-value'));
+    const applied = Object.keys(diff).length - rejected.length;
     if (invalid.length) {
       // גלוי, לא שקט: המשתמש יודע שערך שמור הושמט ולמה (פס המצב)
       status.setNotice(i18n.tF('הושמטו {n} ערכי הגדרות שמורים שאינם חוקיים עוד ({keys}) — יושמו ברירות המחדל.', { n: invalid.length, keys: invalid.slice(0, 3).join(', ') + (invalid.length > 3 ? i18n.t(' ועוד') : '') }));
     }
     if (applied) {
-      settingsPanel.refreshValues();
       // **פער 2 (S6.1):** הגדרה ששוחזרה עשויה לדרוש גופן שטרם נטען (למשל החלפת
       // גוף הספר) — טעינה ברקע; כישלון אינו חוסם (fallback מערכת, מתועד).
-      loadFontsForCurrentSettings().catch(() => { /* fallback מערכת — מתועד */ });
+      loadAssetsForCurrentSettings().catch(() => { /* fallback מערכת — מתועד */ });
       if (result) markHeavyDirty('הגדרות שמורות הוחלו — נדרש עימוד (⚡)');
     }
     return { restored: applied, skipped, invalid };
@@ -459,13 +443,11 @@ function createApp(doc, opts = {}) {
       ai: opts.summaryAi || null,
       read: () => ({ saved: { ...readSummaries(settings) }, drafts: parseJson(settings._tocSummaryDrafts, {}), print: settings['toc-extended-enabled'] === true }),
       write: (saved, drafts) => {
-        const before = settings._tocSummaries || '';
-        if (Object.keys(saved).length) settings._tocSummaries = JSON.stringify(saved); else delete settings._tocSummaries;
-        if (Object.keys(drafts).length) settings._tocSummaryDrafts = JSON.stringify(drafts); else delete settings._tocSummaryDrafts;
-        schedulePersistSettings();
-        if (settings['toc-extended-enabled'] === true && before !== (settings._tocSummaries || '')) markHeavyDirty('תקציר אושר או השתנה');
+        const json = (o) => (Object.keys(o).length ? JSON.stringify(o) : undefined);
+        const { changes } = store.setMany({ _tocSummaries: json(saved), _tocSummaryDrafts: json(drafts) }, 'book');
+        if (settings['toc-extended-enabled'] === true && changes._tocSummaries) markHeavyDirty('תקציר אושר או השתנה');
       },
-      setPrint: (on) => { onSettingChanged('toc-extended-enabled', on); settingsPanel.refreshValues(); }
+      setPrint: (on) => store.set('toc-extended-enabled', on)
     },
     onJumpToPage: (pageIndex) => { switchTab('preview'); preview.scrollToPage(pageIndex); },
     // **פער 1 (S6.1):** מסמכי בדיקה — הזרקה דרך פעולת מסמך מפורשת (F-06)
@@ -519,8 +501,8 @@ function createApp(doc, opts = {}) {
 
   const settingsPanel = buildSettingsTab(doc, {
     getSettings: () => settings,
-    onSettingChanged: (key, value) => onSettingChanged(key, value),
-    onResetField: (key) => onResetField(key),
+    onSettingChanged,
+    onResetField,
     onSaveTemplate: () => opts.onSaveTemplate && opts.onSaveTemplate(saveTemplateJson()),
     onLoadTemplate: () => opts.onLoadTemplate && opts.onLoadTemplate(),
     onOpenBuilder: () => opts.onOpenBuilder && opts.onOpenBuilder(),
@@ -540,30 +522,38 @@ function createApp(doc, opts = {}) {
     onNotice: (msg) => status.setNotice(msg),
     onApplyLegacyDefaults: (imported) => applyLegacyDefaults(imported, { source: 'panel' })
   });
+  // סרגל הפרופיל והממשק הפשוט, באותה לשונית
+  const withFilled = (keys) => keys.flatMap((k) => [k, ...store.filledBy(k)]);
+  const simple = attachSimpleSettings(doc, {
+    settingsRoot: settingsPanel.root, storage: opts.storage || null, profiles,
+    onApply: applyProfile, onEdit: editProfiles, confirmAction: opts.confirmAction,
+    getSettings: () => settings,
+    getBaseline: () => ({ ...getDefaultSettings(), ...profiles.values() }),
+    getTextMeta: () => lexDocument(editor.getText().slice(0, 4000)).metadata,
+    onChange: (keys, value) => (keys.length === 1 ? store.set(keys[0], value) : store.setMany(Object.fromEntries(keys.map((k) => [k, value])), 'user')),
+    onReset: (keys) => {
+      const base = { ...getDefaultSettings(), ...profiles.values() };
+      store.setMany(Object.fromEntries(withFilled(keys).map((k) => [k, base[k]])), 'user');
+    },
+    previewFont: opts.imudLibrary && opts.imudLibrary.previewFont,
+    onMore: (group) => settingsPanel.openGroup(group)
+  });
 
   /** טעינת כל הגופנים שההגדרות הנוכחיות דורשות — גם מחסניות (loadFontStack פותר
    * מול הקטלוג). מקור יחיד לשני הצרכנים: applyLegacyDefaults ושחזור ההגדרות
    * השמורות (פער 2 — הגדרה ששוחזרה עשויה לדרוש גופן שטרם נטען). */
-  const FONT_SETTING_KEYS = [
-    'body-font', 'first-word-font', 'dh-font', 'f-note-body-font',
-    // **Iteration-006 (RC-M3 — השלמת מפתחות גופן שלא נטענו):** שלושה מפתחות
-    // גופן מההגדרות לא היו ברשימה — הגופן שלהם לעולם לא נרשם ב-Worker ⇒ המדידה
-    // נפלה בשקיפות לקירוב הטבלה בעוד הרינדור השתמש במחסנית אחרת (measure≠render).
-    // ההוכחה החיה: גוף ההקדמה (heading-0-body-font='Frank Ruhl Libre') —
-    // נמדד בטבלה ורונדר ב-Guttman ⇒ רווחי דיו 4–15px ב-19 שורות הקדמה
-    // (אודיט p42/p411). גם ביאורי-הצד וכותרת הערות-הסיום נפגעו באותו דפוס.
-    'heading-0-body-font', 's-note-body-font', 'endnote-title-font',
-    // **S75 (בקשה 2):** גופן הגיליון — ברירת המחדל החדשה 'ליבורנה מודגש' חייבת
-    // להיטען (FontFace לתצוגה + registerFont למדידה/ייצוא) כשאר גופני ההגדרות.
-    'page-num-font',
-    ...Array.from({ length: 8 }, (_, i) => `heading-${i}-font`),
-    'shaar-title-font', 'shaar-subtitle-font', 'shaar-desc-font', 'shaar-sections-font',
-    'shaar-author-font', 'shaar-year-font', 'shaar-back-text-font'
-  ];
-  for (const side of ['recto', 'verso']) {
-    for (const pos of ['right', 'center', 'left']) FONT_SETTING_KEYS.push(`header-${side}-${pos}-font`);
-  }
-  async function loadFontsForCurrentSettings() {
+  // כל הגדרת גופן שברישום. רשימה ידנית החסירה את גופני הסימן, התוכן, המפתחות וההערות השניות,
+  // והם נמדדו בגופן אחר אחרי פתיחה מחדש.
+  const FONT_SETTING_KEYS = getSettingDefs().filter((d) => d.type === 'font').map((d) => d.id);
+  const DESIGN_REF = /^imud:([^:]+):(.+)$/;
+  /** הגופנים והעיצובים שההגדרות הנוכחיות צריכות: אחרי פתיחת ספר, שחזור או פרופיל איש לא בחר אותם ברשימה. */
+  async function loadAssetsForCurrentSettings() {
+    if (opts.imudLibrary && typeof opts.imudLibrary.ensureDesign === 'function') {
+      for (const v of new Set(Object.values(settings))) {
+        const ref = typeof v === 'string' && DESIGN_REF.exec(v);
+        if (ref) try { await opts.imudLibrary.ensureDesign(ref[1], ref[2]); } catch (e) { /* התצוגה מדווחת על עיצוב שלא נמצא */ }
+      }
+    }
     if (!opts.imudLibrary || typeof opts.imudLibrary.loadFontStack !== 'function') return;
     const seen = new Set();
     for (const k of FONT_SETTING_KEYS) {
@@ -587,7 +577,8 @@ function createApp(doc, opts = {}) {
     // את הגדרותיו בברירות העלייה — נלכד רק בסיס האתחול ונטענים גופני הפרויקט.
     if (opts2.source === 'boot' && userOpenedProject) {
       if (settingsBaseline == null) settingsBaseline = { ...getDefaultSettings(), ...(imported || {}) };
-      await loadFontsForCurrentSettings();
+      loadProfileBase();
+      await loadAssetsForCurrentSettings();
       return { applied: false, reason: 'project-already-opened' };
     }
     // **F-07 (AC-X8 — «השינוי מוצהר לפני שהוא קורה»):** החלפת ערכת סגנון / ברירות
@@ -595,23 +586,19 @@ function createApp(doc, opts = {}) {
     // האתחול) ושהערכה תחליף — נמנות לפני ההחלה, ונדרש אישור (opts.confirmAction;
     // בדפדפן window.confirm). ביטול ⇒ שום הגדרה לא משתנה. בעלייה אין שאלה.
     if (opts2.source !== 'boot' && settingsBaseline && typeof opts.confirmAction === 'function') {
-      const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+      const before = { ...settingsBaseline, ...profiles.values() }; // מה שהפרופיל קבע אינו שינוי של המשתמש
       const own = Object.keys(imported || {}).filter(k => !k.startsWith('_')
-        && !same(settings[k], settingsBaseline[k]) && !same(imported[k], settings[k]));
+        && !same(settings[k], before[k]) && !same(imported[k], settings[k]));
       if (own.length) {
-        const { BINDINGS } = require('./bindings.generated');
-        const labelOf = (k) => { const b = BINDINGS.find(x => x.id === k); return b && b.labelHe ? b.labelHe : k; };
-        const names = own.slice(0, 6).map(labelOf).join(', ') + (own.length > 6 ? ` + ' ' + i18n.tF('ועוד {n}', { n: own.length - 6 })` : '');
-        const ok = opts.confirmAction(i18n.tF('החלת הערכה תחליף {what} בעצמך: {names}.\nלהמשיך?', { what: own.length === 1 ? i18n.t('הגדרה אחת ששינית') : i18n.tF('{n} הגדרות ששינית', { n: own.length }), names }));
+        const ok = opts.confirmAction(i18n.tF('החלת הערכה תחליף {what} בעצמך: {names}.\nלהמשיך?', { what: own.length === 1 ? i18n.t('הגדרה אחת ששינית') : i18n.tF('{n} הגדרות ששינית', { n: own.length }), names: namesOf(own) }));
         if (!ok) {
           status.setNotice(i18n.t('החלת הערכה בוטלה — ההגדרות לא שונו.'));
           return { applied: false };
         }
       }
     }
-    Object.assign(settings, imported);
-    settingsPanel.refreshValues();
-    await loadFontsForCurrentSettings();
+    store.setMany(imported || {}, opts2.source === 'boot' ? 'boot' : 'style-set');
+    await loadAssetsForCurrentSettings();
     const wantRetypeset = opts2.retypeset !== undefined ? opts2.retypeset : true;
     if (wantRetypeset) onExplicitRetypeset();
     // **S5.2 (4):** מרוץ אתחול: החלה עם {retypeset:false} כשכבר קיימת תוצאה
@@ -621,10 +608,13 @@ function createApp(doc, opts = {}) {
     // **פער 2 (S6.1):** boot ⇒ בסיס ההפרש (ברירות המחדל הן נקודת האפס);
     // panel ⇒ בחירת ערכת/ברירות היא פעולה מפורשת — שמירה מיידית (SRS §17.1
     // "preset toggles"; בלי debounce — המשתמש לחץ והלך).
-    if (opts2.source === 'boot') { if (settingsBaseline == null) captureSettingsBaseline(); }
+    if (opts2.source === 'boot') { if (settingsBaseline == null) captureSettingsBaseline(); loadProfileBase(); }
     else persistSettingsNow();
     return { applied: true };
   }
+
+  const namesOf = (keys) => keys.slice(0, 6).map((k) => i18n.t((BINDINGS.find((b) => b.id === k) || { labelHe: k }).labelHe)).join(', ')
+    + (keys.length > 6 ? ' ' + i18n.tF('ועוד {n}', { n: keys.length - 6 }) : '');
 
   // **S11:** סקציית הרחבות מסמך — בתחתית לשונית ההגדרות (מנותק מ־12 פאנלי הרישום).
   // שינוי הרחבות = כבד (F-06): אין עימוד אוטומטי — ⚡ בלבד.
@@ -634,18 +624,15 @@ function createApp(doc, opts = {}) {
   let extensionsHadBundle = false;
   const extensions = buildExtensionsPanel(doc, {
     onBundleChange: (bundle) => {
-      if (bundle && bundle.styles.length) {
-        settings._customStyles = JSON.stringify(bundle.styles.map(s => ({
+      store.setMany({
+        _customStyles: bundle && bundle.styles.length ? JSON.stringify(bundle.styles.map(s => ({
           id: s.id, name: s.name, trigger: s.trigger, layoutMode: s.layoutMode,
           style: s.style, counter: s.counter, linkedOrnaments: s.linkedOrnaments
-        })));
-      } else delete settings._customStyles;
-      if (bundle && bundle.pages.length) {
-        settings._customPages = JSON.stringify({ pages: bundle.pages });
-      } else delete settings._customPages;
+        }))) : undefined,
+        _customPages: bundle && bundle.pages.length ? JSON.stringify({ pages: bundle.pages }) : undefined
+      }, 'extensions'); // **פער 2 (S6.1):** הרחבות הן חלק מההגדרות — נשמרות גם כן
       if (bundle) { extensionsHadBundle = true; markHeavyDirty('הרחבות השתנו'); }
       else if (extensionsHadBundle) { extensionsHadBundle = false; markHeavyDirty('הרחבות הוסרו'); }
-      schedulePersistSettings(); // **פער 2 (S6.1):** הרחבות הן חלק מההגדרות — נשמרות גם כן
     },
     onRequestImport: () => opts.onRequestExtensionsImport && opts.onRequestExtensionsImport(),
     onExport: () => opts.onSaveExtensions && opts.onSaveExtensions(extensions.exportText()),
@@ -669,7 +656,7 @@ function createApp(doc, opts = {}) {
     getPage: (i) => (pageModelObj && pageModelObj.pages && pageModelObj.pages[i]) || null,
     getPipelinePage: (i) => (result && result.pages && result.pages[i]) || null,
     getPositions: () => String(settings['shaar-box-positions'] || ''),
-    onCommit: (json) => { onSettingChanged('shaar-box-positions', json); settingsPanel.refreshValues(); /* הפקד מציג את המיקומים שבוצעו */ },
+    onCommit: (json) => store.set('shaar-box-positions', json),
     onNotice: (msg) => status.setNotice(msg)
   });
   const preview = buildPreviewTab(doc, {
@@ -742,8 +729,7 @@ function createApp(doc, opts = {}) {
       try { const a = JSON.parse(settings._proofAccepted || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
     },
     setAccepted: (keys) => {
-      if (keys.length) settings._proofAccepted = JSON.stringify(keys); else delete settings._proofAccepted;
-      schedulePersistSettings();
+      store.setMany({ _proofAccepted: keys.length ? JSON.stringify(keys) : undefined }, 'book');
     },
     onGoto: (start, end) => { switchTab('editor'); editor.selectRange(start, end); },
     onReplaceText: (next, message) => {
@@ -762,10 +748,10 @@ function createApp(doc, opts = {}) {
       pageLabel: (i) => { const p = canonicalPages()[i]; return String((p && (p.folioDisplay || p.pageNumber)) || i + 1); },
       onPage: (i) => { onActivatePage(i); preview.scrollToPage(i); },
       getAbbreviations: proofAbbreviations,
-      setAbbreviations: (a) => { settings._proofAbbreviations = JSON.stringify(a); schedulePersistSettings(); },
+      setAbbreviations: (a) => store.setMany({ _proofAbbreviations: JSON.stringify(a) }, 'book'),
       getModel: () => pageModelObj,
       getEdition: () => parseJson(settings._edition, null),
-      setEdition: (s) => { settings._edition = JSON.stringify(s); schedulePersistSettings(); }
+      setEdition: (s) => store.setMany({ _edition: JSON.stringify(s) }, 'book')
     }
   });
   function parseJson(s, fallback) { try { const o = JSON.parse(s || ''); return o && typeof o === 'object' ? o : fallback; } catch (e) { return fallback; } }
@@ -773,7 +759,7 @@ function createApp(doc, opts = {}) {
   function syncSummaries() {
     if (settings['toc-extended-enabled'] !== true || !settings._tocSummaries) return 0;
     const r = reconcile(sectionsOf(text), readSummaries(settings));
-    if (r.moved) { settings._tocSummaries = JSON.stringify(r.saved); schedulePersistSettings(); }
+    if (r.moved) store.setMany({ _tocSummaries: JSON.stringify(r.saved) }, 'book');
     return r.changed.length + r.lost.length;
   }
   /** רשימת ראשי התיבות להצעות ההגהה. כבויה עד שהכותב עבר עליה והפעיל אותה. */
@@ -1006,6 +992,7 @@ function createApp(doc, opts = {}) {
     }
     for (const [bid, b] of tabBtns) b.setAttribute('aria-selected', bid === id ? 'true' : 'false');
     if (id === 'proof') proof.refresh();
+    if (id === 'settings') simple.refresh(); // פרטי הספר שבראש הטקסט אולי השתנו
   }
 
   // **D-185:** החלה ראשונית של צורת הלוח מההגדרה השמורה (אקורדיון/כרטיסיות/חלון)
@@ -1036,7 +1023,7 @@ function createApp(doc, opts = {}) {
     // שומרת תגובתיות גם אם מקור גופן נתקע (אז הנפילה לטבלה — המתנהגות
     // המתועדת). גופן חיצוני/חסר — catch מתועד, לא חסימה.
     Promise.race([
-      loadFontsForCurrentSettings().catch(() => { /* fallback מערכת — מתועד */ }),
+      loadAssetsForCurrentSettings().catch(() => { /* fallback מערכת — מתועד */ }),
       new Promise((resolve) => setTimeout(resolve, 12000))
     ]).then(() => {
       const started = perf.now();
@@ -1241,83 +1228,97 @@ function createApp(doc, opts = {}) {
 
   // ================= מדיניות שינויי הגדרות (D-64) =================
 
-  function onSettingChanged(key, value) {
-    const definition = findKey(key);
-    if (branchProfile === 'unified' && definition && definition.unifiedSupport === false) {
-      settingsPanel.refreshValues();
-      status.setNotice(i18n.tF('ההגדרה «{key}» עדיין אינה מחוברת למודל המאוחד; השינוי לא הוחל ולא ישנה את הפלט.', { key: key }));
-      return;
+  /** שינוי של המשתמש בהגדרה אחת, מכל ממשק. */
+  function onSettingChanged(key, value) { store.set(key, value); }
+
+  store.subscribe((e) => {
+    const touched = e.keys.concat(e.rejected.map((r) => r.key)); // ערך שנדחה: הפקד חוזר לערך שבתוקף
+    settingsPanel.refreshValues(touched);
+    simple.refresh(touched);
+    if (e.source === 'user') onUserChange(e);
+    if (e.keys.length) schedulePersistSettings(); // **פער 2 (S6.1):** כל שינוי הגדרה נשמר (SRS §17.1)
+  });
+
+  /** מה קורה אחרי בחירה בפקד: טעינת גופן או שערים, ואז ציור מחדש (קל) או סימון ⚡ (כבד). */
+  function onUserChange({ keys, changes, rejected }) {
+    for (const { key, reason } of rejected) {
+      status.setNotice(reason === 'locked'
+        ? i18n.tF('ההגדרה «{key}» עדיין אינה מחוברת למודל המאוחד; השינוי לא הוחל ולא ישנה את הפלט.', { key })
+        : i18n.tF('הערך אינו חוקי להגדרה «{name}», ולכן היא לא השתנתה.', { name: namesOf([key]) }));
     }
-    const prevValue = settings[key];
-    settings[key] = value;
-    // **F-07b (ערכת שערים — אושר לתיקון 02.12):** בחירת ערכה בלוח לא השפיעה כלל
-    // (העלייה טענה תמיד את ברירת המחדל 40). כעת הערכה מוחלת מיד — שלושת השערים.
-    if (key === 'imud-theme-set' && Number(value) !== Number(prevValue)) {
-      applyThemeSetChange(prevValue, value).catch(() => { /* הודעה בתוך הפונקציה */ });
-    }
-    // **D-05 — גופן מקומי:** הגדרת גופן שמשפחתה מקומית נטענת מ-IndexedDB
-    // (רישום דו-צדדי מיד — מדידה אמיתית לפני העימוד, D-119); אין פנייה לספרייה.
-    const isLocalFontValue = /-(font)$/.test(key) && value && localFonts.has(value);
-    if (isLocalFontValue) {
-      localFonts.ensureRegistered(value).catch(() => { /* נדווח בהודעה */ });
+    if (!keys.length) return;
+    // **F-07b (ערכת שערים — אושר לתיקון 02.12):** הערכה מוחלת מיד — שלושת השערים.
+    if (changes['imud-theme-set']) {
+      applyThemeSetChange(changes['imud-theme-set'].from, changes['imud-theme-set'].to).catch(() => { /* הודעה בתוך הפונקציה */ });
     }
     // **D-03 — מתג העורך (ממשק בלבד):** הפעלה/כיבוי מיידי של שכבת-העל — בלי
     // עימוד (המפתח אינו נצרך במנוע; ההחלה הכבדה של הרישום היא טכנית בלבד).
-    if (key === 'enable-shaar-box-editor') {
-      shaarBoxEditor.setEnabled(value !== false);
-    }
-    // **D-10 / X-07 — פרופיל איזון (balance-profile):** המנוע קורא את הפרופיל
-    // עצמו (stageBounds ב-balancing); המילוי כאן הוא כנות ממשק — המחוונים
-    // מציגים את הערכים שבתוקף (spec-85-120 ממלא את טווחי המפרט; current
-    // מחזיר את ברירות המחדל; custom אינו נוגע — הערכים הידניים נשארים).
-    if (key === 'balance-profile') {
-      if (value === 'spec-85-120' || value === 'current') {
-        for (const stage of ['word-spacing', 'letter-spacing', 'heading-spacing']) {
-          const bounds = value === 'spec-85-120'
-            ? SPEC_BOUNDS[stage]
-            : [findKey(`aq-${stage}-min`).default, findKey(`aq-${stage}-max`).default];
-          settings[`aq-${stage}-min`] = bounds[0];
-          settings[`aq-${stage}-max`] = bounds[1];
-        }
-        settingsPanel.refreshValues();
-      }
-    }
-    // **D-10 / X-09 — תבנית כותרות עליונות (header-preset):** המנוע קורא את
-    // התבנית (buildHeader); המילוי מסנכרן את בוררי המקורות בלוח — two-headings
-    // לפי המפה הקנונית, split-title לברירות המחדל, custom אינו נוגע.
-    if (key === 'header-preset') {
-      if (value === 'two-headings' || value === 'split-title') {
-        const two = value === 'two-headings';
-        for (const side of ['recto', 'verso']) {
-          for (const pos of ['right', 'center', 'left']) {
-            const id = `header-${side}-${pos}-source`;
-            settings[id] = two
-              ? HEADER_PRESET_SOURCES.twoHeadings[pos]
-              : findKey(id).default;
-          }
-        }
-        settingsPanel.refreshValues();
-      }
-    }
+    if (changes['enable-shaar-box-editor']) shaarBoxEditor.setEnabled(changes['enable-shaar-box-editor'].to !== false);
+    for (const family of new Set(keys.filter((k) => FONT_SETTING_KEYS.includes(k)).map((k) => changes[k].to))) loadChosenFont(family);
+    const heavy = keys.filter((k) => classifyChange(k) !== 'light');
+    if (heavy.length < keys.length) scheduleLightRefresh();
+    if (heavy.length) { markHeavyDirty(); heavy.forEach(scheduleApplyRefresh); }
+  }
+
+  function loadChosenFont(value) {
+    if (!value) return;
+    // **D-05 — גופן מקומי:** הגדרת גופן שמשפחתה מקומית נטענת מ-IndexedDB
+    // (רישום דו-צדדי מיד — מדידה אמיתית לפני העימוד, D-119); אין פנייה לספרייה.
+    if (localFonts.has(value)) { localFonts.ensureRegistered(value).catch(() => { /* נדווח בהודעה */ }); return; }
     // **03.11 (EXT-14):** בחירת גופן מהספרייה — טעינה חיה (FontFace לתצוגה +
     // registerFont במנוע למדידת font-metrics ולייצוא PDF). כישלון טעינה אינו
     // חוסם: המערכת נופלת לגופן המערכת (מתועד בהודעה).
     // **EXT-14 (05.11):** הודעה מדויקת לפי סיווג האמת — משפחה מהקטלוג המורחב
     // (קובץ WOFF2 במקור, לא מוטמע) מדווחת בשמה הנכון; לא כל "מחוץ לספרייה".
-    if (/-(font)$/.test(key) && value && opts.imudLibrary && !isLocalFontValue) {
-      const fontSt = typeof opts.imudLibrary.fontStatus === 'function' ? opts.imudLibrary.fontStatus(value) : null;
-      opts.imudLibrary.loadFont(value).then((buf) => {
-        if (!buf) {
-          const msg = fontSt === 'extended-catalog'
-            ? i18n.tF('הגופן «{value}» מהקטלוג המורחב של המקור — קובץ הגופן (WOFF2) אינו מוטמע בריפו; נעשה שימוש בגופן מערכת.', { value: value })
-            : i18n.tF('הגופן «{value}» אינו בספרייה המוטמעת — נעשה שימוש בגופן חלופי.', { value: value });
-          status.setNotice(msg);
-        }
-      }).catch(() => { /* כבר דווח בהודעה */ });
+    if (!opts.imudLibrary) return;
+    const fontSt = typeof opts.imudLibrary.fontStatus === 'function' ? opts.imudLibrary.fontStatus(value) : null;
+    opts.imudLibrary.loadFont(value).then((buf) => {
+      if (!buf) {
+        const msg = fontSt === 'extended-catalog'
+          ? i18n.tF('הגופן «{value}» מהקטלוג המורחב של המקור — קובץ הגופן (WOFF2) אינו מוטמע בריפו; נעשה שימוש בגופן מערכת.', { value: value })
+          : i18n.tF('הגופן «{value}» אינו בספרייה המוטמעת — נעשה שימוש בגופן חלופי.', { value: value });
+        status.setNotice(msg);
+      }
+    }).catch(() => { /* כבר דווח בהודעה */ });
+  }
+
+  // ================= פרופילים =================
+
+  /** ברירת המחדל של RED כוללת את שערי הערכה שברישום, גם כשהמשתמש עלה עם ערכה אחרת. */
+  async function loadProfileBase() {
+    const defaults = getDefaultSettings(), n = Number(defaults['imud-theme-set']);
+    const lib = opts.imudLibrary;
+    if (!lib || typeof lib.ensureThemeSet !== 'function') return;
+    try { profiles.setBase({ ...defaults, ...(await lib.ensureThemeSet(n)) }); } catch (e) { return; /* בלי ספריית השערים הבסיס הוא הרישום לבדו */ }
+    simple.refresh();
+  }
+
+  /** טעינת פרופיל. שינויים שלא נשמרו בפרופיל מוצהרים לפני שהם מוחלפים (F-07). */
+  async function applyProfile(id) {
+    const { replaces } = profiles.plan(id), { name } = profiles.list().find((p) => p.id === id);
+    if (replaces.length && typeof opts.confirmAction === 'function'
+      && !opts.confirmAction(i18n.tF('הגדרות ששינית ואינן שמורות בפרופיל יוחלפו: {names}.\nלטעון את «{name}»?', { names: namesOf(replaces), name: i18n.t(name) }))) {
+      simple.refresh();
+      return false;
     }
-    if (classifyChange(key) === 'light') scheduleLightRefresh();
-    else { markHeavyDirty(); scheduleApplyRefresh(key); }
-    schedulePersistSettings(); // **פער 2 (S6.1):** כל שינוי הגדרה נשמר (SRS §17.1)
+    const { keys } = profiles.apply(id);
+    const design = keys.filter((k) => k !== '_profile');
+    if (design.length) { if (result) markHeavyDirty(); design.forEach(scheduleApplyRefresh); }
+    status.setNotice(design.length
+      ? i18n.tF('נטען הפרופיל «{name}»: {n} הגדרות השתנו. ⚡ לעימוד.', { name: i18n.t(name), n: design.length })
+      : i18n.tF('נטען הפרופיל «{name}».', { name: i18n.t(name) }));
+    await loadAssetsForCurrentSettings();
+    return true;
+  }
+
+  /** שמירה, עדכון, שינוי שם ומחיקה. כשל מדווח, ואז הרשימה נשארת כמו שהייתה. */
+  function editProfiles(change, done) {
+    try { change(); status.setNotice(done); } catch (e) {
+      status.setNotice(i18n.tF('רשימת הפרופילים לא נשמרה: {err}', { err: e && e.message ? e.message : String(e) }));
+      return false;
+    }
+    simple.refresh();
+    return true;
   }
 
   /**
@@ -1350,18 +1351,14 @@ function createApp(doc, opts = {}) {
     if (own.length && typeof opts.confirmAction === 'function') {
       const ok = opts.confirmAction(`החלפת ערכת השערים תחליף ${own.length === 1 ? 'עיצוב שער שבחרת' : `${own.length} עיצובי שער שבחרת`} בעצמך: ${own.map(k => ROLE_HE[k]).join(', ')}.\nלהמשיך?`);
       if (!ok) {
-        settings['imud-theme-set'] = prevValue;
-        settingsPanel.refreshValues();
-        schedulePersistSettings();
+        store.setMany({ 'imud-theme-set': prevValue }, 'theme-set');
         status.setNotice(i18n.t('החלפת ערכת השערים בוטלה — השערים לא שונו.'));
         return;
       }
     }
-    Object.assign(settings, updates);
-    settingsPanel.refreshValues();
+    store.setMany(updates, 'theme-set');
     markHeavyDirty();
     scheduleApplyRefresh('imud-shaar-main');
-    schedulePersistSettings();
     const missing = n > 0 ? ROLE_KEYS.filter(k => !next[k]).map(k => ROLE_HE[k]) : [];
     status.setNotice(n > 0
       ? i18n.tF('ערכת השערים {n} הוחלה{note}. ⚡ לעימוד.', { n, note: missing.length === ROLE_KEYS.length ? i18n.t(' — אך לא נמצאו בה עיצובים (השערים בלי רקע)') : (missing.length ? i18n.tF(' (בערכה אין: {list})', { list: missing.join(', ') }) : '') })
@@ -1418,10 +1415,7 @@ function createApp(doc, opts = {}) {
   }
 
   function onResetField(key) {
-    const row = findKey(key);
-    if (!row) return;
-    onSettingChanged(key, row.default); // מסלול המדיניות הרגיל (קל/כבד)
-    settingsPanel.refreshValues();
+    if (findKey(key)) store.set(key, store.defaultOf(key)); // מסלול המדיניות הרגיל (קל/כבד)
   }
 
   // ================= S11: ייבוא DOCX + החלת המלצות =================
@@ -1834,8 +1828,8 @@ function createApp(doc, opts = {}) {
   // ================= תבניות (REQ-UI-07) =================
 
   function saveTemplateJson() {
-    const own = { ...settings };
-    for (const k of BOOK_KEYS) delete own[k]; // תבנית היא עיצוב, בלי תוכן של ספר
+    // תבנית היא עיצוב, בלי תוכן של ספר: שם הספר והמחבר, תקצירים, סימוני הגהה
+    const own = Object.fromEntries(Object.entries(settings).filter(([k]) => scopeOf(k) !== 'book'));
     return JSON.stringify({ format: 'tora-typesetter-template', version: 1, settings: own }, null, 2);
   }
 
@@ -1876,7 +1870,8 @@ function createApp(doc, opts = {}) {
     // מתורגם דרך ה-disposition (ערך מעידן המקור) או חוזר לברירת המחדל; הפעולה
     // מתועדת ב-issues. הערך הבלתי-חוקי אינו מגיע למנוע בשקט (נתיב אחד לכל קלט).
     const { translateLegacyValue } = require('../../engine/core/legacy-settings-map');
-    const { merged, unknownKeys, issues } = mergeWithDefaults({ ...legacySettings, ...known }, { sanitizeIllegal: true, translateValue: translateLegacyValue });
+    const given = { ...legacySettings, ...known };
+    const { merged, unknownKeys, issues } = mergeWithDefaults(given, { sanitizeIllegal: true, translateValue: translateLegacyValue });
     const unsupportedUnifiedKeys = [];
     if (branchProfile === 'unified') {
       for (const definition of getSettingDefs()) {
@@ -1888,13 +1883,12 @@ function createApp(doc, opts = {}) {
         }
       }
     }
-    for (const [k, v] of Object.entries(merged)) if (!BOOK_KEYS.includes(k)) settings[k] = v;
+    // בתבנית ישנה כתובים גם פרטי הספר. שדה ריק בה אינו מוחק את מה שכתוב בספר הפתוח.
+    store.load(Object.fromEntries(Object.entries(merged).filter(([k]) => !BOOK_KEYS.includes(k) && (scopeOf(k) !== 'book' || given[k]))), 'template');
     if (unsupportedUnifiedKeys.length) {
       status.setNotice('התבנית כוללת הגדרות שעדיין אינן נתמכות בפרופיל המאוחד; הן לא הוחלו: ' + unsupportedUnifiedKeys.join(', '));
     }
-    settingsPanel.refreshValues();
     markHeavyDirty(); // הגדרות השתנו — המשתמש יחליט מתי לעמד (⚡)
-    schedulePersistSettings(); // **פער 2 (S6.1):** טעינת תבנית = שינוי הגדרות — נשמר (SRS §17.1)
     return { unknownKeys, issues, unsupportedUnifiedKeys };
   }
 
@@ -1976,14 +1970,12 @@ function createApp(doc, opts = {}) {
   // ================= **D-05:** שחזור גופנים מקומיים בעלייה + מיזוג לבוררים =================
   // הרשימה המקומית נטענת מ-IndexedDB ונרשמת ב-Worker/FontFace (0 בקשות רשת);
   // כל שינוי (קליטה/הסרה) מרענן את בוררי הגופנים בלוח.
-  localFonts.onChange(() => {
-    settingsPanel.refreshFontCatalog && settingsPanel.refreshFontCatalog(catalogFontFamilies.concat(localFonts.entries()));
-  });
-  localFonts.restore().then((r) => {
-    if (r && r.count > 0) {
-      settingsPanel.refreshFontCatalog && settingsPanel.refreshFontCatalog(catalogFontFamilies.concat(localFonts.entries()));
-    }
-  }).catch(() => { /* כבר דווח בהודעה — המשך בלי גופנים מקומיים */ });
+  function refreshFontLists() {
+    settingsPanel.refreshFontCatalog(catalogFontFamilies.concat(localFonts.entries()));
+    simple.refreshFonts();
+  }
+  localFonts.onChange(refreshFontLists);
+  localFonts.restore().then((r) => { if (r && r.count > 0) refreshFontLists(); }).catch(() => { /* כבר דווח בהודעה — המשך בלי גופנים מקומיים */ });
 
   // ================= מצב התחלתי =================
   status.setOffline(settings['offline-guard'] !== false);
@@ -2007,7 +1999,7 @@ function createApp(doc, opts = {}) {
     buildProjectZip, documentStamp: () => JSON.stringify(settings) + '|' + [...docAssetBytes.keys()].join('|'), // לשחזור הספר אחרי סגירה
     refreshFontCatalog: (families) => { // **03.11 + ‏D-05:** הבוררים מקבלים את הספרייה המוטמעת + הגופנים המקומיים
       catalogFontFamilies = Array.isArray(families) ? families.slice() : [];
-      settingsPanel.refreshFontCatalog && settingsPanel.refreshFontCatalog(catalogFontFamilies.concat(localFonts.entries()));
+      refreshFontLists();
     },
     localFonts, // **D-05:** לבדיקות/אבחון ולשחזור בעלייה
     imudLibrary: opts.imudLibrary || null, // **03.11:** ספריית IMUD לניפוי/הרחבות
@@ -2016,6 +2008,7 @@ function createApp(doc, opts = {}) {
     setText: (t) => { text = String(t != null ? t : ''); editor.setText(text); },
     getText: () => editor.getText(),
     getSettings: () => settings,
+    store, profiles, simple,
     // **S6.1 — פער 1:** הזרקת מסמכי בדיקה (קבוע/רנדומלי) — נתיב מסמך מפורש
     onGenerateTestDocument,
     // **S6.1 — פער 2:** השתמרות הגדרות (SRS §17.1) — נקודות כניסה ל-boot ולבדיקות

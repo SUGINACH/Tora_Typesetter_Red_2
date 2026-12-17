@@ -139,24 +139,41 @@ function attachFieldHelp(doc, row, b, getValue) {
   return btn;
 }
 
-/** בניית בקרה אחת לפי סוג ההגדרה. מחזיר את אלמנט הבקרה (בלי שורת התווית). */
-function buildControl(doc, b, value, onChange, previewFont) {
+/** שם של אפשרות ברשימה. labels = שמות של הממשק הפשוט לערכים האלה. */
+const optionText = (b, v) => (b.labels && b.labels[v] ? i18n.t(b.labels[v]) : b.enum ? enumLabel(b.id, v) : v || (b.emptyLabel && i18n.t(b.emptyLabel)) || '');
+
+/** הצגת ערך בפקד קיים. ערך שאינו ברשימה (גופן שאינו במחשב הזה) נוסף אליה, כדי שהפקד לא ייראה ריק. */
+function showValue(doc, ctl, b, value) {
+  if (b.type === 'bool') { ctl.checked = !!value; return; }
+  const v = String(value != null ? value : '');
+  ctl.value = v;
+  if (ctl.tagName !== 'SELECT' || ctl.selectedIndex >= 0) return;
+  const o = doc.createElement('option');
+  o.setAttribute('value', v);
+  o.textContent = optionText(b, v);
+  ctl.insertBefore(o, ctl.firstChild);
+  ctl.value = v;
+}
+
+/** בניית בקרה אחת לפי סוג ההגדרה. מחזיר את אלמנט הבקרה (בלי שורת התווית). @param {()=>*} read הערך שבתוקף */
+function buildControl(doc, b, read, onChange, previewFont) {
   let el;
+  const value = read();
   if (b.type === 'bool') {
     el = doc.createElement('input');
     el.setAttribute('type', 'checkbox');
     el.checked = !!value;
     el.addEventListener('change', () => onChange(el.checked));
-  } else if (b.type === 'enum') {
+  } else if (b.enum) { // גם מספר עם ערכים קבועים, כמו מספר הטורים
     el = doc.createElement('select');
-    for (const opt of (b.enum || [])) {
+    for (const opt of b.enum) {
       const o = doc.createElement('option');
       o.setAttribute('value', String(opt));
-      o.textContent = enumLabel(b.id, String(opt));
+      o.textContent = optionText(b, String(opt));
       el.appendChild(o);
     }
-    el.value = String(value);
-    el.addEventListener('change', () => onChange(el.value));
+    showValue(doc, el, b, value);
+    el.addEventListener('change', () => onChange(b.type === 'number' ? Number(el.value) : el.value));
     if (hasEnumPreview(b)) attachVisualSelect(doc, el, { kind: 'graphic', image: (v) => enumPreview(b.id, v) });
   } else if (b.type === 'number') {
     el = doc.createElement('input');
@@ -169,9 +186,9 @@ function buildControl(doc, b, value, onChange, previewFont) {
       // **S6.0 (R8-M3):** שדה מרוקן = ביטול (לא 0! — Number('')===0 שלח
       // 0 למנוע ⇒ גופן-0 = ספר ריק "מוצלח"); ערכים מוצמדים לטווח
       // min/max של ההגדרה (בעבר -5 עבר כמו שהוא).
-      if (el.value === '') { el.value = String(value); return; }
+      if (el.value === '') { el.value = String(read()); return; }
       let n = Number(el.value);
-      if (!Number.isFinite(n)) { el.value = String(value); return; }
+      if (!Number.isFinite(n)) { el.value = String(read()); return; }
       if (b.min != null && n < b.min) { n = b.min; el.value = String(n); }
       if (b.max != null && n > b.max) { n = b.max; el.value = String(n); }
       onChange(n);
@@ -188,9 +205,8 @@ function buildControl(doc, b, value, onChange, previewFont) {
     // סימון ברור "(קטלוג — לא מוטמע)": בחירתו תדווח במפורש ותיפול לגופן מערכת.
     const raw = fontCatalogFamilies || KNOWN_FONTS;
     const entries = raw.map((f) => (typeof f === 'string' ? { value: f, label: f } : f));
-    const values = entries.map((e) => e.value);
     el = doc.createElement('select');
-    let opts = values.includes(value) ? entries : [{ value: String(value), label: String(value) }, ...entries];
+    let opts = entries;
     // **D-11 (D-119):** הגדרת גופן שברירת המחדל שלה ריקה = ירושה מכוונת. האפשרות
     // הריקה נשארת בבורר תמיד, כדי שאפשר יהיה לחזור לירושה גם אחרי בחירת גופן.
     if (b.def === '') {
@@ -203,7 +219,7 @@ function buildControl(doc, b, value, onChange, previewFont) {
       o.textContent = e.label || e.value;
       el.appendChild(o);
     }
-    el.value = String(value);
+    showValue(doc, el, b, value);
     el.addEventListener('change', () => onChange(el.value));
     if (previewFont) attachVisualSelect(doc, el, { kind: 'font', search: true, fontFace: previewFont });
   } else { // string / asset / ornament
@@ -465,7 +481,7 @@ function buildSettingsTab(doc, opts) {
         // **D-193:** התווית מתורגמת בזמן רינדור — הרישום בעברית הוא המפתח
         lbl.textContent = i18n.t(b.labelHe);
         lbl.setAttribute('for', `ctl-${b.control}`);
-        const ctl = buildControl(doc, b, value, (v) => opts.onSettingChanged(b.id, v), opts.previewFont);
+        const ctl = buildControl(doc, b, () => getSettings()[b.id], (v) => opts.onSettingChanged(b.id, v), opts.previewFont);
         ctl.setAttribute('id', `ctl-${b.control}`);
         const reset = doc.createElement('button');
         reset.type = 'button';
@@ -484,7 +500,7 @@ function buildSettingsTab(doc, opts) {
           return c ? (c.type === 'checkbox' ? c.checked : c.value) : value;
         });
         body.appendChild(row);
-        fieldRows.push({ row, label: b.labelHe, id: b.id, control: b.control, body, header, section });
+        fieldRows.push({ row, label: b.labelHe, id: b.id, control: b.control, binding: b, body, header, section });
       }
     }
 
@@ -669,6 +685,12 @@ function buildSettingsTab(doc, opts) {
     }
   }
 
+  /** פתיחת קבוצה מבחוץ (מהממשק הפשוט), בכל צורה של הלוח. */
+  function openGroup(key) {
+    if (panelForm === 'rail') setRailActive(key);
+    else openPanelExclusive(panelSections.find((s) => s.dataset.panelKey === key), true);
+  }
+
   /** **D-189:** הצמדת קבוצה חיצונית לטור הסמלים (הרחבות מסמך — מ-app-shell):
    *  האלמנט עובר לאזור התוכן + נוסף סמל בטור. במצב שאינו rail הקבוצה נשארת
    *  בזרימה הרגילה בתחתית אזור התוכן (כמו שהייתה ב-root) — וזמינה לטור מיד
@@ -731,21 +753,19 @@ function buildSettingsTab(doc, opts) {
     }
   });
 
-  /** ריענון ערכי הבקרות אחרי שינוי חיצוני (טעינת תבנית/איפוס). */
-  function refreshValues() {
+  /** ריענון הפקדים אחרי שינוי במאגר. @param {string[]} [keys] רק ההגדרות האלה; בלי רשימה — כולן */
+  function refreshValues(keys) {
     const settings = getSettings();
+    const only = keys ? new Set(keys) : null;
     applyPanelsDefault(); // **D-10 / X-19:** ערך חדש (למשל שוחזר מהסשן) — יושם פעם אחת
     for (const fr of fieldRows) {
-      const ctl = fr.row.querySelector('.ctl');
-      if (!ctl) continue;
-      const b = BINDINGS.find(x => x.id === fr.id);
-      const v = settings[fr.id];
-      if (b.type === 'bool') ctl.checked = !!v;
-      else ctl.value = String(v != null ? v : '');
+      const ctl = only && !only.has(fr.id) ? null : fr.row.querySelector('.ctl');
+      if (ctl) showValue(doc, ctl, fr.binding, settings[fr.id]);
     }
     // **S6.2:** סנכרון בוררי העיצובים — ההפניה הפעילה (imud:<collection>:<id>)
     // מוצגת בבורר המתאים; מזהה לא מוכר (למשל "" = ללא) מחזיר "— ללא —".
     for (const { pick, sel } of imudPickerSelects) {
+      if (only && !only.has(pick.setting)) continue;
       const ref = String(settings[pick.setting] || '');
       const id = ref.startsWith(`imud:${pick.collection}:`) ? ref.split(':')[2] : '';
       const known = Array.from(sel.options).some((o) => o.getAttribute('value') === id);
@@ -758,13 +778,11 @@ function buildSettingsTab(doc, opts) {
   function refreshFontCatalog(families) {
     if (!Array.isArray(families) || !families.length) return;
     fontCatalogFamilies = families.slice();
-    const settings = getSettings();
-    for (const fr of fieldRows) {
-      const b = BINDINGS.find(x => x.id === fr.id);
-      if (!b || b.type !== 'font') continue;
-      const old = fr.row.querySelector('.ctl');
+    for (const { row, binding: b } of fieldRows) {
+      if (b.type !== 'font') continue;
+      const old = row.querySelector('.ctl');
       if (!old) continue;
-      const fresh = buildControl(doc, b, settings[fr.id], (v) => opts.onSettingChanged(b.id, v), opts.previewFont);
+      const fresh = buildControl(doc, b, () => getSettings()[b.id], (v) => opts.onSettingChanged(b.id, v), opts.previewFont);
       fresh.setAttribute('id', `ctl-${b.control}`);
       old.parentNode.replaceChild(fresh, old);
     }
@@ -814,7 +832,7 @@ function buildSettingsTab(doc, opts) {
   // **D-189:** המגבלות — קבוצה בטור הסמלים (מסדר הקבוצות המלא של המשתמש)
   addRailGroup('LIMITS', 'מגבלות ידועות (מוצהרות)', lim, 'info');
 
-  return { root, refreshValues, refreshFontCatalog, searchInput: search, getSearchHits: () => searchHits, setPanelForm, attachRailSection, setRailActive, railGroupCount: () => railGroups.length };
+  return { root, refreshValues, refreshFontCatalog, searchInput: search, getSearchHits: () => searchHits, setPanelForm, attachRailSection, setRailActive, openGroup, railGroupCount: () => railGroups.length };
 }
 
 /** **03.11 (EXT-14):** בורר עיצובי IMUD — שערים/עיטורים/מפרידים + ברירות המקור.
@@ -961,4 +979,4 @@ function buildImudPicker(doc, opts) {
   return wrap;
 }
 
-module.exports = { buildSettingsTab, BINDINGS, PANELS };
+module.exports = { buildSettingsTab, buildControl, showValue, BINDINGS, PANELS };
