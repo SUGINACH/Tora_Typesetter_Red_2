@@ -33,8 +33,6 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npx tauri build 2>&1 | tee build.log || { m=$(grep -aE -A14 '^error|Error' build.log | head -c 3500); echo "::error title=tauri build::${m//$'\n'/%0A}"; exit 1; }
-      - name: Start the built program
-        run: node .work/docs/tests/shell-smoke.js shell/src-tauri/target/release/imudify.exe smoke
       - uses: actions/upload-artifact@v4
         with:
           name: imudify-windows
@@ -43,3 +41,8 @@ jobs:
             shell/src-tauri/target/release/bundle/msi/*.msi
             shell/src-tauri/Cargo.lock
           if-no-files-found: error
+      - name: Start the built program
+        run: |
+          # ממשק הבדיקה של WebView2 נפתח גם דרך הרישום, למקרה שמשתנה הסביבה אינו נקרא
+          for k in HKLM HKCU; do MSYS2_ARG_CONV_EXCL='*' reg add "$k\\SOFTWARE\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments" /v imudify.exe /t REG_SZ /d "--remote-debugging-port=9333" /f; done
+          node .work/docs/tests/shell-smoke.js shell/src-tauri/target/release/imudify.exe smoke
