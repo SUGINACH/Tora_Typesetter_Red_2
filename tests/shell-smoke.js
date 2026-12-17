@@ -1,13 +1,24 @@
 // node shell-smoke.js <imudify.exe> <OUT> — מפעיל את התוכנה שנבנתה ובודק אותה מבפנים, דרך ממשק הבדיקה של WebView2
-const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), assert = require('assert');
+const { spawn, execFileSync } = require('child_process'), fs = require('fs'), path = require('path'), assert = require('assert');
 const [, , EXE, OUT] = process.argv, PORT = 9333, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const DATA = path.resolve(OUT); fs.rmSync(DATA, { recursive: true, force: true }); fs.mkdirSync(DATA, { recursive: true });
 const note = (kind, title, o) => console.log(`::${kind} title=${title}::${(typeof o === 'string' ? o : JSON.stringify(o)).slice(0, 3500).replace(/%/g, '%25').replace(/\r?\n/g, '%0A')}`);
+// כשהחלון לא עונה: מה רץ, באילו ארגומנטים, באיזו גרסת WebView2 ומה כתוב בחלון
+function diagnose() {
+  const ps = `[Console]::OutputEncoding=[Text.Encoding]::UTF8; $o=@(); $o+='elevated='+([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole('Administrators');
+Get-Process imudify -EA 0 | % { $o+='imudify pid='+$_.Id+' session='+$_.SessionId+' hwnd='+$_.MainWindowHandle+' title='+$_.MainWindowTitle+' responding='+$_.Responding };
+Get-ItemProperty 'HKLM:\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate\\Clients\\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -EA 0 | % { $o+='webview2='+$_.pv };
+Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | % { $o+='wv pid='+$_.ProcessId+' parent='+$_.ParentProcessId+' '+(($_.CommandLine -split ' --') -match 'type=|remote|user-data|disable-features|embedded' -join ' --') };
+Get-NetTCPConnection -State Listen -EA 0 | ? { $_.LocalPort -ge 9000 -and $_.LocalPort -lt 9999 } | % { $o+='listen '+$_.LocalPort+' pid='+$_.OwningProcess };
+Get-WinEvent -FilterHashtable @{LogName='Application';Level=2;StartTime=(Get-Date).AddMinutes(-3)} -MaxEvents 3 -EA 0 | % { $o+='event '+$_.Message.Substring(0,[Math]::Min(300,$_.Message.Length)) };
+$o -join [char]10`;
+  try { return execFileSync('powershell', ['-NoProfile', '-Command', ps], { encoding: 'utf8', timeout: 60000 }); } catch (e) { return String(e.stdout || e); }
+}
 async function start() {
   const child = spawn(path.resolve(EXE), { env: { ...process.env, IMUDIFY_DATA_DIR: DATA, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}` }, stdio: 'inherit' });
   let page = null;
   for (let i = 0; i < 60 && !page; i++) { await wait(1000); try { page = (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).find((t) => t.type === 'page'); } catch (e) { /* עוד לא עלה */ } }
-  if (!page) throw new Error(`החלון לא עלה (exit ${child.exitCode})`);
+  if (!page) { const d = diagnose(); for (let i = 0; i < d.length && i < 9900; i += 3300) note('warning', 'diagnose', d.slice(i, i + 3300)); throw new Error(`החלון לא עלה (exit ${child.exitCode})`); }
   const ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
   let id = 0; const waiting = new Map(), errors = [];
   ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) { waiting.get(d.id)(d); waiting.delete(d.id); } else if (d.method === 'Log.entryAdded' && d.params.entry.level === 'error') errors.push(d.params.entry.text.slice(0, 200)); };
