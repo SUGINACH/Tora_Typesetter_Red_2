@@ -20,7 +20,7 @@ fs.copyFileSync(path.join(ROOT, 'shell', 'tauri-bridge.js'), path.join(appDir, '
 const idx = path.join(appDir, 'index.html');
 let html = fs.readFileSync(idx, 'utf8');
 if (!html.includes('tauri-bridge.js')) {
-  html = html.replace(/<script src="app\.bundle\.js[^"]*"><\/script>/, '<script src="tauri-bridge.js"></script>\n<script src="app.bundle.js?v=2026-12-13-d29"></script>');
+  html = html.replace(/<script src="app\.bundle\.js[^"]*"><\/script>/, (tag) => `<script src="tauri-bridge.js"></script>\n${tag}`); // הגרסה נשארת זו של ui/public/index.html
   fs.writeFileSync(idx, html);
 }
 console.log('tauri frontend ready (bridge injected)');
