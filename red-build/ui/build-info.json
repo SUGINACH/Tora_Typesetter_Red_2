@@ -1,0 +1,13 @@
+{
+  "profile": "unified",
+  "branch": "main",
+  "commit": "84fb92697227a0d17106cb5cebebf65744f8ea0e",
+  "builtAt": "2026-12-13T13:10:00Z",
+  "mode": "manual-deploy-source-snapshot",
+  "assetVersion": "2026-12-13-d29",
+  "bundleSha": {
+    "app": "212ece37a7133daf1090aceae4d8204fcf6464ab4c2dc6f818653589929a9572",
+    "worker": "3034da61b205979ae40a86bb45ee48f25fd50b77521366533e563ef1fed08121"
+  },
+  "note": "2026-12-13-d29: demo document loads by default; Tauri runtime assets use no-store and the Tauri build rebuilds app/Worker bundles before packaging. No layout acceptance claim."
+}

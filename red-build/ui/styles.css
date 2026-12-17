@@ -1,0 +1,2550 @@
+/* red-build/ui/styles.css — עיצוב מלא של ממשק Imudify + מנוע 35 אפשרויות מראה חיות (D-185: +panelForm/fieldCols/testingFlow).
+   כללים מחייבים:
+   - אפס בקשות רשת חיצוניות (K-9 / F-03): גופנים ונכסים מקומיים בלבד.
+   - בידוד CSS מוחלט מעמודי הספר (.preview-page / .page / .pmr-page): ללא כללים על תגיות עירומות,
+     ללא padding/border על .preview-page, ללא שינוי font-kerning/ligatures/line-height יורש.
+   - שימור מלא של .preview-pane (overflow: auto), זום, כפולה RTL/LTR, גלילה אופקית (gap: 24px),
+     וסנכרון פיקסל-מדויק בין .editor-area ל-.editor-break-mirror (AC-X7 / F-01). */
+
+/* ==========================================================================
+   1. גופני ממשק ועורך מקומיים בלבד (assets/imud/fonts/ — 0 בקשות רשת)
+   ========================================================================== */
+@font-face { font-family: 'Assistant'; src: url('assets/imud/fonts/Assistant-Extra-Light.ttf') format('truetype'); font-weight: 200; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Assistant'; src: url('assets/imud/fonts/Assistant-Light.ttf') format('truetype'); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Assistant'; src: url('assets/imud/fonts/Assistant-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Assistant'; src: url('assets/imud/fonts/Assistant-Semi-Bold.ttf') format('truetype'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Assistant'; src: url('assets/imud/fonts/Assistant-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Assistant'; src: url('assets/imud/fonts/Assistant-Extra-Bold.ttf') format('truetype'); font-weight: 800; font-style: normal; font-display: swap; }
+
+@font-face { font-family: 'Heebo'; src: url('assets/imud/fonts/Heebo-Light.ttf') format('truetype'); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Heebo'; src: url('assets/imud/fonts/Heebo-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Heebo'; src: url('assets/imud/fonts/Heebo-Medium.ttf') format('truetype'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Heebo'; src: url('assets/imud/fonts/Heebo-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Heebo'; src: url('assets/imud/fonts/Heebo-Extra-Bold.ttf') format('truetype'); font-weight: 800; font-style: normal; font-display: swap; }
+
+@font-face { font-family: 'Rubik'; src: url('assets/imud/fonts/Rubik-Light.ttf') format('truetype'); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Rubik'; src: url('assets/imud/fonts/Rubik-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Rubik'; src: url('assets/imud/fonts/Rubik-Medium.ttf') format('truetype'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Rubik'; src: url('assets/imud/fonts/Rubik-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }
+
+@font-face { font-family: 'Noto Sans Hebrew'; src: url('assets/imud/fonts/Noto-Sans-Hebrew-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Noto Sans Hebrew'; src: url('assets/imud/fonts/Noto-Sans-Hebrew-Medium.ttf') format('truetype'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Noto Sans Hebrew'; src: url('assets/imud/fonts/Noto-Sans-Hebrew-Semi-Bold.ttf') format('truetype'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Noto Sans Hebrew'; src: url('assets/imud/fonts/Noto-Sans-Hebrew-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }
+
+/* שמות משפחה מבודדים לעורך בלבד — מונע התנגשות עם FrankRuhlLibre-VF / DavidLibre של עמודי הספר (imud-fonts.json) */
+@font-face { font-family: 'ImudifyEditorFrank'; src: url('assets/imud/fonts/FrankRuhlLibre-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'ImudifyEditorFrank'; src: url('assets/imud/fonts/Frank-Ruhl-Libre-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }
+
+@font-face { font-family: 'ImudifyEditorDavid'; src: url('assets/imud/fonts/DavidLibre-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'ImudifyEditorDavid'; src: url('assets/imud/fonts/DavidLibre-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }
+
+/* ==========================================================================
+   2. משתני שפת העיצוב (ברירת מחדל: הוצאה תורנית חמימה מסונכרנת ל-imudify-brand.svg)
+   ========================================================================== */
+:root {
+  --ui-bg: #F5F3EE;
+  --ui-header-bg: #FAF9F6;
+  --ui-panel: #FFFFFF;
+  --ui-panel-2: #F7F5F0;
+  --ui-panel-3: #EFECE4;
+  --ui-ink: #1B2A41;
+  --ui-ink-2: #36455B;
+  --ui-ink-dim: #556171;
+  --ui-border: #E2DDD2;
+  --ui-border-strong: #CCC4B4;
+  --ui-input-bg: #FFFFFF;
+  --ui-input-border: #C9C1B0;
+
+  --ui-primary: #1B2A41;
+  --ui-primary-hover: #283D5E;
+  --ui-primary-ink: #FCFBF9;
+  --ui-gold: #C5A467;
+  --ui-gold-ink: #7A5B21;
+  --ui-gold-soft: #F7F0E1;
+  --ui-focus: #2B59A2;
+  --ui-toggle-off: #D6D0C4;
+
+  --ui-ok: #157347;
+  --ui-ok-bg: #E7F6EE;
+  --ui-warn: #945200;
+  --ui-warn-bg: #FEF4E2;
+  --ui-err: #B42318;
+  --ui-err-bg: #FDECEB;
+  --ui-info: #1E4E8C;
+  --ui-info-bg: #EAF2FC;
+
+  --ui-preview-bg: #323C4B;
+  --ui-preview-bar-bg: rgba(25, 34, 48, 0.94);
+  --ui-preview-bar-ink: #F5F3EE;
+  --ui-preview-bar-dim: #C4CDD9;
+  --ui-preview-bar-border: rgba(255, 255, 255, 0.14);
+  --ui-preview-btn-bg: rgba(255, 255, 255, 0.08);
+  --ui-preview-btn-hover: rgba(255, 255, 255, 0.16);
+
+  --ui-font: 'Assistant', 'Heebo', system-ui, sans-serif;
+  --ui-heading-font: 'Assistant', 'Heebo', system-ui, sans-serif;
+  --ui-editor-font: 'ImudifyEditorFrank', 'ImudifyEditorDavid', serif;
+  --ui-editor-size: 1rem;
+  --ui-editor-lh: 1.65;
+  --ui-editor-pad: 14px;
+
+  --ui-radius: 7px;
+  --ui-radius-sm: 5px;
+  --ui-radius-lg: 11px;
+  --ui-radius-pill: 999px;
+
+  --ui-shadow-sm: 0 1px 2px rgba(27, 42, 65, 0.06);
+  --ui-shadow-md: 0 4px 14px rgba(27, 42, 65, 0.10);
+  --ui-shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.22);
+  --ui-page-shadow: 0 0 0 1px rgba(15, 23, 42, 0.14), 0 6px 20px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.16);
+
+  --ui-space-xs: 4px;
+  --ui-space-sm: 8px;
+  --ui-space-md: 12px;
+  --ui-space-lg: 16px;
+  --ui-btn-py: 5px;
+  --ui-btn-px: 11px;
+  --ui-row-py: 6px;
+  --ui-font-size: 0.88rem;
+
+  --ui-ico-stroke: 1.55;
+  --ui-ico-fill: transparent;
+  --ui-dur: 120ms;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+  font-family: var(--ui-font);
+  direction: rtl;
+}
+html[data-ui-mode="dark"] { color-scheme: dark; }
+html[data-ui-mode="light"] { color-scheme: light; }
+.app-mount { height: 100%; }
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+  font-family: var(--ui-font);
+  position: relative;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   3. מטריצת 32 אפשרויות המראה (data-ui-* על .app)
+   ========================================================================== */
+
+/* --- 1. אווירה כללית (vibe) --- */
+.app[data-ui-vibe="linear"] {
+  --ui-bg: #F8FAFC;
+  --ui-header-bg: #FFFFFF;
+  --ui-panel: #FFFFFF;
+  --ui-panel-2: #F8FAFC;
+  --ui-panel-3: #F1F5F9;
+  --ui-ink: #0F172A;
+  --ui-ink-2: #334155;
+  --ui-ink-dim: #526072;
+  --ui-border: #E2E8F0;
+  --ui-border-strong: #CBD5E1;
+  --ui-input-border: #CBD5E1;
+  --ui-toggle-off: #CBD5E1;
+}
+.app[data-ui-vibe="indesign"] {
+  --ui-bg: #ECEEF1;
+  --ui-header-bg: #E5E8EC;
+  --ui-panel: #F6F7F9;
+  --ui-panel-2: #ECEEF2;
+  --ui-panel-3: #E0E4EA;
+  --ui-ink: #18202C;
+  --ui-ink-2: #344052;
+  --ui-ink-dim: #4E5B6E;
+  --ui-border: #D2D7DF;
+  --ui-border-strong: #B8C0CC;
+  --ui-input-bg: #FFFFFF;
+  --ui-input-border: #BCC4D0;
+  --ui-toggle-off: #BAC2CE;
+}
+.app[data-ui-vibe="hybrid"] {
+  --ui-bg: #F4F5F7;
+  --ui-header-bg: #FAF7F0;
+  --ui-panel: #FFFFFF;
+  --ui-panel-2: #F8F9FB;
+  --ui-panel-3: #ECEFF4;
+  --ui-border: #E2E5EC;
+  --ui-border-strong: #CBD1DC;
+  --ui-input-border: #C7CDD8;
+}
+
+/* --- 2. עוצמת חיבור לצבעי הלוגו (brand) --- */
+.app[data-ui-brand="restrained"] {
+  --ui-bg: #F8F7F5;
+  --ui-panel-2: #F6F6F4;
+  --ui-gold-soft: #F3EFE6;
+  --ui-focus: #1B2A41;
+}
+.app[data-ui-brand="cool"] {
+  --ui-bg: #F4F6F9;
+  --ui-header-bg: #FFFFFF;
+  --ui-panel-2: #F8FAFC;
+  --ui-panel-3: #EDF2F7;
+  --ui-border: #E2E8F0;
+  --ui-border-strong: #CBD5E1;
+  --ui-input-border: #CBD5E1;
+  --ui-primary: #1D4ED8;
+  --ui-primary-hover: #1E40AF;
+  --ui-gold: #3B82F6;
+  --ui-gold-ink: #1D4ED8;
+  --ui-gold-soft: #EFF6FF;
+  --ui-focus: #2563EB;
+}
+
+/* --- 3. מצב כהה (dark mode — עמודי .preview-page נשארים בצבעי הספר המקוריים!) --- */
+.app[data-ui-mode="dark"] {
+  --ui-bg: #0F1624;
+  --ui-header-bg: #131C2E;
+  --ui-panel: #172235;
+  --ui-panel-2: #1D2B42;
+  --ui-panel-3: #253652;
+  --ui-ink: #F2F0EA;
+  --ui-ink-2: #D5D9E2;
+  --ui-ink-dim: #A0AEC0;
+  --ui-border: #283852;
+  --ui-border-strong: #394E70;
+  --ui-input-bg: #111A2B;
+  --ui-input-border: #384D6E;
+
+  --ui-primary: #D4B373;
+  --ui-primary-hover: #E0C48B;
+  --ui-primary-ink: #111827;
+  --ui-gold: #D4B373;
+  --ui-gold-ink: #E6C98C;
+  --ui-gold-soft: rgba(212, 179, 115, 0.16);
+  --ui-focus: #E0C082;
+  --ui-toggle-off: #354764;
+
+  --ui-ok: #4ADE80;
+  --ui-ok-bg: rgba(34, 197, 94, 0.15);
+  --ui-warn: #FBBF24;
+  --ui-warn-bg: rgba(245, 158, 11, 0.16);
+  --ui-err: #FCA5A5;
+  --ui-err-bg: rgba(239, 68, 68, 0.18);
+  --ui-info: #93C5FD;
+  --ui-info-bg: rgba(59, 130, 246, 0.18);
+
+  --ui-preview-bg: #0B111C;
+  --ui-preview-bar-bg: rgba(15, 22, 36, 0.94);
+  --ui-preview-bar-ink: #F2F0EA;
+  --ui-preview-bar-dim: #9EB0C7;
+  --ui-preview-bar-border: rgba(255, 255, 255, 0.12);
+  --ui-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --ui-shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
+  --ui-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.60);
+}
+.app[data-ui-mode="dark"][data-ui-brand="cool"] {
+  --ui-primary: #60A5FA;
+  --ui-primary-hover: #93C5FD;
+  --ui-primary-ink: #0B1120;
+  --ui-gold: #60A5FA;
+  --ui-gold-ink: #93C5FD;
+  --ui-gold-soft: rgba(96, 165, 250, 0.16);
+  --ui-focus: #60A5FA;
+}
+
+/* --- 4. משטחים ועומק (surface) --- */
+.app[data-ui-surface="flat"] {
+  --ui-shadow-sm: none;
+  --ui-shadow-md: none;
+}
+.app[data-ui-surface="elevated"] {
+  --ui-shadow-sm: 0 2px 6px rgba(27, 42, 65, 0.08);
+  --ui-shadow-md: 0 6px 20px rgba(27, 42, 65, 0.13);
+}
+.app[data-ui-surface="elevated"] .acc-panel,
+.app[data-ui-surface="elevated"] .coverage-card,
+.app[data-ui-surface="elevated"] .recommendation-card,
+.app[data-ui-surface="elevated"] .extensions-panel,
+.app[data-ui-surface="elevated"] .limitations-panel {
+  box-shadow: var(--ui-shadow-sm);
+}
+
+/* --- 5. עיגול פינות (radius) --- */
+.app[data-ui-radius="sharp"] { --ui-radius: 3px; --ui-radius-sm: 2px; --ui-radius-lg: 4px; --ui-radius-pill: 4px; }
+.app[data-ui-radius="balanced"] { --ui-radius: 7px; --ui-radius-sm: 5px; --ui-radius-lg: 11px; --ui-radius-pill: 999px; }
+.app[data-ui-radius="soft"] { --ui-radius: 11px; --ui-radius-sm: 8px; --ui-radius-lg: 15px; --ui-radius-pill: 999px; }
+
+/* --- 6. גופן ממשק מקומי (uiFont) --- */
+.app[data-ui-font="assistant"] { --ui-font: 'Assistant', system-ui, sans-serif; --ui-heading-font: 'Assistant', system-ui, sans-serif; }
+.app[data-ui-font="heebo"] { --ui-font: 'Heebo', system-ui, sans-serif; --ui-heading-font: 'Heebo', system-ui, sans-serif; }
+.app[data-ui-font="rubik"] { --ui-font: 'Rubik', system-ui, sans-serif; --ui-heading-font: 'Rubik', system-ui, sans-serif; }
+.app[data-ui-font="noto"] { --ui-font: 'Noto Sans Hebrew', system-ui, sans-serif; --ui-heading-font: 'Noto Sans Hebrew', system-ui, sans-serif; }
+.app[data-ui-font="mixed"] { --ui-font: 'Assistant', system-ui, sans-serif; --ui-heading-font: 'Heebo', system-ui, sans-serif; }
+
+/* --- 7. גופן עורך הטקסט (editorFont — משותף ל-.editor-area ו-.editor-break-mirror!) --- */
+.app[data-ui-editor-font="frank"] { --ui-editor-font: 'ImudifyEditorFrank', 'ImudifyEditorDavid', serif; }
+.app[data-ui-editor-font="david"] { --ui-editor-font: 'ImudifyEditorDavid', 'ImudifyEditorFrank', serif; }
+.app[data-ui-editor-font="sans"] { --ui-editor-font: var(--ui-font); }
+
+/* --- 8. צפיפות (density) --- */
+.app[data-ui-density="compact"] {
+  --ui-space-xs: 2px;
+  --ui-space-sm: 5px;
+  --ui-space-md: 8px;
+  --ui-space-lg: 11px;
+  --ui-btn-py: 3px;
+  --ui-btn-px: 8px;
+  --ui-row-py: 3px;
+  --ui-font-size: 0.82rem;
+  --ui-editor-pad: 10px;
+  --ui-editor-lh: 1.5;
+}
+.app[data-ui-density="spacious"] {
+  --ui-space-xs: 6px;
+  --ui-space-sm: 10px;
+  --ui-space-md: 16px;
+  --ui-space-lg: 22px;
+  --ui-btn-py: 7px;
+  --ui-btn-px: 14px;
+  --ui-row-py: 9px;
+  --ui-font-size: 0.93rem;
+  --ui-editor-pad: 18px;
+  --ui-editor-lh: 1.8;
+}
+
+/* --- 9. סגנון אייקונים (icons) --- */
+.app[data-ui-icons="thin"] { --ui-ico-stroke: 1.5; --ui-ico-fill: transparent; }
+.app[data-ui-icons="medium"] { --ui-ico-stroke: 2.05; --ui-ico-fill: transparent; }
+.app[data-ui-icons="duotone"] { --ui-ico-stroke: 1.7; --ui-ico-fill: color-mix(in srgb, var(--ui-gold) 26%, transparent); }
+
+/* --- 32. קצב אנימציות (motion) --- */
+.app[data-ui-motion="snappy"] { --ui-dur: 120ms; }
+.app[data-ui-motion="smooth"] { --ui-dur: 200ms; }
+.app[data-ui-motion="minimal"] { --ui-dur: 0ms; }
+
+/* אייקונים מקומיים */
+.ui-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.ui-ico svg {
+  display: block;
+  stroke-width: var(--ui-ico-stroke);
+}
+.ui-ico .ico-fill {
+  fill: var(--ui-ico-fill);
+}
+
+/* ==========================================================================
+   4. לוגו, כרטיסיית מראה ופס מצב (D-186 — השורה העליונה פורקה) — אפשרויות 11–13
+   הלוגו חי בשורת הכרטיסיות (מימין לתוויות); פס המצב — שורה דקה בתחתית התצוגה.
+   ========================================================================== */
+/* מיקום הלוגו בשורת הכרטיסיות — ממורכץ אנכית, מרווח מהתוויות */
+.tabbar .app-title {
+  align-self: center;
+  margin-inline-end: 10px;
+  margin-block: 4px;
+}
+
+/* 11. תצוגת הלוגו (full / compact / icon-text) */
+.app-title {
+  margin: 0;
+  flex-shrink: 0;
+  font-family: var(--ui-heading-font);
+}
+.app-title--brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 82px;
+  width: 82px;
+  height: 24px;
+  padding: 0;
+  overflow: hidden;
+  background-image: url("assets/brand/imudify-brand.svg");
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  border-radius: var(--ui-radius-sm);
+}
+.app-brand-wordmark {
+  display: none;
+}
+.app[data-ui-logo="full"] .app-title--brand {
+  flex: 0 0 112px;
+  width: 112px;
+  height: 30px;
+}
+.app[data-ui-logo="compact"] .app-title--brand {
+  flex: 0 0 82px;
+  width: 82px;
+  height: 24px;
+}
+.app[data-ui-logo="icon-text"] .app-title--brand {
+  flex: 0 0 auto;
+  width: auto;
+  height: 22px;
+  background-image: url("imudify-icon.svg");
+  background-position: right center;
+  background-size: 20px 20px;
+  padding-inline-start: 25px;
+  padding-inline-end: 2px;
+}
+.app[data-ui-logo="icon-text"] .app-brand-wordmark {
+  display: inline-block;
+  font-size: 0.94rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ui-ink);
+  line-height: 1;
+}
+
+/* **D-186:** פס המצב — שורה דקה אחת בתחתית חלונית התצוגה. גלילה אופקית
+   שקטה (סקרולבר דק); לעולם לא מרים את גובה התצוגה ולא שובר שורה. */
+/* ==========================================================================
+   כלל כללי (04.12 — בקשת משתמש, D-187): טקסט שנמצע בתוך מסגרת (צ'יפ,
+   כפתור, לשונית, תג, פס) ממורכז בתוך המסגרת גם בגובה וגם ברוחב.
+   חל על כל הסטים — השורה התחתונה של תצוגת המסמך וכל מסגרת אחרת.
+   ========================================================================== */
+.chip,
+.btn,
+.tabbtn,
+.settings-tab,
+.marker-item,
+.settings-rail-btn,
+.settings-window-close,
+.local-font-row .btn--icon,
+.field-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.status-strip {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  align-items: center;
+  flex: 0 0 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: 1px 10px 2px;
+  background: var(--ui-preview-bar-bg);
+  color: var(--ui-preview-bar-dim);
+  border-top: 1px solid var(--ui-preview-bar-border);
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+.status-strip::-webkit-scrollbar { height: 3px; }
+.status-strip::-webkit-scrollbar-thumb { background: var(--ui-preview-bar-border); border-radius: 3px; }
+.status-strip .chip { font-size: 0.72rem; padding: 1px 7px; }
+.status-strip .btn { font-size: 0.72rem; padding: 1px 8px; }
+
+/* סדר היררכי בשורה הדקה: ביטול ⏹ בראש, אחריו מנוע והתקדמות */
+.status-strip .btn--cancel { order: -2; flex-shrink: 0; }
+.status-strip .chip--engine { order: -1; }
+.status-strip .chip--progress { order: 0; }
+.status-strip .chip--pending { order: 1; }
+.status-strip .chip--pages { order: 2; }
+.status-strip .chip--runinfo { order: 3; }
+.status-strip .chip--diag { order: 4; }
+.status-strip .chip--notice { order: 5; }
+.status-strip .chip--offline { order: 6; }
+.status-strip .chip--fonts { order: 7; }
+
+.chip--progress:empty,
+.chip--notice:empty,
+.chip--runinfo:empty { display: none; }
+
+/* ==========================================================================
+   **D-191 (04.12 — אימוץ מלאי-הסמלים, בקשת משתמש):** האימוג'י בכל הממשק
+   הוחלף בסמלי SVG מקומיים (stroke=currentColor — לא-צבעוניים, אחידים
+   חוצת-פלטפורמות, מותאמים למצב כהה/בהיר ולאפשרות 9). צ'יפ = סמל+טקסט;
+   כפתור סמל+כיתוב = .btn--icon-label; צבע כ-accent סמנטי בלבד (שגיאה=אדום).
+   ========================================================================== */
+.chip .ui-ico { flex: 0 0 auto; }
+.chip .chip-txt { white-space: nowrap; }
+.status-strip .chip .ui-ico { opacity: 0.9; }
+
+/* מצבי המנוע בצ'יפ: עמל — פעימה עדינה; שגיאה — accent אדום סמנטי בלבד */
+.chip--engine[data-state="working"] .ui-ico { animation: chip-engine-pulse 1.1s ease-in-out infinite; }
+@keyframes chip-engine-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.chip--engine[data-state="error"] .ui-ico { color: var(--ui-err); }
+
+/* כפתור סמל+כיתוב (אחיד עם btn--icon; המרכוז מ-D-187) */
+.btn--icon-label { gap: 7px; }
+.btn--icon-label .ui-ico { flex: 0 0 auto; }
+
+/* chevron האקורדיון — SVG קווי במקום התו ▾ (הסיבוב בפתיחה קיים) */
+.acc-chevron { display: inline-flex; align-items: center; }
+
+/* הצ'יפ של שינויים ממתינים — הסמל מונמך כשאין ממתינים */
+.chip--pending .ui-ico { opacity: 0.6; }
+.chip--pending { font-weight: 500; }
+
+/* 13. סגנון הצ׳יפים (minimal / badges / ide) */
+.chip {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-pill);
+  padding: 2px 8px;
+  font-size: 0.77rem;
+  color: var(--ui-ink-2);
+  white-space: nowrap;
+  flex-shrink: 0;
+  line-height: 1.45;
+  transition: background var(--ui-dur), border-color var(--ui-dur), color var(--ui-dur);
+}
+.app[data-ui-chips="minimal"] .chip {
+  background: transparent;
+  border-color: transparent;
+  padding: 2px 7px;
+}
+.app[data-ui-chips="minimal"] .chip--engine,
+.app[data-ui-chips="minimal"] .chip--pages {
+  background: var(--ui-panel-2);
+  border-color: var(--ui-border);
+}
+.app[data-ui-chips="badges"] .chip {
+  background: var(--ui-panel);
+  border-color: var(--ui-border);
+  box-shadow: var(--ui-shadow-sm);
+}
+.app[data-ui-chips="badges"] .chip--pages { background: var(--ui-gold-soft); border-color: var(--ui-gold); color: var(--ui-gold-ink); font-weight: 600; }
+.app[data-ui-chips="badges"] .chip--offline { background: var(--ui-ok-bg); border-color: color-mix(in srgb, var(--ui-ok) 35%, transparent); color: var(--ui-ok); }
+.app[data-ui-chips="badges"] .chip--fonts { background: var(--ui-info-bg); border-color: color-mix(in srgb, var(--ui-info) 30%, transparent); color: var(--ui-info); }
+
+.app[data-ui-chips="ide"] .chip {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  border-inline-end: 1px solid var(--ui-border);
+  padding: 1px 9px;
+}
+.app[data-ui-chips="ide"] .chip:last-child { border-inline-end: none; }
+
+/* מחלקות צ׳יפים שהיו חסרות עיצוב ייעודי (**D-186:** chip--profile נמחק) */
+.chip--runinfo {
+  font-variant-numeric: tabular-nums;
+  cursor: help;
+  color: var(--ui-ink-dim);
+  background: var(--ui-panel-2);
+  border: 1px solid var(--ui-border);
+}
+.chip--warn {
+  background: var(--ui-warn-bg) !important;
+  border: 1px solid var(--ui-warn) !important;
+  color: var(--ui-warn) !important;
+  font-weight: 600;
+}
+.chip--diag {
+  background: var(--ui-warn-bg);
+  border: 1px solid var(--ui-warn);
+  color: var(--ui-warn);
+  font-weight: 600;
+  cursor: help;
+}
+.chip--notice {
+  max-width: 340px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chip--notice-on {
+  background: var(--ui-info-bg) !important;
+  border: 1px solid color-mix(in srgb, var(--ui-info) 45%, transparent) !important;
+  color: var(--ui-info) !important;
+  font-weight: 600;
+  border-radius: var(--ui-radius-pill) !important;
+  padding: 2px 10px !important;
+}
+
+/* ==========================================================================
+   5. כפתורים וכפתור ⚡ (.btn, .btn--bolt) — אפשרות 12 (D-186: «מראה» = tabbtn)
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: var(--ui-panel);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-input-border);
+  border-radius: var(--ui-radius);
+  padding: var(--ui-btn-py) var(--ui-btn-px);
+  font-size: var(--ui-font-size);
+  font-weight: 500;
+  cursor: pointer;
+  font-family: var(--ui-heading-font);
+  line-height: 1.25;
+  white-space: nowrap;
+  transition: background var(--ui-dur), border-color var(--ui-dur), color var(--ui-dur), box-shadow var(--ui-dur);
+}
+.btn:hover:not(:disabled) {
+  background: var(--ui-panel-2);
+  border-color: var(--ui-primary);
+}
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn--icon { padding: var(--ui-btn-py) 7px; }
+.btn--ghost { background: transparent; border-color: transparent; }
+.btn--ghost:hover:not(:disabled) { background: var(--ui-panel-2); border-color: var(--ui-border); }
+
+/* **D-186:** כרטיסיית «מראה» — מראה tabbtn מלא; מצב פתיחה = מצב פעיל */
+.tabbtn--appearance { flex-shrink: 0; }
+.tabbtn--appearance[aria-expanded="true"] {
+  color: var(--ui-ink);
+  background: var(--ui-gold-soft);
+  border-color: var(--ui-gold);
+}
+.app[data-ui-tabs="underline"] .tabbtn--appearance[aria-expanded="true"] {
+  background: transparent;
+  border-bottom-color: var(--ui-gold);
+}
+.app[data-ui-tabs="segmented"] .tabbtn--appearance[aria-expanded="true"] {
+  background: var(--ui-gold-soft);
+  border-color: var(--ui-gold);
+  box-shadow: var(--ui-shadow-sm);
+}
+
+/* 12. כפתור העימוד המיידי ⚡ */
+.btn--bolt {
+  font-weight: 700;
+  background: var(--ui-primary);
+  border-color: var(--ui-primary);
+  color: var(--ui-primary-ink);
+  box-shadow: var(--ui-shadow-sm);
+}
+.btn--bolt:hover:not(:disabled) {
+  background: var(--ui-primary-hover);
+  border-color: var(--ui-primary-hover);
+  color: var(--ui-primary-ink);
+}
+
+/* 12א: כחול-מותג רגיל / זהב פועם בהמתנה */
+.app[data-ui-bolt="brand-gold"] .btn--bolt.blink {
+  background: var(--ui-gold);
+  border-color: var(--ui-gold);
+  color: #191815;
+  animation: bolt-gold-pulse 1.25s ease-in-out infinite;
+}
+@keyframes bolt-gold-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(197, 164, 103, 0.55); }
+  50% { box-shadow: 0 0 0 5px rgba(197, 164, 103, 0.14); }
+}
+
+/* 12ב: שקט רגיל / מתעורר בצבע חד בהמתנה */
+.app[data-ui-bolt="quiet-wake"] .btn--bolt {
+  background: var(--ui-panel);
+  border-color: var(--ui-border-strong);
+  color: var(--ui-ink);
+  box-shadow: none;
+}
+.app[data-ui-bolt="quiet-wake"] .btn--bolt.blink {
+  background: var(--ui-primary);
+  border-color: var(--ui-primary);
+  color: var(--ui-primary-ink);
+  animation: bolt-wake-blink 1.05s ease-in-out infinite;
+}
+@keyframes bolt-wake-blink {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.5); }
+  50% { box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.1); }
+}
+
+/* 12ג: CTA מובלט תמיד + מסגרת פועמת */
+.app[data-ui-bolt="hero-cta"] .btn--bolt {
+  background: linear-gradient(135deg, #1B2A41 0%, #2C4366 100%);
+  border-color: var(--ui-gold);
+  color: #FAF9F6;
+}
+.app[data-ui-bolt="hero-cta"] .btn--bolt.blink {
+  border-width: 2px;
+  animation: bolt-gold-pulse 1.1s ease-in-out infinite;
+}
+
+.btn--cancel {
+  font-weight: 700;
+  background: var(--ui-err-bg);
+  border-color: var(--ui-err);
+  color: var(--ui-err);
+}
+.btn--cancel:hover:not(:disabled) {
+  background: var(--ui-err);
+  color: #ffffff;
+}
+
+/* **D-186:** עזרת «מדיניות עדכון (קל/כבד)» נמחקה מהממשק — הטבלה
+   נותרת זמינה בקוד (retypeset-policy.js) ובתיעוד; בממשק אין לה עוד תצוגה. */
+.policy-keys { font-size: 0.72rem; color: var(--ui-ink-dim); margin-top: 2px; }
+.policy-beh { font-size: 0.74rem; margin-top: 3px; color: var(--ui-ink-2); }
+
+/* ==========================================================================
+   6. סביבת העבודה המפוצלת, לשוניות ומפריד גרירה — אפשרויות 14–16
+   ========================================================================== */
+.app-main { flex: 1; overflow: hidden; position: relative; display: flex; min-height: 0; }
+.workspace { flex: 1; display: flex; flex-direction: row; min-height: 0; min-width: 0; }
+.work-pane {
+  flex: 0 0 40%;
+  min-width: 300px;
+  max-width: 78%;
+  display: flex;
+  flex-direction: column;
+  background: var(--ui-bg);
+  min-height: 0;
+}
+.work-panels {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  background: var(--ui-panel);
+}
+
+/* 15. מפריד הגרירה (.pane-resizer — שומר על RTL resize ו-localStorage) */
+.pane-resizer {
+  width: 7px;
+  flex-shrink: 0;
+  background: var(--ui-border);
+  cursor: col-resize;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--ui-dur);
+}
+.pane-resizer:hover, .pane-resizer.resizing { background: var(--ui-gold); }
+.pane-resizer:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
+.pane-resizer__grip {
+  width: 3px;
+  height: 36px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(to bottom, var(--ui-ink-dim) 0 3px, transparent 3px 6px);
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity var(--ui-dur), background var(--ui-dur);
+}
+.pane-resizer:hover .pane-resizer__grip,
+.pane-resizer.resizing .pane-resizer__grip { opacity: 1; }
+.app[data-ui-resizer="subtle"] .pane-resizer {
+  width: 5px;
+  background: var(--ui-border);
+}
+.app[data-ui-resizer="subtle"] .pane-resizer__grip { display: none; }
+
+/* 14. סרגל הלשוניות (folder / underline / segmented + tabIcons) */
+.tabbar {
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+  background: var(--ui-bg);
+  padding: 8px 12px 0;
+  border-bottom: 1px solid var(--ui-border);
+}
+.tabbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: var(--ui-radius) var(--ui-radius) 0 0;
+  color: var(--ui-ink-dim);
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 7px 15px 9px;
+  cursor: pointer;
+  font-family: var(--ui-heading-font);
+  line-height: 1.2;
+  transition: color var(--ui-dur), background var(--ui-dur), border-color var(--ui-dur);
+}
+.tabbtn:hover { color: var(--ui-ink); background: var(--ui-panel-2); }
+.tabbtn:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
+.tabbtn[aria-selected="true"] {
+  color: var(--ui-ink);
+  font-weight: 700;
+  background: var(--ui-panel);
+  border-color: var(--ui-border);
+  border-bottom: 1px solid var(--ui-panel);
+  margin-bottom: -1px;
+}
+
+/* 14א: קו תחתון אלגנטי */
+.app[data-ui-tabs="underline"] .tabbar {
+  padding: 4px 12px 0;
+  gap: 4px;
+  background: var(--ui-panel);
+}
+.app[data-ui-tabs="underline"] .tabbtn {
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--ui-radius-sm) var(--ui-radius-sm) 0 0;
+  margin-bottom: -1px;
+  padding: 8px 14px;
+}
+.app[data-ui-tabs="underline"] .tabbtn[aria-selected="true"] {
+  background: transparent;
+  border-bottom-color: var(--ui-gold);
+  color: var(--ui-ink);
+}
+
+/* 14ב: בקר מקוטע (Segmented Control) */
+.app[data-ui-tabs="segmented"] .tabbar {
+  padding: 7px 12px;
+  gap: 4px;
+  align-items: center;
+  background: var(--ui-bg);
+}
+.app[data-ui-tabs="segmented"] .tabbtn {
+  flex: 1;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius);
+  padding: 6px 12px;
+  margin-bottom: 0;
+}
+.app[data-ui-tabs="segmented"] .tabbtn[aria-selected="true"] {
+  background: var(--ui-panel);
+  border-color: var(--ui-border);
+  box-shadow: var(--ui-shadow-sm);
+  color: var(--ui-ink);
+}
+
+/* 14ד: הסתרת אייקונים בלשוניות */
+.app[data-ui-tab-icons="hide"] .tab-icon { display: none; }
+
+.tab-panel { display: none; height: 100%; overflow: auto; padding: var(--ui-space-lg); }
+.tab-panel.active { display: block; }
+
+/* ==========================================================================
+   7. לשונית העורך (.editor-area + .editor-break-mirror — מלכודת 4) — אפשרויות 17–19
+   ========================================================================== */
+.editor-bar {
+  display: flex;
+  gap: var(--ui-space-sm);
+  margin: var(--ui-space-sm) 0;
+  flex-wrap: wrap;
+  align-items: center;
+}
+/* **D-186:** סרגל מסמכי הבדיקה (editor-genbar) הוסר; אפשרות 18 (editorToolbar)
+   חלה כעת על סרגל הפעולות שנותר (ייבוא/תמונה/פרויקט/נקה — אייקונים בלבד). */
+.app[data-ui-editor-toolbar="card"] .editor-bar {
+  background: var(--ui-panel-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  padding: 8px 10px;
+  flex-wrap: nowrap;
+}
+.editor-bar .btn--icon { min-width: 34px; }
+
+/* סנכרון פיקסל-מדויק בין .editor-area ל-.editor-break-mirror (AC-X7 / F-01) */
+.editor-area-host { position: relative; display: block; }
+.editor-area,
+.editor-break-mirror {
+  font-family: var(--ui-editor-font);
+  font-size: var(--ui-editor-size);
+  line-height: var(--ui-editor-lh);
+  padding: var(--ui-editor-pad);
+  letter-spacing: 0;
+  word-spacing: normal;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+  box-sizing: border-box;
+}
+.editor-area {
+  width: 100%;
+  min-height: 46vh;
+  background: var(--ui-input-bg);
+  color: var(--ui-ink);
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--ui-input-border);
+  border-radius: var(--ui-radius);
+  box-shadow: var(--ui-shadow-sm);
+  resize: vertical;
+  display: block;
+}
+.editor-area:focus { outline: none; border-color: var(--ui-focus); }
+
+/* 17ב: שטח מלא (edge) — שומר border-width: 1px שקוף כדי לא להסיט את .editor-break-mirror! */
+.app[data-ui-editor-frame="edge"] .editor-area {
+  border-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.app[data-ui-editor-frame="edge"] .editor-area:focus {
+  border-color: var(--ui-border);
+}
+
+.editor-break-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-width: 1px;
+  border-style: solid;
+  border-color: transparent;
+  border-radius: var(--ui-radius);
+}
+.editor-break-inner { position: absolute; top: 0; left: 0; right: 0; will-change: transform; }
+.editor-break-mirror {
+  border: 0;
+  color: transparent;
+}
+.editor-break-badges { position: absolute; inset: 0; pointer-events: none; }
+
+/* 19. תגי שבירות עמוד ⏎ (subtle / bold) — **D-190 (04.12):** D-188 בוטל במלואו; חזרנו לתגי ⏎ של AC-X7. */
+.brk-badge {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+  background: var(--ui-gold-soft);
+  color: var(--ui-gold-ink);
+  border: 1px solid color-mix(in srgb, var(--ui-gold) 55%, transparent);
+  border-radius: var(--ui-radius-pill);
+  padding: 0 6px;
+  font-size: 0.64rem;
+  font-weight: 600;
+  line-height: 1.5;
+  font-family: var(--ui-font);
+  white-space: nowrap;
+}
+.app[data-ui-break-badges="bold"] .brk-badge {
+  background: var(--ui-err-bg);
+  color: var(--ui-err);
+  border-color: var(--ui-err);
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+}
+
+.editor-counters {
+  color: var(--ui-ink-dim);
+  font-size: 0.79rem;
+  font-variant-numeric: tabular-nums;
+  margin-top: 4px;
+}
+.editor-markers {
+  margin-top: var(--ui-space-md);
+  background: var(--ui-panel-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  padding: 10px 12px;
+}
+.editor-markers-title { font-size: 0.78rem; font-weight: 600; color: var(--ui-ink-dim); }
+.editor-markers-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.marker-item {
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-pill);
+  padding: 2px 10px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  color: var(--ui-ink);
+  transition: border-color var(--ui-dur), background var(--ui-dur);
+}
+.marker-item:hover { border-color: var(--ui-gold); background: var(--ui-gold-soft); }
+
+/* ==========================================================================
+   8. פאנל ההגדרות (328 פקדים + בורר IMUD + גופנים + הרחבות + מגבלות) — אפשרויות 20–24
+   ========================================================================== */
+.settings-bar {
+  display: flex;
+  gap: var(--ui-space-sm);
+  margin-bottom: var(--ui-space-md);
+  /* **D-189 (04.12):** שורה אחת בלבד — בלי מעבר שורה (בקשת משתמש) */
+  flex-wrap: nowrap;
+  align-items: center;
+  background: var(--ui-panel);
+  padding: 6px 0 10px;
+  border-bottom: 1px solid var(--ui-border);
+  z-index: 8;
+}
+.settings-bar .btn--icon { flex: 0 0 auto; }
+.settings-bar .settings-search { min-width: 150px; }
+.app[data-ui-sticky-search="on"] .settings-bar {
+  position: sticky;
+  top: calc(-1 * var(--ui-space-lg));
+  padding-top: var(--ui-space-sm);
+}
+
+.settings-search {
+  flex: 1;
+  min-width: 190px;
+  background: var(--ui-input-bg);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-input-border);
+  border-radius: var(--ui-radius);
+  padding: 6px 11px;
+  font-family: inherit;
+  font-size: var(--ui-font-size);
+}
+.settings-search:focus { outline: none; border-color: var(--ui-focus); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-focus) 18%, transparent); }
+
+.accordion { display: flex; flex-direction: column; gap: var(--ui-space-sm); }
+.acc-panel {
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  overflow: hidden;
+  transition: opacity var(--ui-dur), border-color var(--ui-dur);
+}
+.acc-panel.open { border-color: var(--ui-border-strong); }
+.acc-panel.dimmed { opacity: 0.32; }
+.acc-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: transparent;
+  border: none;
+  color: var(--ui-ink);
+  font-size: 0.92rem;
+  font-weight: 600;
+  font-family: var(--ui-heading-font);
+  padding: 10px 14px;
+  cursor: pointer;
+  text-align: right;
+  transition: background var(--ui-dur);
+}
+.acc-header:hover { background: var(--ui-panel-2); }
+.acc-panel.open > .acc-header {
+  background: var(--ui-panel-2);
+  border-bottom: 1px solid var(--ui-border);
+}
+.acc-chevron { transition: transform var(--ui-dur); color: var(--ui-ink-dim); font-size: 0.85em; }
+.acc-panel.open .acc-chevron { transform: rotate(180deg); color: var(--ui-gold-ink); }
+.acc-body { display: none; padding: 6px 14px 12px; }
+.acc-panel.open .acc-body { display: block; }
+
+/* ==========================================================================
+   **D-189 (04.12 — בקשת משתמש): טור הסמלים במקום האקורדיון.** מבנה:
+   .settings-shell = טור צר בצד ימין (.settings-rail, סמל לכל קבוצת הגדרות
+   + טוליפ) | אזור התוכן (.settings-main). בלחיצה על סמל — קבוצת ההגדרות
+   שלו מופיעה פרוסה (rail-active: גלויה ופתוחה); השאר נסתרות. ברירת המחדל
+   על כל 7 הסטים; האקורדיון/הכרטיסיות/החלון נותרו אפשרויות במגירת המראה.
+   ========================================================================== */
+.settings-shell {
+  display: flex;
+  flex-direction: row;
+  gap: var(--ui-space-sm);
+  align-items: stretch;
+  min-height: 0;
+}
+.settings-rail {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  width: 44px;
+  flex: 0 0 44px;
+  position: sticky;
+  top: 46px;
+  align-self: flex-start;
+  z-index: 5;
+}
+.app[data-ui-panel-form="rail"] .settings-rail { display: flex; }
+.settings-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.settings-rail-btn {
+  width: 44px;
+  height: 40px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  background: var(--ui-panel);
+  color: var(--ui-ink-dim);
+  cursor: pointer;
+  position: relative;
+  transition: background var(--ui-dur), border-color var(--ui-dur), color var(--ui-dur);
+  padding: 0;
+}
+.settings-rail-btn:hover {
+  background: var(--ui-panel-2);
+  border-color: var(--ui-border-strong);
+  color: var(--ui-ink);
+}
+.settings-rail-btn:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
+.settings-rail-btn.active {
+  background: var(--ui-gold-soft);
+  border-color: var(--ui-gold);
+  color: var(--ui-gold-ink);
+}
+.settings-rail-btn.active::before {
+  content: '';
+  position: absolute;
+  inset-inline-end: -3px;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--ui-gold);
+}
+
+/* מצב rail: רק הקבוצה הפעילה גלויה — ופרוסה (הגוף פתוח); הספירה תמיד גלויה */
+.app[data-ui-panel-form="rail"] .settings-main > .local-fonts-panel,
+.app[data-ui-panel-form="rail"] .settings-main > .limitations-panel,
+.app[data-ui-panel-form="rail"] .settings-main > .extensions-panel,
+.app[data-ui-panel-form="rail"] .accordion .acc-panel { display: none; }
+.app[data-ui-panel-form="rail"] .settings-main > .rail-active { display: block; }
+.app[data-ui-panel-form="rail"] .accordion .acc-panel.rail-active { display: block; }
+.app[data-ui-panel-form="rail"] .rail-active .acc-body { display: block; }
+.app[data-ui-panel-form="rail"] .rail-active > .acc-header { border-bottom-color: var(--ui-border-strong); }
+
+/* מצב חיפוש בתוך rail: כל המדורים עם התוצאות פרוסים; השאר נסתרים.
+   הקבוצה הפעילה מוסתרת בזמן החיפוש (המדורים עם ההתאמות מחליפים אותה);
+   פינוי החיפוש מחזיר אותה (setRailActive מנקה את data-rail-search). */
+.app[data-ui-panel-form="rail"] .settings-shell[data-rail-search="on"] .accordion .acc-panel.rail-hit { display: block; }
+.app[data-ui-panel-form="rail"] .settings-shell[data-rail-search="on"] .accordion .acc-panel.rail-hit .acc-body { display: block; }
+.app[data-ui-panel-form="rail"] .settings-shell[data-rail-search="on"] .settings-main > .rail-active { display: none; }
+
+/* רמז כמות בטוליפ של הסמל — תווית קטנה בפינה (מספר הפקדים בקבוצה) */
+.settings-rail-btn[data-count]::after {
+  content: attr(data-count);
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 3px;
+  font-size: 0.55rem;
+  line-height: 1;
+  color: var(--ui-ink-dim);
+  font-family: var(--ui-font);
+}
+.settings-rail-btn.active[data-count]::after { color: var(--ui-gold-ink); }
+details.acc-panel[open] > .acc-body { display: block; }
+
+/* 20ב: רשימת Inspector רציפה */
+.app[data-ui-settings-style="inspector"] .accordion { gap: 0; border: 1px solid var(--ui-border); border-radius: var(--ui-radius); overflow: hidden; }
+.app[data-ui-settings-style="inspector"] .acc-panel { border: none; border-bottom: 1px solid var(--ui-border); border-radius: 0; box-shadow: none; }
+.app[data-ui-settings-style="inspector"] .acc-panel:last-child { border-bottom: none; }
+.app[data-ui-settings-style="inspector"] .acc-header { padding: 8px 12px; font-size: 0.87rem; }
+
+/* שורות ההגדרות */
+.field-row {
+  display: grid;
+  grid-template-columns: minmax(135px, 1.05fr) minmax(150px, 1.85fr) auto auto; /* **D-192:** טור 4 = כפתור העזרה */
+  position: relative; /* **D-192:** עוגן הטוליפ */
+  gap: 8px;
+  align-items: center;
+  padding: var(--ui-row-py) 4px;
+  border-bottom: 1px solid color-mix(in srgb, var(--ui-border) 65%, transparent);
+  border-radius: var(--ui-radius-sm);
+  transition: background var(--ui-dur);
+}
+.field-row:last-child { border-bottom: none; }
+.field-row:hover { background: var(--ui-panel-2); }
+.field-row.hidden { display: none; }
+.field-label { font-size: var(--ui-font-size); color: var(--ui-ink); line-height: 1.35; }
+
+/* 21ג: תווית מעל פקד רחב */
+.app[data-ui-field-layout="stacked"] .field-row {
+  grid-template-columns: 1fr auto auto;
+  row-gap: 4px;
+}
+.app[data-ui-field-layout="stacked"] .field-label {
+  grid-column: 1 / -1;
+  font-weight: 600;
+  font-size: 0.82rem;
+  color: var(--ui-ink-2);
+}
+
+/* פקדים (.ctl) */
+.ctl {
+  background: var(--ui-input-bg);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-input-border);
+  border-radius: var(--ui-radius-sm);
+  padding: 5px 8px;
+  font-family: inherit;
+  font-size: var(--ui-font-size);
+  width: 100%;
+  transition: border-color var(--ui-dur), box-shadow var(--ui-dur);
+}
+.ctl:focus { outline: none; border-color: var(--ui-focus); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-focus) 18%, transparent); }
+input.ctl[type="number"] { font-variant-numeric: tabular-nums; }
+input.ctl[type="color"] {
+  width: 44px;
+  height: 28px;
+  padding: 2px;
+  cursor: pointer;
+  justify-self: start;
+}
+
+/* 21א: checkbox כמתג החלקה (Toggle Switch — CSS טהור על .ctl!) */
+.app[data-ui-checkbox="toggle"] .field-row input.ctl[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 38px;
+  height: 21px;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--ui-toggle-off);
+  border: 1px solid var(--ui-border-strong);
+  position: relative;
+  cursor: pointer;
+  justify-self: start;
+  transition: background var(--ui-dur), border-color var(--ui-dur);
+}
+.app[data-ui-checkbox="toggle"] .field-row input.ctl[type="checkbox"]::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform var(--ui-dur);
+}
+.app[data-ui-checkbox="toggle"] .field-row input.ctl[type="checkbox"]:checked {
+  background: var(--ui-primary);
+  border-color: var(--ui-primary);
+}
+.app[data-ui-checkbox="toggle"] .field-row input.ctl[type="checkbox"]:checked::after {
+  transform: translateX(-17px);
+}
+
+/* 21ב: checkbox מרובע מותאם-אישית עם V חד (CSS טהור — 0 URLs) */
+.app[data-ui-checkbox="square"] .field-row input.ctl[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 4px;
+  background: var(--ui-input-bg);
+  border: 1.5px solid var(--ui-border-strong);
+  position: relative;
+  cursor: pointer;
+  justify-self: start;
+  transition: background var(--ui-dur), border-color var(--ui-dur);
+}
+.app[data-ui-checkbox="square"] .field-row input.ctl[type="checkbox"]:checked {
+  background: var(--ui-primary);
+  border-color: var(--ui-primary);
+}
+.app[data-ui-checkbox="square"] .field-row input.ctl[type="checkbox"]:checked::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--ui-primary-ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(42deg);
+}
+
+/* 22. כפתור האיפוס ↺ (muted / hover / framed) */
+.field-reset {
+  font-size: 0.85rem;
+  min-width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: var(--ui-radius-pill);
+  border-color: transparent;
+  background: transparent;
+  color: var(--ui-ink-dim);
+  opacity: 0.55;
+  transition: opacity var(--ui-dur), background var(--ui-dur), color var(--ui-dur);
+}
+.field-reset:hover, .field-reset:focus-visible {
+  opacity: 1;
+  background: var(--ui-panel-3);
+  color: var(--ui-ink);
+}
+.app[data-ui-reset-btn="hover"] .field-reset { opacity: 0.14; }
+.app[data-ui-reset-btn="hover"] .field-row:hover .field-reset,
+.app[data-ui-reset-btn="hover"] .field-reset:focus-visible { opacity: 1; }
+.app[data-ui-reset-btn="framed"] .field-reset {
+  opacity: 0.9;
+  border-color: var(--ui-border);
+  background: var(--ui-panel);
+  border-radius: var(--ui-radius-sm);
+}
+
+.field-note { grid-column: 1 / -1; font-size: 0.74rem; color: var(--ui-ink-dim); line-height: 1.45; }
+.action-info { color: var(--ui-ink-dim); font-size: 0.82rem; line-height: 1.5; margin: 4px 0 10px; }
+.settings-count { margin-top: 10px; color: var(--ui-ink-dim); font-size: 0.76rem; }
+
+/* 23. בורר IMUD וסגנונות הספר (.imud-picker, .imud-picker .row) */
+.imud-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: var(--ui-gold-soft);
+  border: 1px solid color-mix(in srgb, var(--ui-gold) 45%, var(--ui-border));
+  border-radius: var(--ui-radius);
+}
+.imud-picker .row {
+  display: grid;
+  grid-template-columns: minmax(135px, 1fr) minmax(160px, 2fr);
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px dashed var(--ui-border-strong);
+  margin-top: 4px;
+}
+.imud-picker .row label { font-size: var(--ui-font-size); font-weight: 600; color: var(--ui-ink); }
+.app[data-ui-imud-picker="compact"] .imud-picker {
+  padding: 6px 0;
+  background: transparent;
+  border: none;
+}
+
+/* 24. תתי-פאנלים: גופנים מקומיים, מגבלות ידועות ופאנל ההרחבות (שופץ מאפס!) */
+.local-fonts-panel {
+  margin-bottom: var(--ui-space-md);
+  background: var(--ui-panel-2);
+  border-color: var(--ui-border-strong);
+}
+.local-fonts-panel > summary.acc-header { list-style: none; }
+.local-fonts-panel .local-fonts-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.local-fonts-panel .local-fonts-list { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
+.local-fonts-panel .local-font-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+}
+.local-fonts-panel .local-font-row span { font-size: 0.86rem; color: var(--ui-ink); }
+
+/* פאנל ההרחבות (.extensions-panel) — עיצוב מלא לכל המחלקות */
+.extensions-panel {
+  margin-top: var(--ui-space-lg);
+  padding: 14px;
+  background: var(--ui-panel-2);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-lg);
+}
+.extensions-title {
+  margin: 0 0 6px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  font-family: var(--ui-heading-font);
+  color: var(--ui-ink);
+}
+.extensions-desc {
+  margin: 0 0 10px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--ui-ink-dim);
+}
+.extensions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.extensions-msg {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--ui-ok);
+  padding: 6px 10px;
+  background: var(--ui-ok-bg);
+  border-radius: var(--ui-radius-sm);
+  margin-bottom: 8px;
+}
+.extensions-msg:empty { display: none; }
+.extensions-msg--error {
+  color: var(--ui-err);
+  background: var(--ui-err-bg);
+  border: 1px solid color-mix(in srgb, var(--ui-err) 35%, transparent);
+  font-weight: 600;
+}
+.extensions-errors {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.extensions-errors:empty { display: none; }
+.extensions-error-item {
+  font-size: 0.78rem;
+  color: var(--ui-err);
+  background: var(--ui-err-bg);
+  border-right: 3px solid var(--ui-err);
+  padding: 5px 10px;
+  border-radius: var(--ui-radius-sm);
+}
+.extensions-active {
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  padding: 8px 10px;
+}
+.extensions-active-head {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ui-ink-dim);
+}
+.extensions-style-row {
+  margin-top: 6px;
+  padding: 5px 8px;
+  font-size: 0.8rem;
+  color: var(--ui-ink);
+  background: var(--ui-panel-2);
+  border-radius: var(--ui-radius-sm);
+  border-right: 3px solid var(--ui-gold);
+}
+
+/* פאנל המגבלות הידועות */
+.limitations-panel {
+  margin-top: var(--ui-space-md);
+  border: 1px solid color-mix(in srgb, var(--ui-gold) 45%, var(--ui-border));
+  border-radius: var(--ui-radius);
+  background: var(--ui-gold-soft);
+}
+.limitations-panel > summary { cursor: pointer; padding: 10px 14px; font-weight: 600; color: var(--ui-gold-ink); list-style: none; }
+.limitations-list { padding: 4px 16px 14px; }
+.limitation-row { padding: 6px 0; border-top: 1px dashed var(--ui-border-strong); font-size: 0.8rem; line-height: 1.5; color: var(--ui-ink-2); }
+.limitation-row:first-child { border-top: none; }
+.limitation-row strong { color: var(--ui-ink); }
+
+/* 24ב: מראה אחיד לתתי-הפאנלים */
+.app[data-ui-subpanels="unified"] .local-fonts-panel,
+.app[data-ui-subpanels="unified"] .extensions-panel,
+.app[data-ui-subpanels="unified"] .limitations-panel {
+  background: var(--ui-panel);
+  border-color: var(--ui-border);
+  border-radius: var(--ui-radius);
+}
+.app[data-ui-subpanels="unified"] .limitations-panel > summary { color: var(--ui-ink); }
+
+
+/* ---- 24ה (D-185): צורת לוח ההגדרות — כרטיסיות (tabs) ---- */
+.settings-tabs { display: none; }
+.app[data-ui-panel-form="tabs"] .settings-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  background: var(--ui-panel-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  margin-bottom: var(--ui-space-md);
+}
+.settings-tab {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ui-ink-dim);
+  border-radius: calc(var(--ui-radius-sm) - 1px);
+  padding: 5px 11px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-family: var(--ui-heading-font);
+  cursor: pointer;
+  transition: background var(--ui-dur), color var(--ui-dur), border-color var(--ui-dur);
+}
+.settings-tab:hover { color: var(--ui-ink); background: var(--ui-panel); }
+.settings-tab:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
+.settings-tab.active {
+  background: var(--ui-primary);
+  color: var(--ui-primary-ink);
+  box-shadow: var(--ui-shadow-sm);
+}
+/* במצב כרטיסיות כותרות המדורים נשארות גלויות (אין הסתרת פאנלים); הפתיחה בלעדית מסונכרן ב-JS */
+
+/* ---- 24ו (D-185): טורי שורות ההגדרה — שני טורים (fieldCols) ---- */
+.app[data-ui-field-cols="two"] .acc-panel.open .acc-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  column-gap: 16px;
+  align-items: start;
+}
+.app[data-ui-field-cols="two"] .field-row { min-width: 0; }
+
+/* ---- 24ה (D-185): צורת לוח ההגדרות — חלון צף (window) ----
+   לוח ההגדרות מרחף מעל העורך (שנשאר גלוי מתחתיו — app-shell מחזיק את העורך
+   פעיל). אין כל השפעה על התצוגה המקדימה או על עמודי הספר. */
+.settings-window-bar { display: none; }
+.app[data-ui-panel-form="window"] .work-panels > .tab-panel[data-tab="settings"] {
+  position: absolute;
+  inset: 14px 16px;
+  z-index: 6;
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-lg);
+  box-shadow: var(--ui-shadow-lg);
+  padding: 10px 14px 14px;
+  display: none;
+}
+.app[data-ui-panel-form="window"] .work-panels > .tab-panel[data-tab="settings"].active { display: block; }
+.app[data-ui-panel-form="window"] .settings-window-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 0 2px 8px;
+  border-bottom: 1px solid var(--ui-border);
+  margin-bottom: 8px;
+}
+.settings-window-title {
+  font-weight: 700;
+  font-family: var(--ui-heading-font);
+  color: var(--ui-gold-ink);
+  font-size: 0.92rem;
+}
+.app[data-ui-panel-form="window"] .settings-bar { position: static; }
+/* העורך מתחת לחלון מעומען קלות כדי להדגיש את החלון הפעיל — רק כשהחלון פתוח
+   (.settings-window-open מנוהל ב-switchTab; לא כשהעורך הוא הלשונית הפעילה) */
+.app[data-ui-panel-form="window"] .work-panels.settings-window-open > .tab-panel.active[data-tab="editor"] { opacity: 0.6; }
+.app[data-ui-panel-form="window"] .work-panels.settings-window-open > .tab-panel.active[data-tab="editor"]:focus-within { opacity: 1; }
+
+/* ==========================================================================
+   9. התצוגה המקדימה (.preview-pane-wrap, .preview-pane, .preview-bar, .preview-canvas)
+      מלכודת 2 + 3: .preview-pane נשאר הגולל, .preview-page ללא padding/border!
+   ========================================================================== */
+.preview-pane-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column; /* **D-186:** התצוגה למעלה, פס המצב הדק בתחתית */
+  background: var(--ui-preview-bg);
+  min-height: 0;
+  position: relative;
+}
+
+/* 16. הבחנה בין אזור העבודה לתצוגה + 26. רקע שולחן התצוגה */
+.app[data-ui-canvas-bg="studio-gray"] .preview-pane-wrap { --ui-preview-bg: #364152; background: #364152; }
+.app[data-ui-canvas-bg="warm-dots"] .preview-pane-wrap {
+  --ui-preview-bg: #E5E1D8;
+  background-color: #E5E1D8;
+  background-image: radial-gradient(rgba(27, 42, 65, 0.14) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+.app[data-ui-canvas-bg="navy-lightbox"] .preview-pane-wrap { --ui-preview-bg: #131C2B; background: #131C2B; }
+.app[data-ui-canvas-bg="soft-light"] .preview-pane-wrap { --ui-preview-bg: #E9ECEF; background: #E9ECEF; }
+.app[data-ui-split-contrast="soft-both"][data-ui-mode="light"][data-ui-canvas-bg="studio-gray"] .preview-pane-wrap {
+  --ui-preview-bg: #E7E4DC;
+  background: #E7E4DC;
+}
+/* התאמת צבע סרגל התצוגה לרקע שולחן בהיר */
+.app[data-ui-canvas-bg="warm-dots"] .preview-pane-wrap,
+.app[data-ui-canvas-bg="soft-light"] .preview-pane-wrap,
+.app[data-ui-split-contrast="soft-both"][data-ui-mode="light"][data-ui-canvas-bg="studio-gray"] .preview-pane-wrap {
+  --ui-preview-bar-bg: rgba(252, 251, 249, 0.94);
+  --ui-preview-bar-ink: #1B2A41;
+  --ui-preview-bar-dim: #4E5B6E;
+  --ui-preview-bar-border: rgba(27, 42, 65, 0.14);
+  --ui-preview-btn-bg: rgba(27, 42, 65, 0.06);
+  --ui-preview-btn-hover: rgba(27, 42, 65, 0.12);
+}
+
+/* חובה (מלכודת 3): .preview-pane הוא הגולל האנכי האמיתי */
+.preview-pane {
+  flex: 1;
+  overflow: auto;
+  padding: 12px 16px;
+}
+
+/* 25. סרגל התצוגה (.preview-bar) — **D-186:** ⚡ + תצוגה/זום | ניווט | ייצוא.
+   עובי קבוע (40px), מיקום קבוע (sticky), ואסור מעבר שורה (flex-wrap: nowrap). */
+.preview-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: nowrap;
+  height: 40px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  margin-bottom: 14px;
+  position: sticky;
+  top: -12px;
+  background: var(--ui-preview-bar-bg);
+  color: var(--ui-preview-bar-ink);
+  border: 1px solid var(--ui-preview-bar-border);
+  border-radius: var(--ui-radius);
+  padding: 0 10px;
+  z-index: 6;
+  backdrop-filter: blur(8px);
+  box-shadow: var(--ui-shadow-md);
+}
+.preview-bar::-webkit-scrollbar { height: 0; }
+.preview-bar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+/* קבוצת ⚡ — הכפתור המרכזי של השורה (עבר מהבר העליון) */
+.preview-bar-group--bolt { gap: 4px; }
+.preview-bar .btn--bolt.preview-bolt {
+  font-size: 1.04rem;
+  padding: 3px 10px;
+  min-width: 38px;
+}
+
+.preview-bar-group--view {
+  padding-inline-end: 10px;
+  border-inline-end: 1px solid var(--ui-preview-bar-border);
+}
+.preview-bar-group--nav {
+  flex: 1 1 auto;
+}
+.preview-bar-group--export {
+  margin-inline-start: auto;
+}
+.preview-bar-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--ui-preview-bar-border);
+  margin: 0 3px;
+}
+
+/* 25ב: סרגל כמוסות צף (Floating Dock) — גובה קבוע גם כאן */
+.app[data-ui-preview-bar="floating-zoom"] .preview-bar {
+  top: 4px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 14px;
+  border-radius: var(--ui-radius-pill);
+  padding: 0 12px;
+  box-shadow: var(--ui-shadow-lg);
+}
+.app[data-ui-preview-bar="floating-zoom"] .preview-bar-group--nav { flex: 0 1 auto; }
+.app[data-ui-preview-bar="floating-zoom"] .preview-bar-group--export { margin-inline-start: 0; }
+
+/* 25ג: שורה אוורירית בלי מפרידים */
+.app[data-ui-preview-bar="clean-row"] .preview-bar-group--view {
+  border-inline-end: none;
+  padding-inline-end: 0;
+}
+
+.preview-bar .btn {
+  background: var(--ui-preview-btn-bg);
+  border-color: var(--ui-preview-bar-border);
+  color: var(--ui-preview-bar-ink);
+  font-size: 0.81rem;
+  padding: 3px 8px;
+  flex-shrink: 0;
+}
+.preview-bar .btn--icon { padding: 3px 7px; min-width: 30px; }
+.preview-bar .btn:hover:not(:disabled) {
+  background: var(--ui-preview-btn-hover);
+  border-color: var(--ui-gold);
+}
+.preview-bar .btn--toggle.active,
+.preview-bar .btn--toggle.active:hover:not(:disabled) {
+  background: var(--ui-gold);
+  border-color: var(--ui-gold);
+  color: #191815;
+  font-weight: 700;
+}
+.preview-bar .btn--toggle.active:hover:not(:disabled) {
+  background: #D4B578;
+  border-color: #D4B578;
+}
+.preview-bar .btn--export-primary {
+  background: var(--ui-gold);
+  border-color: var(--ui-gold);
+  color: #191815;
+  font-weight: 700;
+}
+.preview-bar .btn--export-primary:hover:not(:disabled) {
+  background: #D4B578;
+  border-color: #D4B578;
+  color: #191815;
+}
+.zoom-pct {
+  min-width: 3.3em;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-preview-bar-ink);
+}
+.jump-input {
+  width: 84px;
+  background: var(--ui-preview-btn-bg);
+  color: var(--ui-preview-bar-ink);
+  border: 1px solid var(--ui-preview-bar-border);
+  border-radius: var(--ui-radius-sm);
+  padding: 4px 8px;
+  font-family: inherit;
+  font-size: 0.82rem;
+}
+.jump-input::placeholder { color: var(--ui-preview-bar-dim); }
+.page-indicator {
+  margin-inline-start: 6px;
+  color: var(--ui-preview-bar-dim);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.export-bar { display: flex; gap: 5px; flex-wrap: nowrap; align-items: center; }
+
+.preview-profile-error {
+  padding: 14px 18px;
+  border-radius: var(--ui-radius);
+  background: var(--ui-err-bg);
+  border: 1px solid var(--ui-err);
+  color: var(--ui-err);
+  font-weight: 600;
+  font-size: 0.9rem;
+  max-width: 560px;
+}
+
+/* ---- קנבס העמודים + מלכודת 3 (זום, כפולה עברית RTL/LTR, גלילה אופקית gap 24px) ---- */
+.preview-canvas {
+  background: transparent;
+  border-radius: 10px;
+  min-height: 60vh;
+  padding: 20px 0 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+.preview-canvas.canvas--horizontal {
+  flex-direction: row;
+  overflow-x: auto;
+  align-items: flex-start;
+  gap: 24px; /* חובה: תואם ל-H_GAP = 24 ב-preview-tab.js */
+}
+.preview-canvas[data-zoom] .preview-page {
+  transform-origin: top center;
+  transform: scale(var(--zoom, 1));
+}
+.preview-canvas.canvas--horizontal[data-zoom] .preview-page {
+  transform-origin: top right;
+}
+/* כפולה בכריכה עברית (D-04 / D-158): חובה לשמור direction: ltr על הגריד ו-rtl על .preview-page */
+.preview-canvas.canvas--spread {
+  display: grid;
+  direction: ltr;
+  grid-template-columns: repeat(2, max-content);
+  justify-content: center;
+  align-items: start;
+  column-gap: 10px;
+  row-gap: 25px;
+}
+.preview-canvas.canvas--spread > * {
+  grid-row: var(--spread-row, auto);
+  grid-column: var(--spread-col, auto);
+}
+.preview-canvas.canvas--spread .preview-page {
+  direction: rtl;
+}
+
+/* חובה (מלכודת 2): אפס padding ואפס border על .preview-page! */
+.preview-page {
+  position: relative;
+  flex-shrink: 0;
+  box-shadow: var(--ui-page-shadow);
+}
+.app[data-ui-page-shadow="minimal"] .preview-page {
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.12), 0 2px 10px rgba(0, 0, 0, 0.16);
+}
+
+/* 27ג: עמודי Placeholder וירטואליים (מידות inline מה-JS — אין לדרוס width/height) */
+.preview-page--placeholder {
+  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.35);
+  background: linear-gradient(110deg, rgba(255, 255, 255, 0.08) 25%, rgba(255, 255, 255, 0.18) 50%, rgba(255, 255, 255, 0.08) 75%);
+  background-size: 200% 100%;
+  animation: placeholder-shimmer 1.8s linear infinite;
+  border-radius: 3px;
+}
+@keyframes placeholder-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.app[data-ui-placeholder="quiet"] .preview-page--placeholder {
+  animation: none;
+  background: rgba(148, 163, 184, 0.12);
+}
+
+.page-debug-btn {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 3;
+  opacity: 0;
+  background: var(--ui-panel);
+  color: var(--ui-ink-dim);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-sm);
+  padding: 2px 6px;
+  font-size: 0.74rem;
+  cursor: pointer;
+  transition: opacity var(--ui-dur);
+}
+.preview-page:hover .page-debug-btn,
+.page-debug-btn:focus-visible { opacity: 0.94; }
+
+/* 27ד: הדגשות איתור וסמן */
+.preview-page.issue-flash { outline: 3px solid var(--ui-err); outline-offset: -3px; }
+.preview-page.caret-target { box-shadow: 0 0 0 3px var(--ui-gold), var(--ui-page-shadow); }
+.app[data-ui-highlight="pulse"] .preview-page.issue-flash {
+  animation: issue-outline-pulse 1.1s ease-in-out 3;
+}
+@keyframes issue-outline-pulse {
+  0%, 100% { outline-color: #DC2626; }
+  50% { outline-color: rgba(220, 38, 38, 0.25); }
+}
+
+/* 28. עורך תיבות השער האינטראקטיבי (.shaar-box-edit) */
+.shaar-box-edit {
+  position: absolute;
+  z-index: 30;
+  cursor: move;
+  user-select: none;
+  touch-action: none;
+  border: 1.5px dashed rgba(28, 113, 216, 0.85);
+  background: rgba(28, 113, 216, 0.06);
+  border-radius: 2px;
+}
+.shaar-box-edit--active { border-color: #1c71d8; background: rgba(28, 113, 216, 0.14); }
+.shaar-box-handle {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  background: #ffffff;
+  border: 1.5px solid #1c71d8;
+  border-radius: 2px;
+}
+.shaar-box-handle--n { top: -6px; left: 50%; margin-left: -5.5px; cursor: ns-resize; }
+.shaar-box-handle--s { bottom: -6px; left: 50%; margin-left: -5.5px; cursor: ns-resize; }
+.shaar-box-handle--e { right: -6px; top: 50%; margin-top: -5.5px; cursor: ew-resize; }
+.shaar-box-handle--w { left: -6px; top: 50%; margin-top: -5.5px; cursor: ew-resize; }
+.shaar-box-handle--ne { top: -6px; right: -6px; cursor: nesw-resize; }
+.shaar-box-handle--nw { top: -6px; left: -6px; cursor: nwse-resize; }
+.shaar-box-handle--se { bottom: -6px; right: -6px; cursor: nwse-resize; }
+.shaar-box-handle--sw { bottom: -6px; left: -6px; cursor: nesw-resize; }
+.shaar-box-reset {
+  position: absolute;
+  top: -13px;
+  inset-inline-start: -13px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid #b98a2f;
+  background: #fdf6e3;
+  color: #7a4a1e;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.shaar-box-reset:hover { background: #fbeed3; }
+
+/* 28ב: סגנון מותג חם (זהב וידיות עגולות) */
+.app[data-ui-shaar-editor="brand-gold"] .shaar-box-edit {
+  border-color: rgba(181, 137, 45, 0.9);
+  background: rgba(197, 164, 103, 0.1);
+}
+.app[data-ui-shaar-editor="brand-gold"] .shaar-box-edit--active {
+  border-color: #9A6F1F;
+  background: rgba(197, 164, 103, 0.2);
+}
+.app[data-ui-shaar-editor="brand-gold"] .shaar-box-handle {
+  border-color: #9A6F1F;
+  border-radius: 50%;
+}
+
+/* ==========================================================================
+   10. לשונית הבדיקה, ממצאים, כיסוי והמלצות עריכה — אפשרויות 29–31
+   ========================================================================== */
+.testing-section {
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--ui-border);
+}
+.testing-section:last-of-type { border-bottom: none; }
+.testing-section h3,
+.recommendations h3 {
+  margin: 0 0 10px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  font-family: var(--ui-heading-font);
+  color: var(--ui-ink);
+}
+.testing-filter-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.testing-filter-row input,
+.testing-filter-row select,
+.testing-section > select {
+  background: var(--ui-input-bg);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-input-border);
+  border-radius: var(--ui-radius-sm);
+  padding: 5px 9px;
+  font-family: inherit;
+  font-size: 0.83rem;
+}
+.testing-filter-row input { flex: 1; min-width: 160px; }
+
+/* 29. טבלאות ממצאים ופרקים (airy / dense-zebra) */
+.findings-table, .trace-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  color: var(--ui-ink);
+  font-variant-numeric: tabular-nums;
+}
+.findings-table th, .trace-table th {
+  text-align: right;
+  color: var(--ui-ink-dim);
+  background: var(--ui-panel-2);
+  border-bottom: 1px solid var(--ui-border-strong);
+  padding: 7px 9px;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.findings-table td, .trace-table td {
+  border-bottom: 1px solid var(--ui-border);
+  padding: 7px 9px;
+}
+.app[data-ui-table="dense-zebra"] .findings-table th,
+.app[data-ui-table="dense-zebra"] .trace-table th,
+.app[data-ui-table="dense-zebra"] .findings-table td,
+.app[data-ui-table="dense-zebra"] .trace-table td {
+  padding: 4px 7px;
+  font-size: 0.78rem;
+}
+.app[data-ui-table="dense-zebra"] .findings-table tbody tr:nth-child(even),
+.app[data-ui-table="dense-zebra"] .trace-table tbody tr:nth-child(even) {
+  background: var(--ui-panel-2);
+}
+
+.finding-row, .chapter-row { cursor: pointer; transition: background var(--ui-dur); }
+.finding-row:hover, .chapter-row:hover { background: var(--ui-gold-soft); }
+.th-sortable { cursor: pointer; user-select: none; }
+.th-sortable:hover, .th-sortable:focus { color: var(--ui-gold-ink); }
+
+/* 30. תגי חומרה (pastel / dot / solid — ניגודיות AA) */
+.sev-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 8px;
+  border-radius: var(--ui-radius-pill);
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sev-badge.sev-severe { background: var(--ui-err-bg); color: var(--ui-err); font-weight: 700; }
+.sev-badge.sev-medium { background: var(--ui-warn-bg); color: var(--ui-warn); }
+.sev-badge.sev-diagnostic { background: var(--ui-panel-3); color: var(--ui-ink-2); }
+
+.app[data-ui-severity="dot"] .sev-badge {
+  background: transparent;
+  padding: 0 2px;
+}
+.app[data-ui-severity="dot"] .sev-badge::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+.app[data-ui-severity="solid"] .sev-badge.sev-severe { background: #B42318; color: #FFFFFF; }
+.app[data-ui-severity="solid"] .sev-badge.sev-medium { background: #B45309; color: #FFFFFF; }
+.app[data-ui-severity="solid"] .sev-badge.sev-diagnostic { background: #475569; color: #FFFFFF; }
+
+.testing-summary { margin-top: 8px; color: var(--ui-ink-dim); font-size: 0.78rem; line-height: 1.45; }
+.testing-summary.source-note { max-width: 72ch; margin-bottom: 10px; }
+
+/* לוח כיסוי + .coverage-details */
+.coverage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 8px; }
+.coverage-card {
+  background: var(--ui-panel-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  padding: 10px 12px;
+}
+.coverage-card.ok { border-right: 3px solid var(--ui-ok); }
+.coverage-card.warn { border-right: 3px solid var(--ui-warn); }
+.coverage-card.err { border-right: 3px solid var(--ui-err); }
+.coverage-card.muted { border-right: 3px solid var(--ui-ink-dim); }
+.coverage-value { font-size: 1.18rem; font-weight: 700; color: var(--ui-ink); font-variant-numeric: tabular-nums; }
+.coverage-label { font-size: 0.74rem; color: var(--ui-ink-dim); margin-top: 2px; }
+.coverage-lifecycle { grid-column: 1 / -1; font-size: 0.79rem; color: var(--ui-ink-2); padding-top: 4px; }
+.coverage-details {
+  grid-column: 1 / -1;
+  background: var(--ui-panel-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  padding: 8px 12px;
+}
+.coverage-details > summary { cursor: pointer; font-size: 0.8rem; font-weight: 600; color: var(--ui-ink); }
+.coverage-reason { font-size: 0.76rem; color: var(--ui-ink-dim); padding: 3px 0; border-top: 1px dashed var(--ui-border); }
+.coverage-reason:first-of-type { margin-top: 6px; border-top: none; }
+
+/* 31. המלצות העריכה ותצוגת Diff (עיצוב מלא לכל המחלקות!) */
+.recommendations {
+  margin-top: 16px;
+  padding: 14px;
+  background: var(--ui-panel-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+}
+.recommendations-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.recommendations-status { margin-top: 0; font-weight: 500; }
+.recommendations-list { display: flex; flex-direction: column; gap: 10px; }
+.recommendations-none,
+.recommendations-head {
+  font-size: 0.82rem;
+  color: var(--ui-ink-2);
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  padding: 9px 12px;
+}
+.recommendation-card {
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.recommendation-what {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ui-ink);
+}
+.recommendation-diff {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.app[data-ui-diff="stacked"] .recommendation-diff {
+  grid-template-columns: 1fr;
+}
+.recommendation-diff-side {
+  padding: 8px 10px;
+  border-radius: var(--ui-radius-sm);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.recommendation-diff-before {
+  background: var(--ui-err-bg);
+  color: var(--ui-err);
+  border: 1px solid color-mix(in srgb, var(--ui-err) 30%, transparent);
+}
+.recommendation-diff-after {
+  background: var(--ui-ok-bg);
+  color: var(--ui-ok);
+  border: 1px solid color-mix(in srgb, var(--ui-ok) 30%, transparent);
+}
+.recommendation-proof {
+  font-size: 0.76rem;
+  color: var(--ui-ink-dim);
+  background: var(--ui-panel-2);
+  border-right: 3px solid var(--ui-ok);
+  padding: 6px 10px;
+  border-radius: var(--ui-radius-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ---- 31ה (D-185): פריסת לוח הבדיקה — כרטיסים בטורים (testingFlow) ---- */
+.app[data-ui-testing-flow="cards"] .tab-panel[data-tab="testing"].active {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 12px;
+  align-items: start;
+  align-content: start;
+}
+.app[data-ui-testing-flow="cards"] .tab-panel[data-tab="testing"] .testing-section,
+.app[data-ui-testing-flow="cards"] .tab-panel[data-tab="testing"] .recommendations {
+  margin-bottom: 0;
+  padding: 12px 14px 14px;
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  border-bottom: 1px solid var(--ui-border);
+  overflow-x: auto;
+  min-width: 0;
+  box-shadow: var(--ui-shadow-sm);
+}
+.app[data-ui-testing-flow="cards"] .tab-panel[data-tab="testing"] .source-note { grid-column: 1 / -1; }
+
+/* ==========================================================================
+   11. מגירת "הגדרות מראה הממשק" (.appearance-backdrop + .appearance-drawer)
+   ========================================================================== */
+.appearance-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.36);
+  z-index: 90;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ui-dur);
+}
+.appearance-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.appearance-drawer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0; /* ב-RTL נפתח בנוחות מצד שמאל מעל שולי המסך בלי להסתיר את טאב העבודה */
+  width: min(440px, 94vw);
+  background: var(--ui-panel);
+  color: var(--ui-ink);
+  border-inline-start: 1px solid var(--ui-border-strong);
+  box-shadow: var(--ui-shadow-lg);
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-104%);
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform var(--ui-dur) ease-out, visibility var(--ui-dur);
+  font-family: var(--ui-font);
+}
+.appearance-drawer.open {
+  transform: translateX(0);
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.appearance-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--ui-header-bg);
+  border-bottom: 1px solid var(--ui-border);
+}
+.appearance-title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  font-family: var(--ui-heading-font);
+  color: var(--ui-ink);
+}
+.appearance-sub {
+  font-size: 0.74rem;
+  color: var(--ui-ink-dim);
+  margin-top: 2px;
+}
+.appearance-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.appearance-quick-mode { font-size: 0.78rem; padding: 4px 8px; }
+
+.appearance-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.appearance-section-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ui-ink-dim);
+  margin-bottom: 8px;
+}
+.appearance-presets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.appearance-preset {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: right;
+  padding: 9px 10px;
+  background: var(--ui-panel-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--ui-ink);
+  transition: border-color var(--ui-dur), background var(--ui-dur), box-shadow var(--ui-dur);
+}
+.appearance-preset:hover {
+  border-color: var(--ui-gold);
+  background: var(--ui-gold-soft);
+  box-shadow: var(--ui-shadow-sm);
+}
+.appearance-swatches { display: inline-flex; gap: 4px; margin-bottom: 2px; }
+.appearance-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+}
+.appearance-preset-name { font-size: 0.85rem; font-weight: 700; color: var(--ui-ink); }
+.appearance-preset-desc { font-size: 0.72rem; color: var(--ui-ink-dim); line-height: 1.35; }
+
+.appearance-groups { display: flex; flex-direction: column; gap: 8px; }
+.appearance-group {
+  background: var(--ui-panel-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  overflow: hidden;
+}
+.appearance-group-head {
+  cursor: pointer;
+  padding: 9px 12px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  font-family: var(--ui-heading-font);
+  color: var(--ui-ink);
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.appearance-group-head::after { content: '▾'; font-size: 0.8em; color: var(--ui-ink-dim); transition: transform var(--ui-dur); }
+.appearance-group[open] > .appearance-group-head::after { transform: rotate(180deg); }
+.appearance-group[open] > .appearance-group-head { border-bottom: 1px solid var(--ui-border); }
+.appearance-group-body {
+  padding: 10px 12px;
+  background: var(--ui-panel);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.appearance-field { display: flex; flex-direction: column; gap: 5px; }
+.appearance-field-label { font-size: 0.8rem; font-weight: 600; color: var(--ui-ink-2); }
+.appearance-select {
+  width: 100%;
+  background: var(--ui-input-bg);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-input-border);
+  border-radius: var(--ui-radius-sm);
+  padding: 6px 9px;
+  font-family: inherit;
+  font-size: 0.82rem;
+}
+.appearance-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  background: var(--ui-panel-2);
+  padding: 3px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+}
+.appearance-seg-btn {
+  flex: 1 1 auto;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ui-ink-dim);
+  border-radius: calc(var(--ui-radius-sm) - 1px);
+  padding: 5px 8px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background var(--ui-dur), color var(--ui-dur), border-color var(--ui-dur);
+}
+.appearance-seg-btn:hover { color: var(--ui-ink); }
+.appearance-seg-btn.active {
+  background: var(--ui-primary);
+  color: var(--ui-primary-ink);
+  font-weight: 700;
+  box-shadow: var(--ui-shadow-sm);
+}
+
+.appearance-json {
+  width: 100%;
+  min-height: 92px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.74rem;
+  padding: 8px;
+  background: var(--ui-input-bg);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-input-border);
+  border-radius: var(--ui-radius-sm);
+  resize: vertical;
+}
+.appearance-io-bar { display: flex; gap: 8px; justify-content: flex-start; }
+
+.appearance-status {
+  padding: 8px 16px;
+  font-size: 0.76rem;
+  color: var(--ui-gold-ink);
+  background: var(--ui-gold-soft);
+  border-top: 1px solid var(--ui-border);
+  min-height: 32px;
+}
+.appearance-status:empty { display: none; }
+
+
+/* ---- "הסטים שלי" (D-185): יצירת סטים אישיים במגירת המראה ---- */
+.appearance-custom-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.appearance-save-row { display: flex; gap: 8px; }
+.appearance-save-input {
+  flex: 1;
+  min-width: 0;
+  background: var(--ui-input-bg);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-input-border);
+  border-radius: var(--ui-radius-sm);
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: 0.82rem;
+}
+.appearance-save-input:focus { outline: none; border-color: var(--ui-focus); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-focus) 18%, transparent); }
+.appearance-custom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.appearance-custom { position: relative; min-width: 0; }
+.appearance-custom-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: right;
+  width: 100%;
+  padding: 9px 10px;
+  padding-inline-start: 30px; /* מקום לכפתור המחיקה */
+  background: var(--ui-gold-soft);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--ui-ink);
+  transition: border-color var(--ui-dur), background var(--ui-dur), box-shadow var(--ui-dur);
+}
+.appearance-custom-main:hover { border-color: var(--ui-gold); box-shadow: var(--ui-shadow-sm); }
+.appearance-custom-main:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
+.appearance-custom-badge {
+  display: inline-block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--ui-gold-ink);
+  background: color-mix(in srgb, var(--ui-gold) 30%, transparent);
+  border-radius: var(--ui-radius-pill);
+  padding: 1px 7px;
+}
+.appearance-custom-del {
+  position: absolute;
+  top: 7px;
+  inset-inline-start: 7px;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-panel);
+  color: var(--ui-ink-dim);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: color var(--ui-dur), border-color var(--ui-dur), background var(--ui-dur);
+}
+.appearance-custom-del:hover { color: var(--ui-err); border-color: var(--ui-err); background: var(--ui-err-bg); }
+.appearance-custom-del:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 1px; }
+.appearance-custom-empty {
+  font-size: 0.76rem;
+  color: var(--ui-ink-dim);
+  padding: 8px 10px;
+  border: 1px dashed var(--ui-border-strong);
+  border-radius: var(--ui-radius);
+}
+
+/* ==========================================================================
+   12. נגישות מיקוד מקלדת (ACCESSIBILITY.md)
+   ========================================================================== */
+:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   **D-192 (04.12 — בקשת משתמש):** סמל עזרה (?) לכל הגדרה +
+   טוליפ עשיר — הסבר נרחב להגדרה ולאפשרויות הבחירה.
+   **D-193:** שורת שפה במגירת המראה. **D-194:** התקדמות טעינת גופנים.
+   הפתקים מתחת לשורות ההגדרה (‎.field-note בתוך ‎.field-row) הוסרו —
+   התוכן עבר לטוליפ.
+   ============================================================ */
+
+/* כפתור העזרה — קטן, שקט, עגול; מרוכז (D-187) */
+.field-help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--ui-border) 80%, transparent);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ui-ink-3);
+  cursor: help;
+  transition: color var(--ui-dur), border-color var(--ui-dur), background var(--ui-dur);
+}
+.field-help:hover,
+.field-help:focus-visible {
+  color: var(--ui-focus);
+  border-color: var(--ui-focus);
+  background: color-mix(in srgb, var(--ui-focus) 10%, transparent);
+  outline: none;
+}
+
+/* הטוליפ — נבנה בעצלתיות בהצגה ראשונה; מוצמד לשורה (position:relative) */
+.help-tip {
+  display: none;
+  position: absolute;
+  top: calc(100% - 2px);
+  inset-inline-end: 34px;
+  z-index: 60;
+  width: min(430px, calc(100% - 12px));
+  max-height: 62vh;
+  overflow-y: auto;
+  padding: 12px 14px;
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.16);
+  font-size: calc(var(--ui-font-size) * 0.86);
+  line-height: 1.5;
+  color: var(--ui-ink-2);
+  text-align: start;
+  direction: rtl;
+}
+.help-tip.open { display: block; }
+
+.help-tip-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.help-tip-title strong { color: var(--ui-ink); font-size: calc(var(--ui-font-size) * 0.95); }
+.help-tip-badge {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ui-focus) 14%, transparent);
+  color: var(--ui-focus);
+  white-space: nowrap;
+}
+.help-tip-what { color: var(--ui-ink); margin-bottom: 6px; }
+.help-tip-body { margin-bottom: 8px; }
+.help-tip-opts-title {
+  font-weight: 700;
+  color: var(--ui-ink);
+  margin: 6px 0 4px;
+  border-top: 1px dashed var(--ui-border);
+  padding-top: 6px;
+}
+.help-tip-opt {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 2px 0;
+}
+.help-tip-opt code {
+  direction: ltr;
+  unicode-bidi: embed;
+  font-size: 0.78rem;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ui-panel-2) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ui-border) 70%, transparent);
+  white-space: nowrap;
+}
+.help-tip-opt.active code { border-color: var(--ui-focus); color: var(--ui-focus); }
+.help-tip-facts {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--ui-border);
+  font-size: 0.74rem;
+  color: var(--ui-ink-3);
+  direction: rtl;
+}
+
+/* **D-193:** שורת השפה בראש מגירת המראה */
+.appearance-lang-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border: 1px solid color-mix(in srgb, var(--ui-border) 85%, transparent);
+  border-radius: var(--ui-radius-md);
+  background: color-mix(in srgb, var(--ui-focus) 6%, var(--ui-panel));
+}
+.appearance-lang-label { font-weight: 700; color: var(--ui-ink); }
+.appearance-lang-row .appearance-select { min-width: 170px; }
+.appearance-lang-note {
+  flex-basis: 100%;
+  font-size: 0.72rem;
+  color: var(--ui-ink-3);
+}
+
+/* **D-194:** שורת התקדמות טעינת כל גופני המערכת */
+.local-fonts-progress {
+  flex-basis: 100%;
+  font-size: 0.74rem;
+  color: var(--ui-ink-3);
+  min-height: 1.2em;
+  padding: 2px 0;
+}

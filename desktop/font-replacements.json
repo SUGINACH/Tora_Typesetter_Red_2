@@ -1,0 +1,43 @@
+{
+  "_comment": "טבלת החלפת גופנים ל-Windows. שני מעברים לכל גופן ריפו: (1) חבילת הגופנים של MS Word (אם מותקנת), (2) גופנים המגיעים עם כל Windows. עריכה קלה: הוסף/שנה מועמדים ב-candidates לפי הסדר. source: msword | windows. אם אין מועמד מותקן — הגופן נשאר כפי שהוא ומדווח ביומן (אין נפילה שקטה).",
+  "repoFamilies": {
+    "Frank Ruhl Libre": [
+      { "family": "FrankRuehl", "source": "msword" },
+      { "family": "David", "source": "msword" },
+      { "family": "Miriam", "source": "windows" },
+      { "family": "Narkisim", "source": "windows" }
+    ],
+    "FrankReal": [
+      { "family": "FrankRuehl", "source": "msword" },
+      { "family": "David", "source": "msword" },
+      { "family": "Miriam", "source": "windows" }
+    ],
+    "David Libre": [
+      { "family": "David", "source": "msword" },
+      { "family": "FrankRuehl", "source": "msword" },
+      { "family": "Miriam", "source": "windows" }
+    ],
+    "DavidLibre": [
+      { "family": "David", "source": "msword" },
+      { "family": "FrankRuehl", "source": "msword" }
+    ],
+    "Guttman Rashi": [
+      { "family": "Guttman", "source": "msword" },
+      { "family": "David", "source": "msword" },
+      { "family": "Miriam", "source": "windows" }
+    ],
+    "Lia Sgula": [
+      { "family": "Guttman", "source": "msword" },
+      { "family": "David", "source": "msword" }
+    ],
+    "Livorna": [
+      { "family": "David", "source": "msword" },
+      { "family": "FrankRuehl", "source": "msword" }
+    ]
+  },
+  "fallback": {
+    "_comment": "אם גופן בהגדרות אינו בטבלה — נפילה מוצהרת לגופן Windows עברי בסיסי (עם דיווח).",
+    "family": "David",
+    "source": "msword"
+  }
+}

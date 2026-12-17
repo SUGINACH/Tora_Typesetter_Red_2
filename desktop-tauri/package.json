@@ -1,0 +1,14 @@
+{
+  "name": "tora-book-typesetter-tauri",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Tora Book Typesetter — Windows desktop (Tauri, in addition to Electron)",
+  "scripts": {
+    "tauri": "tauri",
+    "build:frontend": "node ../tools/build-tauri.js",
+    "tauri:build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}
