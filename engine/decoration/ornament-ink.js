@@ -302,6 +302,60 @@ function pathToSubpaths(d, transform) {
   return { subpaths, x, y };
 }
 
+/** הרכבת רשימת transform על מטריצה קיימת, לפי סדר SVG (השמאלית חיצונית). */
+function composeTransform(base, list) {
+  let m = base;
+  const re = /(matrix|translate|scale|rotate)\s*\(\s*([^)]*)\)/g;
+  let f;
+  while ((f = re.exec(list))) {
+    const a = f[2].trim().split(/[\s,]+/).map(Number);
+    let F;
+    if (f[1] === 'matrix') { if (a.length < 6) continue; F = a.slice(0, 6); }
+    else if (f[1] === 'translate') F = [1, 0, 0, 1, a[0] || 0, a[1] || 0];
+    else if (f[1] === 'scale') { const kx = a[0] != null ? a[0] : 1; F = [kx, 0, 0, a[1] != null ? a[1] : kx, 0, 0]; }
+    else {
+      const t = (a[0] || 0) * Math.PI / 180, c = Math.cos(t), n = Math.sin(t), px = a[1] || 0, py = a[2] || 0;
+      F = [c, n, -n, c, px - c * px + n * py, py - n * px - c * py];
+    }
+    m = [
+      m[0] * F[0] + m[2] * F[1], m[1] * F[0] + m[3] * F[1],
+      m[0] * F[2] + m[2] * F[3], m[1] * F[2] + m[3] * F[3],
+      m[0] * F[4] + m[2] * F[5] + m[4], m[1] * F[4] + m[3] * F[5] + m[5]
+    ];
+  }
+  return m;
+}
+
+/**
+ * ההמרה שחלה על כל צורה: כל קבוצות ה-<g> שהיא בתוכן, מבחוץ פנימה, ואחריהן שלה עצמה.
+ * (300 מעיטורי הצד הם קבוצה בתוך קבוצה; כשנלקחה רק החיצונית הם יצאו ל-PDF פי 10 מגודלם.)
+ * @returns {(pos:number, attrs?:string) => (pts:number[]) => number[]}
+ */
+function groupTransforms(svg) {
+  const marks = [], stack = [[1, 0, 0, 1, 0, 0]];
+  const re = /<(\/?)g\b([^>]*)>/g;
+  let m;
+  while ((m = re.exec(svg))) {
+    if (m[1]) { if (stack.length > 1) stack.pop(); }
+    else if (!/\/\s*$/.test(m[2])) {
+      const t = /(?:^|\s)transform\s*=\s*"([^"]+)"/.exec(m[2]), top = stack[stack.length - 1];
+      stack.push(t ? composeTransform(top, t[1]) : top);
+    }
+    marks.push({ pos: m.index, mtx: stack[stack.length - 1] });
+  }
+  return (pos, attrs) => {
+    let k = stack[0];
+    for (const x of marks) { if (x.pos > pos) break; k = x.mtx; }
+    const own = /(?:^|\s)transform\s*=\s*"([^"]+)"/.exec(attrs || '');
+    if (own) k = composeTransform(k, own[1]);
+    return (pts) => {
+      const out = [];
+      for (let i = 0; i + 1 < pts.length; i += 2) out.push(k[0] * pts[i] + k[2] * pts[i + 1] + k[4], k[1] * pts[i] + k[3] * pts[i + 1] + k[5]);
+      return out;
+    };
+  };
+}
+
 /** פענוח SVG שלם → { vbW, vbH, shapes: [{subpaths, fill}] } (מרחב viewBox). */
 function parseSvgPaint(svg) {
   const s = String(svg || '');
@@ -317,61 +371,11 @@ function parseSvgPaint(svg) {
   if (!vbH && hm) vbH = parseFloat(hm[1]);
   if (!vbW || !vbH) return null;
 
-  // transform של <g> — **S70 (R6):** תמיכה מלאה ב-translate/scale/matrix
-  // (כולל רשימות) עם הרכבה לפי סדר SVG: הפונקציה השמאלית מוחלת אחרונה.
-  let tx = 0, ty = 0, sx = 1, sy = 1;
-  let mtx = null; // [a,b,c,d,e,f] כאשר x' = a·x + c·y + e ; y' = b·x + d·y + f
-  const gt = /<g\b[^>]*transform\s*=\s*"([^"]+)"/.exec(s);
-  if (gt) {
-    const tr = gt[1];
-    const funcs = [];
-    const fre = /(matrix|translate|scale)\s*\(\s*([^)]+)\)/g;
-    let fm;
-    while ((fm = fre.exec(tr))) {
-      const a = fm[2].split(/[\s,]+/).map(Number);
-      if (fm[1] === 'matrix' && a.length >= 6) funcs.push([a[0], a[1], a[2], a[3], a[4], a[5]]);
-      else if (fm[1] === 'translate') funcs.push([1, 0, 0, 1, a[0] || 0, a[1] || 0]);
-      else if (fm[1] === 'scale') {
-        const kx = a[0] != null ? a[0] : 1, ky = a[1] != null ? a[1] : (a[0] != null ? a[0] : 1);
-        funcs.push([kx, 0, 0, ky, 0, 0]);
-      }
-    }
-    // הרכבה לפי סדר SVG: השמאלית חיצונית (מוחלת אחרונה) — acc_new = acc ∘ F
-    // (אימות: "translate(10,0) scale(2)" ⇒ x'=2x+10 ✓)
-    let acc = [1, 0, 0, 1, 0, 0];
-    for (const F of funcs) {
-      acc = [
-        acc[0] * F[0] + acc[2] * F[1],
-        acc[1] * F[0] + acc[3] * F[1],
-        acc[0] * F[2] + acc[2] * F[3],
-        acc[1] * F[2] + acc[3] * F[3],
-        acc[0] * F[4] + acc[2] * F[5] + acc[4],
-        acc[1] * F[4] + acc[3] * F[5] + acc[5],
-      ];
-    }
-    mtx = acc;
-    // תאימות לאחור: טרנספורמציה בודדת translate/scale — שמירת tx/ty/sx/sy
-    const tm = /translate\(\s*([-\d.]+)[\s,]+([-\d.]+)/.exec(tr);
-    if (tm) { tx = parseFloat(tm[1]); ty = parseFloat(tm[2]); }
-    const sm = /scale\(\s*([-\d.]+)(?:[\s,]+([-\d.]+))?\)/.exec(tr);
-    if (sm) { sx = parseFloat(sm[1]); sy = sm[2] != null ? parseFloat(sm[2]) : sx; }
-  }
-  const transform = (pts) => {
-    const out = [];
-    for (let i = 0; i + 1 < pts.length; i += 2) {
-      if (mtx) {
-        out.push(mtx[0] * pts[i] + mtx[2] * pts[i + 1] + mtx[4], mtx[1] * pts[i] + mtx[3] * pts[i + 1] + mtx[5]);
-      } else {
-        out.push(pts[i] * sx + tx, pts[i + 1] * sy + ty);
-      }
-    }
-    return out;
-  };
-
+  const at = groupTransforms(s);
   const shapes = [];
-  const pushShape = (d, fillAttr, strokeAttr) => {
+  const pushShape = (d, fillAttr, strokeAttr, pos, own) => {
     if (strokeAttr && strokeAttr !== 'none') return; // קווים חיצוניים — מחוץ לתת-הקבוצה (לא קיימים בקטלוג)
-    const { subpaths } = pathToSubpaths(d, transform);
+    const { subpaths } = pathToSubpaths(d, at(pos, own));
     if (!subpaths.length) return;
     shapes.push({ subpaths, fill: parseColor(fillAttr) });
   };
@@ -383,17 +387,17 @@ function parseSvgPaint(svg) {
   let m;
   while ((m = pathRe.exec(s))) {
     const attrs = m[1];
-    const d = /d\s*=\s*"([^"]+)"/.exec(attrs);
+    const d = /(?:^|\s)d\s*=\s*"([^"]+)"/.exec(attrs);
     if (!d) continue;
     const fill = /fill\s*=\s*"([^"]+)"/.exec(attrs);
     const stroke = /stroke\s*=\s*"([^"]+)"/.exec(attrs);
-    pushShape(d[1], fill ? fill[1] : (gFill ? gFill[1] : '#000'), stroke ? stroke[1] : (gStroke ? gStroke[1] : 'none'));
+    pushShape(d[1], fill ? fill[1] : (gFill ? gFill[1] : '#000'), stroke ? stroke[1] : (gStroke ? gStroke[1] : 'none'), m.index, attrs);
   }
   // <circle>/<ellipse> — ארבע קשתות בזייה
   const circRe = /<(circle|ellipse)\b([^>]*)>/g;
   while ((m = circRe.exec(s))) {
-    const at = m[2];
-    const num = (k) => { const r = new RegExp(`\\b${k}\\s*=\\s*"([\\d.]+)"`).exec(at); return r ? parseFloat(r[1]) : null; };
+    const attrs = m[2];
+    const num = (k) => { const r = new RegExp(`\\b${k}\\s*=\\s*"([\\d.]+)"`).exec(attrs); return r ? parseFloat(r[1]) : null; };
     const cx = num('cx') || 0, cy = num('cy') || 0;
     const rx = m[1] === 'circle' ? (num('r') || 0) : (num('rx') || 0);
     const ry = m[1] === 'circle' ? (num('r') || 0) : (num('ry') || 0);
@@ -403,37 +407,37 @@ function parseSvgPaint(svg) {
       + `C ${cx + rx * k} ${cy - ry} ${cx + rx} ${cy - ry * k} ${cx + rx} ${cy} `
       + `C ${cx + rx} ${cy + ry * k} ${cx + rx * k} ${cy + ry} ${cx} ${cy + ry} `
       + `C ${cx - rx * k} ${cy + ry} ${cx - rx} ${cy + ry * k} ${cx - rx} ${cy} Z`;
-    const fill = /fill\s*=\s*"([^"]+)"/.exec(at);
-    const stroke = /stroke\s*=\s*"([^"]+)"/.exec(at);
-    pushShape(d, fill ? fill[1] : '#000', stroke ? stroke[1] : 'none');
+    const fill = /fill\s*=\s*"([^"]+)"/.exec(attrs);
+    const stroke = /stroke\s*=\s*"([^"]+)"/.exec(attrs);
+    pushShape(d, fill ? fill[1] : '#000', stroke ? stroke[1] : 'none', m.index, attrs);
   }
   // <rect>
   const rectRe = /<rect\b([^>]*)>/g;
   while ((m = rectRe.exec(s))) {
-    const at = m[1];
-    const num = (k) => { const r = new RegExp(`\\b${k}\\s*=\\s*"([\\d.]+)"`).exec(at); return r ? parseFloat(r[1]) : 0; };
+    const attrs = m[1];
+    const num = (k) => { const r = new RegExp(`\\b${k}\\s*=\\s*"([\\d.]+)"`).exec(attrs); return r ? parseFloat(r[1]) : 0; };
     const x0 = num('x'), y0 = num('y'), w = num('width'), h = num('height');
     if (!w || !h) continue;
-    const fill = /fill\s*=\s*"([^"]+)"/.exec(at);
-    pushShape(`M ${x0} ${y0} L ${x0 + w} ${y0} L ${x0 + w} ${y0 + h} L ${x0} ${y0 + h} Z`, fill ? fill[1] : '#000', 'none');
+    const fill = /fill\s*=\s*"([^"]+)"/.exec(attrs);
+    pushShape(`M ${x0} ${y0} L ${x0 + w} ${y0} L ${x0 + w} ${y0 + h} L ${x0} ${y0 + h} Z`, fill ? fill[1] : '#000', 'none', m.index, attrs);
   }
   // **S70 (R6):** <polygon>/<polyline> — points לנתיב; polygon נסגר (Z)
   // וממולא כברירת מחדל; polyline נצבע רק אם יש לו fill מפורש (קו-בלבד
   // מחוץ לתת-הקבוצה — כמו stroked paths — תיעוד בראש המודול).
   const polyRe = /<(polygon|polyline)\b([^>]*)>/g;
   while ((m = polyRe.exec(s))) {
-    const at = m[2];
-    const ptsM = /points\s*=\s*"([^"]+)"/.exec(at);
+    const attrs = m[2];
+    const ptsM = /points\s*=\s*"([^"]+)"/.exec(attrs);
     if (!ptsM) continue;
     const nums = ptsM[1].trim().split(/[\s,]+/).map(Number).filter((v) => Number.isFinite(v));
     if (nums.length < 4) continue;
-    const fill = /fill\s*=\s*"([^"]+)"/.exec(at);
-    const stroke = /stroke\s*=\s*"([^"]+)"/.exec(at);
+    const fill = /fill\s*=\s*"([^"]+)"/.exec(attrs);
+    const stroke = /stroke\s*=\s*"([^"]+)"/.exec(attrs);
     if (m[1] === 'polyline' && !fill && !gFill) continue;
     let d = `M ${nums[0]} ${nums[1]}`;
     for (let i = 2; i + 1 < nums.length; i += 2) d += ` L ${nums[i]} ${nums[i + 1]}`;
     if (m[1] === 'polygon') d += ' Z';
-    pushShape(d, fill ? fill[1] : (gFill ? gFill[1] : '#000'), stroke ? stroke[1] : (gStroke ? gStroke[1] : 'none'));
+    pushShape(d, fill ? fill[1] : (gFill ? gFill[1] : '#000'), stroke ? stroke[1] : (gStroke ? gStroke[1] : 'none'), m.index, attrs);
   }
   if (!shapes.length) return null;
   return { vbW, vbH, shapes };
@@ -482,12 +486,14 @@ function svgToPdfOps(paint, rectPx, hPt, PX_TO_PT) {
   for (const sh of shapes) {
     const col = sh.fill || [0, 0, 0];
     ops.push(`${r2(col[0])} ${r2(col[1])} ${r2(col[2])} rg`);
+    // כל תתי-הנתיבים של צורה ממולאים יחד: נתיב פנימי בכיוון הפוך הוא חור, ומילוי נפרד היה סותם אותו
+    let open = false;
     for (const sub of sh.subpaths) {
       let started = false;
       for (const seg of sub) {
         const p = seg.pts;
         if (seg.op === 'M') {
-          if (started) ops.push('h f');
+          if (started) ops.push('h');
           ops.push(`${r2(X(p[0]))} ${r2(Y(p[1]))} m`);
           started = true;
         } else if (seg.op === 'L') {
@@ -498,8 +504,9 @@ function svgToPdfOps(paint, rectPx, hPt, PX_TO_PT) {
           ops.push(`${r2(X(p[2]))} ${r2(Y(p[3]))} ${r2(X(p[4]))} ${r2(Y(p[5]))} ${r2(X(p[6]))} ${r2(Y(p[7]))} c`);
         }
       }
-      if (started) ops.push('h f');
+      if (started) { ops.push('h'); open = true; }
     }
+    if (open) ops[ops.length - 1] = 'h f';
   }
   return ops;
 }

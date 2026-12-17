@@ -411,6 +411,23 @@ function createImudLibrary(engine) {
     return p;
   }
 
+  /** גופן העיטורים: נרשם במנוע (ל-PDF) ובדף (לתצוגה). כשאינו נטען העיטורים מוצגים כ-SVG. */
+  async function loadOrnamentFont() {
+    const { FAMILY } = require('../../engine/decoration/ornament-font');
+    if (appliedFontsReady.has(FAMILY)) return appliedFontsReady.get(FAMILY);
+    const p = (async () => {
+      const r = await fetch(`${BASE}/ornaments.ttf`);
+      if (!r.ok) throw new Error(`ornaments.ttf ${r.status}`);
+      const buf = await r.arrayBuffer();
+      await engine.registerFont({ name: FAMILY, bytes: buf.slice(0) });
+      if (typeof FontFace !== 'undefined') { const face = new FontFace(FAMILY, buf); await face.load(); document.fonts.add(face); }
+      return buf;
+    })();
+    appliedFontsReady.set(FAMILY, p);
+    p.catch(() => { appliedFontsReady.delete(FAMILY); });
+    return p;
+  }
+
   /** **S4.26 (דיווח משתמש: "האתר לא משתמש בגופני ברירת המחדל"):** גופן
    * הכותרות של המקור בפועל — DavidLibre-Bold. נרשם ב-Worker תחת
    * 'DavidLibre-Bold' (מדידת כותרות — headingApi) וכ-FontFace של המשפחה
@@ -525,7 +542,7 @@ function createImudLibrary(engine) {
   }
 
   return {
-    designImage, previewFont, loadFontCatalog, loadFont, loadDefaultExportFont, listDesigns, ensureDesign, ensureThemeSet, loadLegacyDefaults, loadBootFonts, loadHeadingFont, exportFontCss, resolveFamily, loadFontStack, catalogFamilies, listSettingSets, loadSettingSet, fontStatus, catalogEntries, shapedFontProvider };
+    designImage, previewFont, loadFontCatalog, loadFont, loadDefaultExportFont, listDesigns, ensureDesign, ensureThemeSet, loadLegacyDefaults, loadBootFonts, loadHeadingFont, loadOrnamentFont, exportFontCss, resolveFamily, loadFontStack, catalogFamilies, listSettingSets, loadSettingSet, fontStatus, catalogEntries, shapedFontProvider };
 }
 
 module.exports = { createImudLibrary, DESIGN_FILES };

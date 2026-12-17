@@ -277,6 +277,7 @@ const EN_LABELS = {
   'index-sources-enabled': 'Source index at the end', 'index-subjects-enabled': 'Subject index at the end',
   'index-subjects-headings': 'Subject index — headings included', 'index-subjects-terms': 'Subject index — terms to find in the text',
   'index-columns': 'Indexes — columns', 'index-size-pt': 'Indexes — size (pt)', 'index-font': 'Indexes — font (empty = as TOC level 3)',
+  'ornaments-as-font': 'Ornaments as a font (instead of SVG)',
   'toc-general-style': 'General TOC — style', 'toc-detail-style': 'Detailed TOC — style',
   'toc-extended-enabled': 'Extended TOC — every siman with a summary', 'toc-summary-size-pt': 'Extended TOC — summary size (pt)',
   'toc-title-font': 'TOC title font (empty = as H2)',
@@ -722,6 +723,10 @@ const ID_HELP = {
   'first-word-threshold-lines': {
     he: { what: 'סף מזערי של שורות בפסקה כדי שייפתח חלון.', body: 'פסקה קצרה מהסף לא תקבל מילה ראשונה מעוצבת — חלון בפסקה קצרה נראה כבד ומיותר. 4 שורות (ברירת המחדל) — איזון נוח בין יוקרה לרזרבה.' },
     en: { what: 'The minimum paragraph length (in lines) to open a window.', body: 'A paragraph shorter than the threshold gets no styled first word — a window in a short paragraph looks heavy and gratuitous. 4 lines (the default) balances grandeur and restraint.' }
+  },
+  'ornaments-as-font': {
+    he: { what: 'העיטורים והמפרידים נכתבים כתווים בגופן אחד, ולא כציורי SVG.', body: 'קובץ ה-PDF קטן יותר והעיטורים חדים בכל הגדלה. המראה והמקום אינם משתנים. שערים שיש בהם גוונים או מעברי צבע נשארים SVG. הגופן הוא הקובץ ornaments.ttf שבתיקיית התוכנה, ואפשר להתקין אותו ולהשתמש בעיטורים גם ב-Word.' },
+    en: { what: 'Ornaments and dividers are set as characters of one font instead of SVG drawings.', body: 'Smaller PDFs and crisp ornaments at any zoom; look and position do not change. Title pages with tints or gradients stay SVG. The font is ornaments.ttf in the program folder; install it to use the ornaments in Word as well.' }
   },
   'toc-general-style': {
     he: { what: 'המראה של עמודי התוכן הכללי.', body: 'הגופנים והגדלים נלקחים מהגדרות התוכן לכל רמה. בסגנון «מקורי» הסעיפים נכתבים ברצף; בשאר הסגנונות כל כותרת בשורה משלה, ולכן מספר עמודי התוכן עשוי להשתנות.' },

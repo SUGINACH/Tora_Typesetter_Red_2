@@ -560,6 +560,7 @@ function createApp(doc, opts = {}) {
       seen.add(v);
       try { await opts.imudLibrary.loadFontStack(v); } catch (e) { /* גופן חיצוני — fallback מערכת, מתועד */ }
     }
+    if (settings['ornaments-as-font'] === true && opts.imudLibrary.loadOrnamentFont) await opts.imudLibrary.loadOrnamentFont();
   }
 
   /** **03.11(ד):** החלת ברירות המחדל המקוריות — נתיב יחיד לשני הקוראים:

@@ -299,6 +299,8 @@ function exportPdfFromModel(model, settingsIn, fontBytes, fontName, opts = {}) {
   if (!reg.ok) { if (!hadPrevFont) unregisterFont(profileName); return { ok: false, error: `font:${reg.error}` }; }
   try {
     const settings = { ...getDefaultSettings(), ...settingsIn, 'body-font': profileName };
+    const { FAMILY: ORNAMENT_FAMILY, PDF_KEY: ORNAMENT_KEY } = require('../decoration/ornament-font');
+    const ornFont = registeredFontsRef.get(ORNAMENT_FAMILY) || null;
     // ---- עמודי הכותב: התאמה טהורה של עמודי המודל לצורת הכותב (אפס החלטות) ----
     const pages = model.pages.map((mp, pi) => ({
       width: mp.geometry.width, height: mp.geometry.height,
@@ -316,10 +318,11 @@ function exportPdfFromModel(model, settingsIn, fontBytes, fontName, opts = {}) {
       header: mp.header || null,
       decorations: (mp.decorations || [])
         .map((d, di) => {
+          if (d.glyph && ornFont) return d; // תו בגופן העיטורים — בלי רסטר
           const r = rasters ? rasters.get(`p${mp.index}#${di}`) : null;
           return (r && r.jpeg) ? { ...d, raster: r } : d; // המודל קפוא — העתק עם הרסטר, בלי לשנותו
         })
-        .filter(d => d.raster || (Array.isArray(d.pdfOps) && d.pdfOps.length))
+        .filter(d => d.raster || (d.glyph && ornFont) || (Array.isArray(d.pdfOps) && d.pdfOps.length))
     }));
     // ---- מלאי תווים מהטקסט שמצויר בפועל (מהמודל) ----
     const drawnParts = [];
@@ -466,6 +469,16 @@ function exportPdfFromModel(model, settingsIn, fontBytes, fontName, opts = {}) {
       if (ROLE_KEYS.has(key) || !registeredFontsRef.has(key)) continue;
       const sub = buildSubset(registeredFontsRef.get(key), charInventory(wordsByRole.get(key).join(' ')));
       if (sub.ok) extraFonts.push({ key, font: mkFont(sub) });
+    }
+    if (ornFont) {
+      const chars = [...new Set(pages.flatMap((p) => p.decorations.filter((d) => d.glyph).map((d) => d.glyph.char)))].sort();
+      const sub = chars.length ? buildSubset(ornFont, chars) : null;
+      if (sub && !sub.ok) return { ok: false, error: `ornament-font:${sub.error}` };
+      if (sub) {
+        const f = mkFont(sub);
+        // קורא PDF שאינו מכיר ActualText יקבל רווח, לא תו פרטי
+        extraFonts.push({ key: ORNAMENT_KEY, font: { ...f, charToGidEntries: () => f.charToGidEntries().map(([, g]) => [' ', g]) }, ascentEm: 1, descentEm: 0 });
+      }
     }
     // ---- **TYP-SHAPING-01 שלב F (אופט-אין):** גופני ה-glyph המעוצבים ----
     // איסוף מהמודל: GID-ים מקוריים + טקסט-cluster לכל גליף (מדיניות

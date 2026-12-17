@@ -1100,6 +1100,7 @@ const EN = {
   'תוכן מפורט — סגנון': "Detailed TOC — style",
   'תוכן מורחב — כל סימן עם תקציר': "Extended TOC — summaries",
   'תוכן מורחב — גודל התקציר (pt)': "Extended TOC — summary size (pt)",
+  'עיטורים כגופן (במקום SVG)': 'Ornaments as a font (instead of SVG)',
 };
 
 module.exports = EN;

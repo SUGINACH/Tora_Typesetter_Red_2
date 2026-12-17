@@ -22,6 +22,7 @@ const PX_TO_PT = 72 / 96;
 const MM_TO_PT = 72 / 25.4;
 // **M1.3 (BIDI-NUMPREFIX-01):** סדר ציור חזותי משותף ל-DOM ול-PDF (בלי שינוי מודל)
 const { paintOrderForSegment } = require('../typography/glyph-paint-order');
+const { PDF_KEY, glyphPdfOps } = require('../decoration/ornament-font');
 
 /** כתיבת מסמך PDF — אוסף אובייקטים ומרכיב xref מדויק. */
 class PdfBuilder {
@@ -862,7 +863,9 @@ function writePdf(opts) {
     if (pg.decorations && pg.decorations.length) {
       for (const d of pg.decorations) {
         if (d && d.raster) continue; // רוסטר כבר צויר למעלה — אין כפילות דיו
-        if (Array.isArray(d.pdfOps)) ops.push(...d.pdfOps);
+        const of = d.glyph && extraByKeys.get(PDF_KEY);
+        if (of) ops.push(...glyphPdfOps(d.glyph, pg.height, of.name, of.font.cidOf(d.glyph.char)));
+        else if (Array.isArray(d.pdfOps)) ops.push(...d.pdfOps);
       }
     }
     // סימני חיתוך (**S6.0 R5-M6** — בחוץ ל-TrimBox, כמו המסמך; בעבר צוירו

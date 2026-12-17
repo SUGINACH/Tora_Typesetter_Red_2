@@ -158,6 +158,7 @@ const L = {
   'index-sources-enabled': 'מפתח מקורות בסוף הספר', 'index-subjects-enabled': 'מפתח עניינים בסוף הספר',
   'index-subjects-headings': 'מפתח עניינים — אילו כותרות נכנסות', 'index-subjects-terms': 'מפתח עניינים — ערכים לחיפוש בטקסט',
   'index-columns': 'מפתחות — מספר טורים', 'index-size-pt': 'מפתחות — גודל (pt)', 'index-font': 'מפתחות — גופן (ריק = כמו רמה 3 בתוכן)',
+  'ornaments-as-font': 'עיטורים כגופן (במקום SVG)',
   'toc-general-style': 'תוכן כללי — סגנון', 'toc-detail-style': 'תוכן מפורט — סגנון',
   'toc-extended-enabled': 'תוכן מורחב — כל סימן עם תקציר', 'toc-summary-size-pt': 'תוכן מורחב — גודל התקציר (pt)',
   'toc-title-font': 'כותרת התוכן — גופן (ריק = כמו H2)', 'toc-title-size-pt': 'כותרת התוכן — גודל (pt)',

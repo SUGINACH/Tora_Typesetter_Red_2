@@ -10,6 +10,7 @@ shell/src-tauri/target/
 
 # גופנים וכתבי יד אינם נכנסים לריפו
 *.ttf
+!ui/public/assets/imud/ornaments.ttf
 *.otf
 *.ttc
 *.woff

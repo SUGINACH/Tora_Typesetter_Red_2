@@ -26,6 +26,7 @@ const { visualOrderOfLevels } = require('../typography/line-shaping');
 const { lineFontSizePt, hexColorToRgb } = require('../output/line-font'); // **03.11(ד):** מקור יחיד — נצרך גם ע"י dom-renderer (תצוגה חיה + ייצוא); מיוצא הלאה לצרכנים קיימים // **03.11(ג):** מקור יחיד — נצרך גם ע"י dom-renderer (תצוגה חיה + ייצוא); מיוצא הלאה לצרכנים קיימים
 // **S73:** גופן השערים לפי מחלקת בלוק — מקור יחיד לשני הנתיבים (DOM+PDF)
 const { buildShaarBlocks, shaarFontOf } = require('../output/shaar-content');
+const { glyphInk } = require('../decoration/ornament-font');
 const { ornamentInk, decodeDataUriSvg, parseSvgPaint, svgToPdfOps, svgInkBBox } = require('../decoration/ornament-ink'); // **EXT-4:** הדיו — מקור יחיד לכל הנתיבים // **03.11(ד):** תוכן השערים — אותו מודל כמו ה-DOM
 const { assignFootnoteLanes } = require('../layout/footnote-lanes'); // **שלב 5:** מקור-אמת יחיד לחלוקת נתיבי המרזב
 const { createMeasureRegistry } = require('./measure-registry');
@@ -188,7 +189,10 @@ function projectPage(page, settings, apiOrOpts) {
         const { crownSvgOf } = require('../output/shaar-content');
         const { svgDataUri } = require('../decoration/asset-registry');
         if (!out.decorations) out.decorations = [];
+        const crownBox = { x: page.shaarLayout.box.x, y: bl.yTop != null ? bl.yTop : 0, w: page.shaarLayout.box.w, h: bl.h || 24 };
+        const crown = settings['ornaments-as-font'] === true ? glyphInk(String(bl.graphic), crownBox) : null;
         out.decorations.push({
+          ...(crown ? { glyph: crown } : {}),
           x: page.shaarLayout.box.x, y: bl.yTop != null ? bl.yTop : 0,
           w: page.shaarLayout.box.w, h: bl.h || 24,
           kind: 'shaar-crown', slot: 'shaar', kindStyle: String(bl.graphic),
@@ -555,6 +559,7 @@ function projectPage(page, settings, apiOrOpts) {
         // מחדש את הספרייה (אין חישוב מקביל ברנדרר).
         ...(ink ? { ink } : {}),
         paint, pdfOps,
+        ...(ink && ink.type === 'svg' && settings['ornaments-as-font'] === true ? { glyph: glyphInk(d.kindStyle, d) } : {}),
         // **השלמת חוזה העיטורים (שלב 6):** ההצהרה מהתוכנית עוברת בשלמותה —
         // ההקרנה מוסיפה אריזת-ציור (paint/pdfOps) ואינה מפילה נתוני חוזה.
         ...(d.ornId ? { ornId: d.ornId } : {}),

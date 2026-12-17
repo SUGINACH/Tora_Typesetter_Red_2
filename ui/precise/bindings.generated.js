@@ -3043,6 +3043,20 @@ const BINDINGS = [
     "note": "כיווץ בטיחות כשטור חורג מהקיבולת (balancing.js:438)"
   },
   {
+    "id": "ornaments-as-font",
+    "control": "chk-ornaments-as-font",
+    "panel": "עיטורים וגרפיקה",
+    "panelKey": "ORNAMENTS",
+    "labelHe": "עיטורים כגופן (במקום SVG)",
+    "type": "bool",
+    "def": false,
+    "enum": null,
+    "min": null,
+    "max": null,
+    "step": null,
+    "note": "העיטורים נכתבים כתווים בגופן אחד (ornaments.ttf) במקום SVG; שערים עם גוונים ומעברי צבע נשארים SVG"
+  },
+  {
     "id": "h2-orn-scope",
     "control": "sel-h2-orn-scope",
     "panel": "עיטורים וגרפיקה",

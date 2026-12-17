@@ -1924,6 +1924,16 @@ const HELP = {
    "body": "An on/off switch within typesetting quality — widow/orphan control, column balancing and automatic quality (AQ): enabled — the engine applies the behavior; disabled — it is skipped. The default is listed in the facts row below; changing the value re-applies the layout per the change policy."
   }
  },
+ "ornaments-as-font": {
+  "he": {
+   "what": "העיטורים והמפרידים נכתבים כתווים בגופן אחד, ולא כציורי SVG.",
+   "body": "קובץ ה-PDF קטן יותר והעיטורים חדים בכל הגדלה. המראה והמקום אינם משתנים. שערים שיש בהם גוונים או מעברי צבע נשארים SVG. הגופן הוא הקובץ ornaments.ttf שבתיקיית התוכנה, ואפשר להתקין אותו ולהשתמש בעיטורים גם ב-Word."
+  },
+  "en": {
+   "what": "Ornaments and dividers are set as characters of one font instead of SVG drawings.",
+   "body": "Smaller PDFs and crisp ornaments at any zoom; look and position do not change. Title pages with tints or gradients stay SVG. The font is ornaments.ttf in the program folder; install it to use the ornaments in Word as well."
+  }
+ },
  "h2-orn-scope": {
   "he": {
    "what": "לאילו חלקי H2 יוצמדו העיטורים.",
@@ -4283,6 +4293,7 @@ const EN_LABELS = {
  "index-columns": "Indexes — columns",
  "index-size-pt": "Indexes — size (pt)",
  "index-font": "Indexes — font (empty = as TOC level 3)",
+ "ornaments-as-font": "Ornaments as a font (instead of SVG)",
  "toc-general-style": "General TOC — style",
  "toc-detail-style": "Detailed TOC — style",
  "toc-extended-enabled": "Extended TOC — every siman with a summary",

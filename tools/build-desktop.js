@@ -8,11 +8,12 @@ const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, 'ui', 'public');
 const DEST = path.join(ROOT, 'shell', 'app');
 const FONT_EXT = /\.(ttf|otf|ttc|woff2?|eot)$/i;
+const OWN_FONT = 'assets/imud/ornaments.ttf'; // גופן העיטורים של התוכנה — אינו גופן טקסט
 
 function isFont(p) {
   const rel = path.relative(SRC, p).split(path.sep).join('/');
   if (rel === 'assets/imud/fonts' || rel.startsWith('assets/imud/fonts/')) return true;
-  return FONT_EXT.test(p);
+  return rel !== OWN_FONT && FONT_EXT.test(p);
 }
 
 fs.rmSync(DEST, { recursive: true, force: true });
@@ -27,7 +28,7 @@ const bad = [];
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
     const fp = path.join(dir, ent.name);
     if (ent.isDirectory()) walk(fp);
-    else if (FONT_EXT.test(ent.name)) bad.push(path.relative(DEST, fp));
+    else if (FONT_EXT.test(ent.name) && path.relative(DEST, fp).split(path.sep).join('/') !== OWN_FONT) bad.push(path.relative(DEST, fp));
   }
 })(DEST);
 if (bad.length) {

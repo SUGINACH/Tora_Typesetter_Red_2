@@ -21,6 +21,7 @@
 const { scrubPUAText } = require('../core/pua-text');
 const { familyOfFontKey } = require('../typography/font-keys');
 const { resolveAssetRef } = require('../decoration/asset-registry');
+const { FAMILY: ORNAMENT_FAMILY } = require('../decoration/ornament-font');
 const { PT_CLASS, bgRgba, fontStack } = require('./line-font'); // **W-2 (שארית cutover):** עזרי-הסגנון — מקור יחיד; dom-renderer אינו נאגד עוד בבאנדל
 // **TYP-SHAPING-01 שלב G (29.11):** מקור מתארי הגליף לציור GID נאמן ב-DOM/HTML
 // (רינדר מתווי-גליף — הדפדפן אינו מעצב עוד את ה-Unicode של מילים מעוצבות).
@@ -444,6 +445,24 @@ function renderModelLine(ml, doc, relX, relY, sctx) {
 }
 
 // ─── עיטור: דיו מהמודל בלבד (§2.2) ───
+/** גופן העיטורים נטען במסמך? אם לא (וגם בייצוא HTML, שהוא קובץ בפני עצמו) מוצג אותו עיטור כ-SVG. */
+const ornamentFontReady = new WeakSet();
+function ornamentFontLoaded(doc) {
+  if (ornamentFontReady.has(doc)) return true;
+  if (!doc.fonts || typeof doc.fonts.forEach !== 'function') return false;
+  let ok = false;
+  doc.fonts.forEach((f) => { if (f.status === 'loaded' && f.family.replace(/["']/g, '') === ORNAMENT_FAMILY) ok = true; });
+  if (ok) ornamentFontReady.add(doc);
+  return ok;
+}
+function glyphSpan(d, doc) {
+  const g = d.glyph, s = doc.createElement('span');
+  s.className = 'orn-glyph';
+  s.textContent = g.char;
+  s.setAttribute('aria-hidden', 'true');
+  s.style.cssText = `position:absolute;left:${px2(g.x - d.x)}px;top:${px2(g.y - d.y + g.h - g.sizePx)}px;font:${px2(g.sizePx)}px/1 "${ORNAMENT_FAMILY}";color:${g.color};white-space:pre;user-select:none`;
+  return s;
+}
 function renderModelDecoration(d, doc, diags) {
   const el = doc.createElement('div');
   el.className = d.cssClass || 'orn';
@@ -512,6 +531,8 @@ function renderModelDecoration(d, doc, diags) {
       el.dataset.inkMissing = '1';
       diags.push({ kind: 'pmr-decoration-ink-missing', ornId: d.ornId || null, slot: d.slot || null });
     }
+  } else if (d.glyph && ornamentFontLoaded(doc)) {
+    el.appendChild(glyphSpan(d, doc));
   } else if (ink && ink.type === 'svg' && ink.uri) {
     el.style.backgroundImage = `url("${ink.uri}")`;
     el.style.backgroundSize = 'contain';
