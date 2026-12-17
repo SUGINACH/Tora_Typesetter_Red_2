@@ -1467,6 +1467,7 @@ function projectLine(ln, colX, y, colW, settings, measure, align, production, re
   else if (align === 'right') xRight = colX + colW;
   else xRight = colX + colW; // justify: מילה ראשונה נצמדת לימין, האחרונה לשמאל
 
+  const dhGaps = fbBand || !inlineStyleMap ? null : diburGaps(words.length, gapDead, inlineStyleMap, gapW, spaceW, align === 'justify' ? 0 : colW - lineW, sizePt);
   const wordPos = [];
   let cursor = xRight;
   // **T2.5:** מעבר בין תתי-השורות — העט קופץ לשפה הימנית של התיבה השמאלית
@@ -1700,7 +1701,7 @@ function projectLine(ln, colX, y, colW, settings, measure, align, production, re
       }
     }
     // **U-16:** רווח חי רק בין מילים ששתיהן גלויות (מילת-כיוון נבלעה בשכנה)
-    if (i < words.length - 1 && !gapDead[i]) cursor -= gapW;
+    if (i < words.length - 1 && !gapDead[i]) cursor -= dhGaps ? dhGaps[i] : gapW;
   }
 
   // **D-144 (B-06 RSS):** רשומות הגליפים הועברו למילות ה-PageModel — משחררים את
@@ -1726,6 +1727,29 @@ function projectLine(ln, colX, y, colW, settings, measure, align, production, re
     // half-leading + ascent (מפרופיל הגופן/מכויל) — אותו חוזה ל־PDF ולרסטר.
     baselineY: null
   };
+}
+
+/**
+ * רווח נוסף אחרי דיבור המתחיל. בשורה מלאה הוא נלקח משאר הרווחים (לא יותר מ-15% מרווח
+ * רגיל לכל אחד), ובשורה קצרה מהמקום הפנוי. השבירה ורוחב השורה אינם משתנים.
+ * @returns {number[]|null} — רוחב כל רווח; null = אין דיבור עם רווח בשורה
+ */
+function diburGaps(n, dead, spans, gapW, spaceW, free, sizePt) {
+  const after = [];
+  for (let i = 0; i < n - 1; i++) {
+    const s = spans.get(i), nx = spans.get(i + 1);
+    if (s && s.gapEm && s.dh && !dead[i] && !(nx && nx.dh === s.dh)) after.push([i, s.gapEm * sizePt * 96 / 72]);
+  }
+  if (!after.length) return null;
+  const gaps = new Array(n - 1).fill(gapW);
+  const others = gaps.map((_, i) => i).filter((i) => !dead[i] && !after.some(([k]) => k === i));
+  const want = after.reduce((s, [, e]) => s + e, 0);
+  const take = free > 0 ? 0 : others.length * Math.max(0, gapW - spaceW * 0.85);
+  const k = Math.min(1, (free > 0 ? free : take) / want);
+  if (!(k > 0)) return null;
+  for (const [i, e] of after) gaps[i] += e * k;
+  if (!(free > 0)) for (const i of others) gaps[i] -= (want * k) / others.length;
+  return gaps;
 }
 
 /** השלמת baselineY לכל שורות העמוד (לאחר ההקרנה) — מקור מדידה אחד. */

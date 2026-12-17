@@ -44,6 +44,8 @@ const L = {
   'first-word-mode': 'פתיחת פסקה: מילה ראשונה או הזחה', 'first-word-length': 'אורך מילה ראשונה (מילים)',
   'first-word-font': 'גופן מילה ראשונה',
   'first-word-threshold-lines': 'מספר שורות מזערי לפסקה עם חלון', 'first-word-size-em': 'גודל מילה ראשונה (em)', 'first-word-align-cap-top': 'יישור מילה ראשונה לקו בסיס גוף',
+  'dh-marks': 'דיבור־המתחיל לפי סימון בטקסט', 'dh-mark-open': 'דיבור־המתחיל — סימן פתיחה', 'dh-mark-close': 'דיבור־המתחיל — סימן סגירה',
+  'dh-bold': 'דיבור־המתחיל מודגש', 'dh-gap-em': 'רווח אחרי דיבור־המתחיל', 'dh-header-words': 'טווח דיבורים בכותרת — מילים מכל דיבור',
   'dh-auto-detect': 'זיהוי אוטומטי של דיבור־המתחיל', 'dh-font': 'גופן דיבור־המתחיל',
   'heading-0-body-font': 'גופן גוף ההקדמה (f-h0-body)',
   'endnote-title-font': 'גופן כותרת עמודי ההערות (f-note-title)',

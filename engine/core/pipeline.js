@@ -70,6 +70,8 @@ const EventLog = require('./events').EventLog;
 const { computeEditingRecommendations } = require('../audit/editing-recommendations');
 
 
+const DH_STYLE = '_dibur';
+
 /** זיהוי דיבור המתחיל: עד נקודה/מקף (REQ-PAR-ST-03; dh-auto-detect). */
 function detectDh(text, enabled) {
   if (!enabled) return null;
@@ -235,6 +237,9 @@ function _typesetCore(rawText, settingsIn, env = {}) {
     }
     customStyles.push(st);
   }
+  // דיבור המתחיל בסימון: סגנון פנימי, כך שהסימנים מוסרים באותו מסלול כמו סימוני הסגנונות.
+  const dhMarks = settings['dh-marks'] === true && settings['dh-mark-open'] && settings['dh-mark-close'];
+  if (dhMarks) customStyles.push({ id: DH_STYLE, name: 'דיבור המתחיל', trigger: { inlineMarker: { open: settings['dh-mark-open'], close: settings['dh-mark-close'] } }, layoutMode: 'regular', style: {} });
   const pureInlineMarkerStyles = customStyles.filter(st =>
     isPureInlineMarkerStyle(st) &&
     (st.layoutMode === 'regular' || st.layoutMode === 'footnote' || st.layoutMode === 'endnote')
@@ -763,7 +768,9 @@ function _typesetCore(rawText, settingsIn, env = {}) {
     const flatBody = mBlk
       ? flatTextOf(mBlk).flat
       : t.parts.filter(p => p.kind === 'text').map(p => p.value).join(' ');
-    if (settings['dh-auto-detect']) {
+    const dhSpans = dhMarks && mBlk && mBlk._strippedInlineCustomSpans ? mBlk._strippedInlineCustomSpans.filter((s) => s.styleId === DH_STYLE) : [];
+    if (dhSpans.length) dh = { dh: flatBody.slice(dhSpans[0].from, dhSpans[0].to).trim(), rest: '', spans: dhSpans };
+    else if (settings['dh-auto-detect']) {
       dh = detectDh(flatBody, true);
     }
     // **S73 (צבע פר-גופן):** צבע דיבור-המתחיל מההגדרות — מוצמד למודל
@@ -1049,7 +1056,19 @@ function _typesetCore(rawText, settingsIn, env = {}) {
     // **D-173 (dh-auto-detect / dh-font / dh-color):** הצמדת שכבת דיבור-המתחיל
     // לטווח [0..dhEnd) לפני המדידה — מדידה = דיו ב-table וב-shaped כאחד.
     let dhInlineSpan = null;
-    if (dh && dh.dh) {
+    const dhExtra = (from, to, flat) => ({
+      bold: settings['dh-bold'] === true,
+      ...(Number(settings['dh-gap-em']) > 0 ? { gapEm: Number(settings['dh-gap-em']) } : {}),
+      dh: { text: flat.slice(from, to).trim() }
+    });
+    let dhMarkedSpans = null;
+    if (dh && dh.spans) {
+      dhMarkedSpans = dh.spans.map((s) => ({
+        from: s.from, to: s.to, fontFamily: String(dh.font || '').trim() || null,
+        color: (dh.color && dh.color !== '#000000') ? dh.color : null, advanceFactor: 1,
+        ...dhExtra(s.from, s.to, flatBody)
+      }));
+    } else if (dh && dh.dh) {
       const flatParaDh = flatTextOf(mBlk);
       const rawDh = String((flatParaDh && flatParaDh.flat) || '');
       const idxDh = rawDh.indexOf(dh.dh);
@@ -1059,11 +1078,11 @@ function _typesetCore(rawText, settingsIn, env = {}) {
           fontFamily: String(dh.font || '').trim() || null,
           color: (dh.color && dh.color !== '#000000') ? dh.color : null,
           advanceFactor: 1,
-          bold: false
+          ...dhExtra(idxDh, idxDh + dh.dh.length, rawDh)
         };
       }
     }
-    const baseInlineStyles = dhInlineSpan ? [dhInlineSpan] : null;
+    const baseInlineStyles = dhMarkedSpans || (dhInlineSpan ? [dhInlineSpan] : null);
     const applyBlockFamilies = (blkIn, extraStyles) => {
       const b1 = extraStyles && extraStyles.length ? withInlineRangeFamily(blkIn, extraStyles) : blkIn;
       return withParenFamily(b1, settings);
@@ -1535,9 +1554,12 @@ function _typesetCore(rawText, settingsIn, env = {}) {
   // את currentH1 בלבד. עמודי TOC — מרכזם כותרת התוכן (S77 במורשת).
   const stripSimanPrefix = (t) => String(t || '').replace(/^סימן\s+[א-ת]+[:\-–—\s]*/i, '').trim();
   let runningH1 = (chapterCtx && chapterCtx.h1) || '', runningH2 = (chapterCtx && chapterCtx.h2) || '';
+  const { usesRanges, createHeaderRanges, placeOf } = require('../decoration/header-ranges');
+  const ranges = usesRanges(settings) ? createHeaderRanges(settings, chapterCtx && chapterCtx.ranges, pages.some((pg) => pageLines(pg).some((ln) => ln.kind === 'heading' && (placeOf((ln.words || []).join(' ')) || {}).daf))) : null;
+  const simans = ranges ? require('../layout/structural-stamps').simanOfPages(pages, settings, (chapterCtx && chapterCtx.siman) || 0) : null;
   pages.forEach((pg, i) => {
     let h1 = '', h2 = '';
-    pg._runBefore = { h1: runningH1, h2: runningH2 };
+    pg._runBefore = { h1: runningH1, h2: runningH2, ...(ranges ? { ranges: ranges.state() } : {}) };
     pg._metadata = metadata; // S8: תיבות שער ראשי קוראות שם ספר/נושא (REQ-ORN-05)
     if (pg.type === 'toc-general' || pg.type === 'toc-detail') {
       // **S77 (כמו המורשת):** עמוד תוכן-עניינים — מרכזו הענייני = כותרת התוכן
@@ -1586,6 +1608,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
     pg.opensWithHeadingLevel = firstLine && firstLine.kind === 'heading' ? firstLine.level : null;
     // D-36 + REQ-HDR-02: עמודי פתיחה ללא כותרת עליונה — אלא אם הופעלה הכותרת הייעודית
     // לפותחות H2/H3 (הבדיקה בתוך buildHeader — מקור יחיד)
+    if (ranges) pg.headerCtx = { ...pg.headerCtx, ...ranges.page(pageLines(pg), simans ? simans[i].num : 0) };
     pg.header = buildHeader(pg, settings, pg.headerCtx);
     // **S10 (REQ-UI-03):** התקדמות מדויקת לפי עמוד — "עמוד X מתוך Y" כאן Y סופי.
     prog('headers', 82 + Math.round(10 * ((i + 1) / pages.length)),
@@ -2057,6 +2080,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
     st.ordinalBefore = (chapterCtx ? 0 : pages.slice(0, bodyFrom(pg)).filter((_, i) => numbers[i].counted).length);
     st.siman = pg._simanBefore || 0;
     st.h1 = pg._runBefore.h1; st.h2 = pg._runBefore.h2;
+    if (pg._runBefore.ranges) st.ranges = pg._runBefore.ranges;
   }
   eventLog.emit('page-model', 'structural-stamps', { ...structuralStamps.stamped, pages: structuralStamps.pagesStamped });
 

@@ -607,16 +607,32 @@ function stampEndnoteHeading(page, settings, measure, measureFor) {
  * ה-H2 (עוגן מכויל 307.88px, 20pt, גופן f-siman). המונה מתאפס בכל חלק
  * (h2-reset-siman של המקור, ברירת מחדל true). המילים נמדדות כאן פעם אחת.
  */
+/**
+ * מספר ה«סימן» האוטומטי של כל עמוד — מקור יחיד לפס הסימן ולכותרת העליונה.
+ * @returns {Array<{before:number, num:number}>|null} — num=0: אין פס בעמוד; null: אין סימנים אוטומטיים
+ */
+function simanOfPages(pages, settings, simanStart = 0) {
+  const s = settings || {};
+  if (!isImudProfile(settings) || s['siman-enabled'] === false || s['siman-enabled'] === 'false') return null;
+  const resetSiman = s['siman-reset-on-part'] !== false && s['siman-reset-on-part'] !== 'false';
+  let n = simanStart;
+  return pages.map((page) => {
+    const before = n;
+    // איפוס רק בשער של חלק (H1); שער משנה של רמה אחרת (D-07, _gateLevel≥2) אינו מאפס.
+    if (page.type === 'shaar-sub') { if (resetSiman && !(page._gateLevel >= 2)) n = 0; return { before, num: 0 }; }
+    const lines = page.type === 'sign-open' && page.spanning && page.spanning.lines;
+    if (!lines || !lines.some((ln) => ln.kind === 'heading' && ln.level === 2)) return { before, num: 0 };
+    return { before, num: ++n };
+  });
+}
+
 function stampSimanBands(pages, settings, measure, stamped, measureFor, simanStart = 0) {
   // **היקף:** פרופיל IMUD בלבד — פס הסימן הוא חוזה המקור (h2-auto-siman);
   // ב-DP אין פסי סימן והחותמת אינה רצה.
-  const imudProf = isImudProfile(settings);
-  if (!imudProf) return 0;
+  const simans = simanOfPages(pages, settings, simanStart);
+  if (!simans) return 0;
   // **D-09 (H-2):** מפתחות רשומים (siman-*) — לא _imudRaw. ברירות המחדל = ערכי המקור.
   const s = settings || {};
-  const autoSiman = s['siman-enabled'] !== false && s['siman-enabled'] !== 'false';
-  const resetSiman = s['siman-reset-on-part'] !== false && s['siman-reset-on-part'] !== 'false';
-  if (!autoSiman) return 0;
   const { toBareGematria } = require('../decoration/folio');
   const simanSize = Number(s['siman-size-pt']) > 0 ? Number(s['siman-size-pt']) : (Number(SZ_CORE.siman) || 20);
   const stack = String(s['siman-font'] || '').split(',')[0].trim().replace(/^['"]|['"]$/g, '');
@@ -626,18 +642,11 @@ function stampSimanBands(pages, settings, measure, stamped, measureFor, simanSta
   const simanOrnRejected = [];
   const { pushOrnament } = simanOrn ? require('../decoration/ornament-plan') : {};
   const fontKey = familyFontKeyOf(fam);
-  let simanCounter = simanStart;
   let placed = 0;
-  for (const page of pages) {
-    page._simanBefore = simanCounter;
-    // איפוס רק בשער של חלק (H1); שער משנה של רמה אחרת (D-07, _gateLevel≥2) אינו מאפס.
-    if (page.type === 'shaar-sub') { if (resetSiman && !(page._gateLevel >= 2)) simanCounter = 0; continue; }
-    if (page.type !== 'sign-open') continue;
-    if (!page.spanning || !page.spanning.lines || !page.spanning.lines.length) continue;
-    const hasH2 = page.spanning.lines.some(ln => ln.kind === 'heading' && ln.level === 2);
-    if (!hasH2) continue;
-    simanCounter++;
-    const text = 'סימן ' + toBareGematria(simanCounter);
+  for (const [pi, page] of pages.entries()) {
+    page._simanBefore = simans[pi].before;
+    if (!simans[pi].num) continue;
+    const text = 'סימן ' + toBareGematria(simans[pi].num);
     const words = text.split(/\s+/).filter(Boolean).map(word => ({
       text: scrubPUAText(word),
       w: famMeasure.measureTextWidth(scrubPUAText(word), simanSize, 0)
@@ -785,6 +794,6 @@ function stampStructuralGeometry(pages, settings, measure, opts) {
 }
 
 module.exports = {
-  stampStructuralGeometry, stampPageBackgrounds,
+  stampStructuralGeometry, stampPageBackgrounds, simanOfPages,
   stampTocLayout, stampShaarLayout, stampHeaderSlots, stampFolioGeometry, stampFootnoteLanes, stampEndnoteHeading
 };

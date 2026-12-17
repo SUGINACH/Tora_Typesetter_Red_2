@@ -169,7 +169,9 @@ function wordOverlayFactory(blk, settings, customStyles, opts) {
           factor: Number.isFinite(sp.advanceFactor) && sp.advanceFactor > 0 ? sp.advanceFactor : 1,
           color: sp.color || null,
           bold: sp.bold === true,
-          fontFamily: sp.fontFamily || null
+          fontFamily: sp.fontFamily || null,
+          ...(sp.dh ? { dh: sp.dh } : {}), // דיבור המתחיל — לכותרת העליונה ולרווח שאחריו
+          ...(sp.gapEm ? { gapEm: sp.gapEm } : {})
         }
       });
     }

@@ -29,7 +29,7 @@ const K = (id, type, dflt, panel, control, consumers, testId, extra = {}) =>
 // **S9 (D-61):** מקורות כותרת עליונה — כולל book-name-rest (החלק שאחרי המקף) ופורט
 // fillHeaderFirstLastWords המאוחד (first-last-words). משותף ל‑6 סלוטים + 3 סלוטי פתיחה.
 // **S65 (SRS §12.2):** book-name-split — חצי שם הספר לפי הצד הפיזי: ראשון ב‑Recto, שני ב‑Verso.
-const HDR_SOURCES = ['none', 'book-name', 'book-name-rest', 'book-name-split', 'book-name-first-half', 'book-name-second-half', 'h1', 'h2', 'page-num', 'first-word', 'last-word', 'first-last-words', 'custom'];
+const HDR_SOURCES = ['none', 'book-name', 'book-name-rest', 'book-name-split', 'book-name-first-half', 'book-name-second-half', 'h1', 'h2', 'page-num', 'first-word', 'last-word', 'first-last-words', 'place-range', 'dibur-range', 'custom'];
 
 const registry = [
   // ---- רשת העמוד ומספור (GRID) ----
@@ -114,6 +114,13 @@ const registry = [
   K('dh-auto-detect', 'bool', false, P.TYPO, 'chk-dh-detect', ['parser/block-tokenizer'], 'fx:dh-detect', { note: 'דיבור המתחיל עד נקודה/מקף' }),
   K('dh-font', 'font', 'David HB', P.TYPO, 'sel-dh-font', ['typography/measure-api'], 'fx:dh-font'),
   K('dh-color', 'color', '#000000', P.TYPO, 'inp-dh-color', ['core/pipeline'], 'fx:dh-color', { note: 'S73: צבע דיבור-המתחיל — שחור כברירת מחדל (מוצמד למודל כמו dh-font)' }),
+  // דיבור המתחיל בסימון של הכותב: הסימנים עצמם אינם מודפסים.
+  K('dh-marks', 'bool', false, P.TYPO, 'chk-dh-marks', ['core/pipeline'], 'fx:dh-marks', { note: 'דיבור המתחיל לפי סימון בטקסט, למשל {מאימתי קורין}; הסימנים אינם מודפסים. גובר על הזיהוי האוטומטי בפסקה שיש בה סימון' }),
+  K('dh-mark-open', 'string', '{', P.TYPO, 'inp-dh-mark-open', ['core/pipeline'], 'fx:dh-mark-open', { note: 'סימן הפתיחה של דיבור המתחיל' }),
+  K('dh-mark-close', 'string', '}', P.TYPO, 'inp-dh-mark-close', ['core/pipeline'], 'fx:dh-mark-close', { note: 'סימן הסגירה של דיבור המתחיל' }),
+  K('dh-bold', 'bool', false, P.TYPO, 'chk-dh-bold', ['core/materialize'], 'fx:dh-bold', { note: 'דיבור המתחיל מודגש' }),
+  K('dh-gap-em', 'number', 0, P.TYPO, 'rng-dh-gap', ['core/materialize'], 'fx:dh-gap', { min: 0, max: 2, step: 0.1, note: 'רווח נוסף אחרי דיבור המתחיל, ביחס לגודל האות; נלקח מהרווחים שבאותה שורה, ולכן אינו משנה את שבירת השורות' }),
+  K('dh-header-words', 'number', 3, P.TYPO, 'rng-dh-header-words', ['decoration/header-ranges'], 'fx:dh-header-words', { min: 1, max: 6, step: 1, note: 'כמה מילים מכל דיבור מופיעות בטווח הדיבורים שבכותרת העליונה' }),
   // **S6.3 (חיבור הגדרות):** גוף ההקדמה (f-h0-body במקור — Frank Ruhl
   // Libre 11.5pt) וכותרת עמודי ההערות (f-note-title — David Libre).
   K('heading-0-body-font', 'font', 'Frank Ruhl Libre', P.TYPO, 'sel-h0-body-font', ['core/legacy-settings-map'], 'fx:h0-body-font', { note: 'S6.3: גוף ההקדמה — מדידה (prefaceApi) ורינדור באותו גופן' }),

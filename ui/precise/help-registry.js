@@ -504,6 +504,66 @@ const HELP = {
    "body": "Pick a color as a HEX value (built-in picker). It applies to the element in both the preview and the PDF export — what you see is what prints."
   }
  },
+ "dh-marks": {
+  "he": {
+   "what": "סימון אחד לכל דיבור המתחיל, לעיצוב ולכותרת העליונה.",
+   "body": "מקיפים את הדיבור בטקסט בסימנים שנבחרו, למשל {מאימתי קורין}. הסימנים עצמם אינם מודפסים. הדיבור מקבל את הגופן, הצבע, ההדגשה והרווח שנקבעו כאן, ומופיע בטווח הדיבורים שבכותרת העליונה."
+  },
+  "en": {
+   "what": "One mark for every opening quote, for styling and for the running header.",
+   "body": "Wrap the quote in the text with the chosen marks, for example {quote}. The marks are not printed. The quote gets the font, color, bold and space set here, and appears in the quote range in the running header."
+  }
+ },
+ "dh-mark-open": {
+  "he": {
+   "what": "«דיבור־המתחיל — סימן פתיחה» — טיפוגרפיה של גוף הטקסט — הגופן, הגודל, יחס השורות והמילה הראשונה.",
+   "body": "טקסט חופשי שמוזן למנוע כערך ההגדרה. ערך ריק בדרך כלל משמעו ירושה מברירת המחדל או ביטול הסעיף; הערך נשמר עם התבנית ובפרויקט השמור."
+  },
+  "en": {
+   "what": "“Opening quote: opening mark” — body typography — the font, size, line ratio and first word.",
+   "body": "Free text passed to the engine as the setting’s value. Empty usually means inheriting the default or disabling the behavior; the value persists with the template and the saved project."
+  }
+ },
+ "dh-mark-close": {
+  "he": {
+   "what": "«דיבור־המתחיל — סימן סגירה» — טיפוגרפיה של גוף הטקסט — הגופן, הגודל, יחס השורות והמילה הראשונה.",
+   "body": "טקסט חופשי שמוזן למנוע כערך ההגדרה. ערך ריק בדרך כלל משמעו ירושה מברירת המחדל או ביטול הסעיף; הערך נשמר עם התבנית ובפרויקט השמור."
+  },
+  "en": {
+   "what": "“Opening quote: closing mark” — body typography — the font, size, line ratio and first word.",
+   "body": "Free text passed to the engine as the setting’s value. Empty usually means inheriting the default or disabling the behavior; the value persists with the template and the saved project."
+  }
+ },
+ "dh-bold": {
+  "he": {
+   "what": "«דיבור־המתחיל מודגש» — טיפוגרפיה של גוף הטקסט — הגופן, הגודל, יחס השורות והמילה הראשונה.",
+   "body": "מתג הפעלה/כיבוי בתחום טיפוגרפיה של גוף הטקסט — הגופן, הגודל, יחס השורות והמילה הראשונה: כשההגדרה פעילה המנוע מיישם את הסעיף, וכשהיא כבויה — מדלג עליו. ברירת המחדל מוצגת בשורת העובדות שלהלן; שינוי הערך מפעיל עימוד מחדש לפי מדיניות השינויים."
+  },
+  "en": {
+   "what": "“Bold opening quote” — body typography — the font, size, line ratio and first word.",
+   "body": "An on/off switch within body typography — the font, size, line ratio and first word: enabled — the engine applies the behavior; disabled — it is skipped. The default is listed in the facts row below; changing the value re-applies the layout per the change policy."
+  }
+ },
+ "dh-gap-em": {
+  "he": {
+   "what": "רווח נוסף בין דיבור המתחיל לבין הפירוש.",
+   "body": "הרווח נלקח משאר הרווחים באותה שורה, ולכן שבירת השורות והעמודים אינה משתנה. בשורה צפופה הרווח קטן יותר."
+  },
+  "en": {
+   "what": "Extra space between the opening quote and the commentary.",
+   "body": "The space is taken from the other spaces in the same line, so line and page breaks do not change. In a tight line the extra space is smaller."
+  }
+ },
+ "dh-header-words": {
+  "he": {
+   "what": "«טווח דיבורים בכותרת — מילים מכל דיבור» — טיפוגרפיה של גוף הטקסט — הגופן, הגודל, יחס השורות והמילה הראשונה.",
+   "body": "ערך מספרי — הטווח החוקי 1–6. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
+  },
+  "en": {
+   "what": "“Quote range in the header: words per quote” — body typography — the font, size, line ratio and first word.",
+   "body": "A numeric value — legal range 1–6. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
+  }
+ },
  "heading-0-body-font": {
   "he": {
    "what": "«גופן גוף ההקדמה (f-h0-body)» — טיפוגרפיה של גוף הטקסט — הגופן, הגודל, יחס השורות והמילה הראשונה.",
@@ -927,61 +987,61 @@ const HELP = {
  "header-recto-right-source": {
   "he": {
    "what": "«עמוד ימני — מקור ימין» — הכותרות העליונות (running heads) — השורה הרצה בראש כל עמוד.",
-   "body": "בחירת ערך אחד מתוך 13 אפשרויות. כל האפשרויות ומשמעותן מפורטות להלן; האפשרות הפעילה מסומנת. ערך שאינו נתמך נופל בעדינות לברירת המחדל ומדווח ביומן."
+   "body": "בחירת ערך אחד מתוך 15 אפשרויות. כל האפשרויות ומשמעותן מפורטות להלן; האפשרות הפעילה מסומנת. ערך שאינו נתמך נופל בעדינות לברירת המחדל ומדווח ביומן."
   },
   "en": {
    "what": "“Recto page — right slot source” — running heads — the line running at the top of every page.",
-   "body": "Pick one of 13 options; every option and its meaning is listed below, with the active one marked. An unsupported value falls back gracefully to the default and is reported."
+   "body": "Pick one of 15 options; every option and its meaning is listed below, with the active one marked. An unsupported value falls back gracefully to the default and is reported."
   }
  },
  "header-recto-center-source": {
   "he": {
    "what": "«עמוד ימני — מקור מרכז» — הכותרות העליונות (running heads) — השורה הרצה בראש כל עמוד.",
-   "body": "בחירת ערך אחד מתוך 13 אפשרויות. כל האפשרויות ומשמעותן מפורטות להלן; האפשרות הפעילה מסומנת. ערך שאינו נתמך נופל בעדינות לברירת המחדל ומדווח ביומן."
+   "body": "בחירת ערך אחד מתוך 15 אפשרויות. כל האפשרויות ומשמעותן מפורטות להלן; האפשרות הפעילה מסומנת. ערך שאינו נתמך נופל בעדינות לברירת המחדל ומדווח ביומן."
   },
   "en": {
    "what": "“Recto page — center slot source” — running heads — the line running at the top of every page.",
-   "body": "Pick one of 13 options; every option and its meaning is listed below, with the active one marked. An unsupported value falls back gracefully to the default and is reported."
+   "body": "Pick one of 15 options; every option and its meaning is listed below, with the active one marked. An unsupported value falls back gracefully to the default and is reported."
   }
  },
  "header-recto-left-source": {
   "he": {
    "what": "«עמוד ימני — מקור שמאל» — הכותרות העליונות (running heads) — השורה הרצה בראש כל עמוד.",
-   "body": "בחירת ערך אחד מתוך 13 אפשרויות. כל האפשרויות ומשמעותן מפורטות להלן; האפשרות הפעילה מסומנת. ערך שאינו נתמך נופל בעדינות לברירת המחדל ומדווח ביומן."
+   "body": "בחירת ערך אחד מתוך 15 אפשרויות. כל האפשרויות ומשמעותן מפורטות להלן; האפשרות הפעילה מסומנת. ערך שאינו נתמך נופל בעדינות לברירת המחדל ומדווח ביומן."
   },
   "en": {
    "what": "“Recto page — left slot source” — running heads — the line running at the top of every page.",
-   "body": "Pick one of 13 options; every option and its meaning is listed below, with the active one marked. An unsupported value falls back gracefully to the default and is reported."
+   "body": "Pick one of 15 options; every option and its meaning is listed below, with the active one marked. An unsupported value falls back gracefully to the default and is reported."
   }
  },
  "header-verso-right-source": {
   "he": {
    "what": "«עמוד שמאלי — מקור ימין» — הכותרות העליונות (running heads) — השורה הרצה בראש כל עמוד.",
-   "body": "בחירת ערך אחד מתוך 13 אפשרויות. כל האפשרויות ומשמעותן מפורטות להלן; האפשרות הפעילה מסומנת. ערך שאינו נתמך נופל בעדינות לברירת המחדל ומדווח ביומן."
+   "body": "בחירת ערך אחד מתוך 15 אפשרויות. כל האפשרויות ומשמעותן מפורטות להלן; האפשרות הפעילה מסומנת. ערך שאינו נתמך נופל בעדינות לברירת המחדל ומדווח ביומן."
   },
   "en": {
    "what": "“Verso page — right slot source” — running heads — the line running at the top of every page.",
-   "body": "Pick one of 13 options; every option and its meaning is listed below, with the active one marked. An unsupported value falls back gracefully to the default and is reported."
+   "body": "Pick one of 15 options; every option and its meaning is listed below, with the active one marked. An unsupported value falls back gracefully to the default and is reported."
   }
  },
  "header-verso-center-source": {
   "he": {
    "what": "«עמוד שמאלי — מקור מרכז» — הכותרות העליונות (running heads) — השורה הרצה בראש כל עמוד.",
-   "body": "בחירת ערך אחד מתוך 13 אפשרויות. כל האפשרויות ומשמעותן מפורטות להלן; האפשרות הפעילה מסומנת. ערך שאינו נתמך נופל בעדינות לברירת המחדל ומדווח ביומן."
+   "body": "בחירת ערך אחד מתוך 15 אפשרויות. כל האפשרויות ומשמעותן מפורטות להלן; האפשרות הפעילה מסומנת. ערך שאינו נתמך נופל בעדינות לברירת המחדל ומדווח ביומן."
   },
   "en": {
    "what": "“Verso page — center slot source” — running heads — the line running at the top of every page.",
-   "body": "Pick one of 13 options; every option and its meaning is listed below, with the active one marked. An unsupported value falls back gracefully to the default and is reported."
+   "body": "Pick one of 15 options; every option and its meaning is listed below, with the active one marked. An unsupported value falls back gracefully to the default and is reported."
   }
  },
  "header-verso-left-source": {
   "he": {
    "what": "«עמוד שמאלי — מקור שמאל» — הכותרות העליונות (running heads) — השורה הרצה בראש כל עמוד.",
-   "body": "בחירת ערך אחד מתוך 13 אפשרויות. כל האפשרויות ומשמעותן מפורטות להלן; האפשרות הפעילה מסומנת. ערך שאינו נתמך נופל בעדינות לברירת המחדל ומדווח ביומן."
+   "body": "בחירת ערך אחד מתוך 15 אפשרויות. כל האפשרויות ומשמעותן מפורטות להלן; האפשרות הפעילה מסומנת. ערך שאינו נתמך נופל בעדינות לברירת המחדל ומדווח ביומן."
   },
   "en": {
    "what": "“Verso page — left slot source” — running heads — the line running at the top of every page.",
-   "body": "Pick one of 13 options; every option and its meaning is listed below, with the active one marked. An unsupported value falls back gracefully to the default and is reported."
+   "body": "Pick one of 15 options; every option and its meaning is listed below, with the active one marked. An unsupported value falls back gracefully to the default and is reported."
   }
  },
  "header-verso-same-as-recto": {
@@ -1037,31 +1097,31 @@ const HELP = {
  "header-opening-right-source": {
   "he": {
    "what": "«פתיחה — מקור ימין» — הכותרות העליונות (running heads) — השורה הרצה בראש כל עמוד.",
-   "body": "בחירת ערך אחד מתוך 13 אפשרויות. כל האפשרויות ומשמעותן מפורטות להלן; האפשרות הפעילה מסומנת. ערך שאינו נתמך נופל בעדינות לברירת המחדל ומדווח ביומן."
+   "body": "בחירת ערך אחד מתוך 15 אפשרויות. כל האפשרויות ומשמעותן מפורטות להלן; האפשרות הפעילה מסומנת. ערך שאינו נתמך נופל בעדינות לברירת המחדל ומדווח ביומן."
   },
   "en": {
    "what": "“Opening pages — right slot source” — running heads — the line running at the top of every page.",
-   "body": "Pick one of 13 options; every option and its meaning is listed below, with the active one marked. An unsupported value falls back gracefully to the default and is reported."
+   "body": "Pick one of 15 options; every option and its meaning is listed below, with the active one marked. An unsupported value falls back gracefully to the default and is reported."
   }
  },
  "header-opening-center-source": {
   "he": {
    "what": "«פתיחה — מקור מרכז» — הכותרות העליונות (running heads) — השורה הרצה בראש כל עמוד.",
-   "body": "בחירת ערך אחד מתוך 13 אפשרויות. כל האפשרויות ומשמעותן מפורטות להלן; האפשרות הפעילה מסומנת. ערך שאינו נתמך נופל בעדינות לברירת המחדל ומדווח ביומן."
+   "body": "בחירת ערך אחד מתוך 15 אפשרויות. כל האפשרויות ומשמעותן מפורטות להלן; האפשרות הפעילה מסומנת. ערך שאינו נתמך נופל בעדינות לברירת המחדל ומדווח ביומן."
   },
   "en": {
    "what": "“Opening pages — center slot source” — running heads — the line running at the top of every page.",
-   "body": "Pick one of 13 options; every option and its meaning is listed below, with the active one marked. An unsupported value falls back gracefully to the default and is reported."
+   "body": "Pick one of 15 options; every option and its meaning is listed below, with the active one marked. An unsupported value falls back gracefully to the default and is reported."
   }
  },
  "header-opening-left-source": {
   "he": {
    "what": "«פתיחה — מקור שמאל» — הכותרות העליונות (running heads) — השורה הרצה בראש כל עמוד.",
-   "body": "בחירת ערך אחד מתוך 13 אפשרויות. כל האפשרויות ומשמעותן מפורטות להלן; האפשרות הפעילה מסומנת. ערך שאינו נתמך נופל בעדינות לברירת המחדל ומדווח ביומן."
+   "body": "בחירת ערך אחד מתוך 15 אפשרויות. כל האפשרויות ומשמעותן מפורטות להלן; האפשרות הפעילה מסומנת. ערך שאינו נתמך נופל בעדינות לברירת המחדל ומדווח ביומן."
   },
   "en": {
    "what": "“Opening pages — left slot source” — running heads — the line running at the top of every page.",
-   "body": "Pick one of 13 options; every option and its meaning is listed below, with the active one marked. An unsupported value falls back gracefully to the default and is reported."
+   "body": "Pick one of 15 options; every option and its meaning is listed below, with the active one marked. An unsupported value falls back gracefully to the default and is reported."
   }
  },
  "header-recto-right-align": {
@@ -3902,6 +3962,14 @@ const OPT_HELP = {
  "first-last-words": {
   "he": "המילה הראשונה והאחרונה של הפרק (בסגנון «מ־עד»).",
   "en": "The first and last words of the chapter (an “from…to” style)."
+ },
+ "place-range": {
+  "he": "טווח המקום בעמוד, לפי הכותרות ותחילת הפסקאות: «דף ב ע\"א – ע\"ב», «סימן לז, סעיפים ב – ד».",
+  "en": "The range of places on the page, from headings and paragraph openings: daf and amud, or siman and seif."
+ },
+ "dibur-range": {
+  "he": "הדיבור הראשון והאחרון שמתחילים בעמוד. בעמוד בלי דיבור חדש מופיע הדיבור הנמשך. דורש סימון או זיהוי של דיבור־המתחיל.",
+  "en": "The first and last opening quotes that start on the page, or the one that continues into it. Needs marked or detected opening quotes."
  }
 };
 
@@ -3954,6 +4022,12 @@ const EN_LABELS = {
  "first-word-font": "First word font",
  "first-word-color": "First word color",
  "dh-auto-detect": "Auto-detect the opening quote (dibur hamatchil)",
+ "dh-marks": "Opening quote from marks in the text",
+ "dh-mark-open": "Opening quote: opening mark",
+ "dh-mark-close": "Opening quote: closing mark",
+ "dh-bold": "Bold opening quote",
+ "dh-gap-em": "Space after the opening quote",
+ "dh-header-words": "Quote range in the header: words per quote",
  "dh-font": "Opening quote font",
  "dh-color": "Opening quote color",
  "heading-0-body-font": "Foreword body font",

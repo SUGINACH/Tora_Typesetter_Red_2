@@ -10,7 +10,7 @@
  * מקורות (REQ-HDR-02): none / book-name (חלק ראשי לפי פיצול במקף) / book-name-rest
  * (החלק שאחרי המקף) / h1 (מצב main|full לפי hdr-h1-title-mode) / h2 / page-num /
  * first-word / last-word / first-last-words (פורט IMUD fillHeaderFirstLastWords:
- * "ראשונה – אחרונה") / custom (טקסט מותאם **לסלוט זה**).
+ * "ראשונה – אחרונה") / place-range («סימן לז, סעיפים ב – ד») / dibur-range («מאימתי – וחכמים») / custom (טקסט מותאם **לסלוט זה**).
  */
 
 /** חלוקת שם במקף ראשון: main = לפני המקף, rest = אחריו (Orange extractH1TitleMain ✓). */
@@ -90,6 +90,8 @@ function resolveSlot(source, ctx, settings, slotKey) {
     case 'first-word': return ctx.firstWord || '';
     case 'last-word': return ctx.lastWord || '';
     case 'first-last-words': return firstLastWordsText(ctx.firstWord, ctx.lastWord);
+    case 'place-range': return ctx.placeRange || ''; // header-ranges.js
+    case 'dibur-range': return ctx.diburRange || '';
     case 'custom': return slotKey ? String(settings[slotKey] || '') : (ctx.customText || '');
     default: return '';
   }

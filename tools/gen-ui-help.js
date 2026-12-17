@@ -70,6 +70,12 @@ const EN_LABELS = {
   'first-word-font': 'First word font',
   'first-word-color': 'First word color',
   'dh-auto-detect': 'Auto-detect the opening quote (dibur hamatchil)',
+  'dh-marks': 'Opening quote from marks in the text',
+  'dh-mark-open': 'Opening quote: opening mark',
+  'dh-mark-close': 'Opening quote: closing mark',
+  'dh-bold': 'Bold opening quote',
+  'dh-gap-em': 'Space after the opening quote',
+  'dh-header-words': 'Quote range in the header: words per quote',
   'dh-font': 'Opening quote font',
   'dh-color': 'Opening quote color',
   'heading-0-body-font': 'Foreword body font',
@@ -588,7 +594,9 @@ const OPT_HELP = {
   'page-num': { he: 'מספר העמוד הנוכחי.', en: 'The current page number.' },
   'first-word': { he: 'המילה הראשונה של הפרק (H2) הנוכחי.', en: 'The first word of the current chapter (H2).' },
   'last-word': { he: 'המילה האחרונה של הפרק (H2) הנוכחי.', en: 'The last word of the current chapter (H2).' },
-  'first-last-words': { he: 'המילה הראשונה והאחרונה של הפרק (בסגנון «מ־עד»).', en: 'The first and last words of the chapter (an “from…to” style).' }
+  'first-last-words': { he: 'המילה הראשונה והאחרונה של הפרק (בסגנון «מ־עד»).', en: 'The first and last words of the chapter (an “from…to” style).' },
+  'place-range': { he: 'טווח המקום בעמוד, לפי הכותרות ותחילת הפסקאות: «דף ב ע"א – ע"ב», «סימן לז, סעיפים ב – ד».', en: 'The range of places on the page, from headings and paragraph openings: daf and amud, or siman and seif.' },
+  'dibur-range': { he: 'הדיבור הראשון והאחרון שמתחילים בעמוד. בעמוד בלי דיבור חדש מופיע הדיבור הנמשך. דורש סימון או זיהוי של דיבור־המתחיל.', en: 'The first and last opening quotes that start on the page, or the one that continues into it. Needs marked or detected opening quotes.' }
 };
 
 module.exports = { EN_LABELS, PANEL_CONTEXT, OPT_HELP };
@@ -743,6 +751,14 @@ const ID_HELP = {
   'first-word-size-em': {
     he: { what: 'גודל המילה הראשונה ביחידות em (יחס לגוף).', body: '1.5em — הגדלה קלאסית של 50%; ערכים גבוהים משווים לפסקה פתיחה דרמטית (בעיקר במצב «חלון פתיחה»).' },
     en: { what: 'The first word size in em units (relative to the body).', body: '1.5em — the classic 50% enlargement; higher values give the paragraph opening a dramatic feel (mainly in “Drop” mode).' }
+  },
+  'dh-marks': {
+    he: { what: 'סימון אחד לכל דיבור המתחיל, לעיצוב ולכותרת העליונה.', body: 'מקיפים את הדיבור בטקסט בסימנים שנבחרו, למשל {מאימתי קורין}. הסימנים עצמם אינם מודפסים. הדיבור מקבל את הגופן, הצבע, ההדגשה והרווח שנקבעו כאן, ומופיע בטווח הדיבורים שבכותרת העליונה.' },
+    en: { what: 'One mark for every opening quote, for styling and for the running header.', body: 'Wrap the quote in the text with the chosen marks, for example {quote}. The marks are not printed. The quote gets the font, color, bold and space set here, and appears in the quote range in the running header.' }
+  },
+  'dh-gap-em': {
+    he: { what: 'רווח נוסף בין דיבור המתחיל לבין הפירוש.', body: 'הרווח נלקח משאר הרווחים באותה שורה, ולכן שבירת השורות והעמודים אינה משתנה. בשורה צפופה הרווח קטן יותר.' },
+    en: { what: 'Extra space between the opening quote and the commentary.', body: 'The space is taken from the other spaces in the same line, so line and page breaks do not change. In a tight line the extra space is smaller.' }
   },
   'dh-auto-detect': {
     he: { what: 'זיהוי אוטומטי של «דיבור המתחיל» (פתיחת פסקה מסורתית).', body: 'בספרות הקודש פותחים פסקאות בנוסח «ר׳ פלוני אומר», «שאלה…» וכדומה; הזיהוי מסמן אותם אוטומטית ומעצבם בגופן/צבע ייעודיים במקום לסמן ידנית בתחביר.' },
