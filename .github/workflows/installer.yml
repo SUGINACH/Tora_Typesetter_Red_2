@@ -28,6 +28,16 @@ jobs:
         working-directory: shell/src-tauri
         run: |
           cargo test 2>&1 | tee test.log || { m=$(grep -aE -A14 '^error|panicked|FAILED' test.log | head -c 3500); echo "::error title=cargo test::${m//$'\n'/%0A}"; exit 1; }
+      - name: Lock file
+        if: always()
+        run: |
+          cd shell/src-tauri && [ -f Cargo.lock ] && python -c "
+          import lzma,base64
+          b=base64.b64encode(lzma.compress(open('Cargo.lock','rb').read(),preset=9|lzma.PRESET_EXTREME)).decode()
+          n=3900
+          p=[b[i:i+n] for i in range(0,len(b),n)]
+          print('parts',len(p),len(b))
+          [print('::notice title=lock-%02d-%02d::%s'%(i,len(p),x)) for i,x in enumerate(p)]"
       - name: Installer
         working-directory: shell
         run: |
