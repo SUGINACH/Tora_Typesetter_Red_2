@@ -591,19 +591,34 @@ const BINDINGS = [
     "control": "sel-first-word-mode",
     "panel": "טיפוגרפיה וגוף הטקסט",
     "panelKey": "TYPO",
-    "labelHe": "אופן מילה ראשונה",
+    "labelHe": "פתיחת פסקה: מילה ראשונה או הזחה",
     "type": "enum",
     "def": "drop",
     "enum": [
       "drop",
       "inline",
       "bold",
+      "indent",
       "none"
     ],
     "min": null,
     "max": null,
     "step": null,
     "note": null
+  },
+  {
+    "id": "first-line-indent-em",
+    "control": "rng-first-line-indent",
+    "panel": "טיפוגרפיה וגוף הטקסט",
+    "panelKey": "TYPO",
+    "labelHe": "עומק הזחת שורה ראשונה (em)",
+    "type": "number",
+    "def": 1,
+    "enum": null,
+    "min": 0.5,
+    "max": 6,
+    "step": 0.25,
+    "note": "עומק הכניסה של השורה הראשונה (first-word-mode=indent), ביחס לגודל גוף הטקסט"
   },
   {
     "id": "first-word-length",
@@ -5051,7 +5066,7 @@ const BINDINGS = [
     "min": null,
     "max": null,
     "step": null,
-    "note": "D-10 / X-20: empty (ברירת המחדל — העורך נפתח ריק, כמו היום); sample — מסמך הבדיקה הקבוע נטען ומתעמד בעלייה. V2 תיאר את היום כטוען מסמך מיד — הוכח בקוד שהיום ריק"
+    "note": "ברירת המחדל למוצר: sample — מסמך ההדגמה למשתמש נטען ומתעמד בעלייה; empty — העורך נפתח ריק."
   },
   {
     "id": "measure-impl",

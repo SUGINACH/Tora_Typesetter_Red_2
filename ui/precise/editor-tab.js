@@ -3,7 +3,7 @@
 
 const i18n = require('./i18n'); // **D-193:** תרגום ממשק
 /**
- * F-01 (שיעור היצוא): סמני שבירת־עמוד ⏎ הם אלמנטים חיצוניים ל־textarea —
+ * F-01 (שיעור היצוא): מפרידי העמודים הם אלמנטים חיצוניים ל־textarea —
  * לעולם לא חלק מהטקסט. getText() מחזיר את תוכן ה־textarea כמו שהוא; הבדיקה
  * מוכיחה שזהה־בתים למקור שהודבק (proof: markers never exported).
  *
@@ -11,7 +11,6 @@ const i18n = require('./i18n'); // **D-193:** תרגום ממשק
  * בלי חלונות שגיאה אוטומטיים — הודעה עברית ברורה בלבד).
  */
 
-const { toHebrewNumber } = require('../../engine/decoration/folio');
 // **D-191 (04.12 — אימוץ החלפות הסמלים):** האימוג'י של סרגל הפעולות הוחלף
 // בסמלי SVG מקומיים (שפה אחידה, לא-צבעוניים, stroke=currentColor).
 const { createUiIcon } = require('./appearance-manager');
@@ -103,114 +102,198 @@ function buildEditorTab(doc, opts) {
     counters.textContent = i18n.tF('תווים: {t.length} · מילים: {words} · שורות: {lines} · פסקאות: {paras}', { 't.length': t.length, words: words, lines: lines, paras: paras });
   }
 
-  // ---- סמני שבירת עמודים (⏎) — תצוגה בלבד, מחוץ לטקסט (F-01) ----
+  // ---- מפרידי עמודים — תצוגה בלבד, מחוץ לטקסט (F-01) ----
   const markers = doc.createElement('div');
   markers.className = 'editor-markers';
   markers.setAttribute('aria-label', i18n.t('מפת שבירת עמודים'));
   const markersTitle = doc.createElement('div');
   markersTitle.className = 'editor-markers-title';
-  markersTitle.textContent = i18n.t('מפת שבירות עמודים (⏎ — לתצוגה בלבד, לעולם לא מיוצא)');
+  markersTitle.textContent = i18n.t('מפת העמודים (לתצוגה בלבד, לא חלק מהטקסט)');
   markers.appendChild(markersTitle);
   const markersList = doc.createElement('ul');
   markersList.className = 'editor-markers-list';
   markers.appendChild(markersList);
   root.appendChild(markers);
 
-  let lastBreaks = [];
-
-  // ---- AC-X7 / T8.6 (30.11): שכבת-על מוטמעת של מיקומי השבירה בתוך הטקסט ----
-  // מראה שקופה (אותו גופן/רוחב/ריווח/white-space כמו ה-textarea ⇒ אותן נקודות
-  // שבירת-גלישה) + תגי ⏎ ממוקמים ב-Range של מיקום ה-caret של כל שבירה.
-  // F-01 מובטח פיזית: pointer-events:none, הטקסט במראה שקוף, ו-getText()
-  // מחזיר תמיד את ערך ה-textarea המקורי — הבייטים לעולם אינם משתנים.
+  // שכבה שקופה מעל ה-textarea. המיקום נמדד במראה באותה טיפוגרפיה ובאותו רוחב:
+  // כל פרק הוא גוש נפרד, כל המדידות בקריאה אחת, והמראה מתרוקנת מיד אחריה.
+  // אחרי עריכה נמדד רק הפרק שהשתנה, והפרקים שאחריו זזים כיחידה אחת.
+  const host = doc.createElement('div');
+  host.className = 'editor-area-host';
+  const parent = area.parentNode || root;
+  if (parent.replaceChild) parent.replaceChild(host, area);
+  host.appendChild(area);
   const overlay = doc.createElement('div');
   overlay.className = 'editor-break-overlay';
-  overlay.setAttribute('aria-hidden', 'true');
   const overlayInner = doc.createElement('div');
   overlayInner.className = 'editor-break-inner';
-  const mirror = doc.createElement('div');
-  mirror.className = 'editor-break-mirror';
-  const badgeLayer = doc.createElement('div');
-  badgeLayer.className = 'editor-break-badges';
-  overlayInner.appendChild(mirror);
-  overlayInner.appendChild(badgeLayer);
   overlay.appendChild(overlayInner);
-  // מסגרת: ה-textarea והשכבה באותו תא גלישה ממוצע (wrap)
-  const areaPositioned = (typeof getComputedStyle === 'function')
-    ? getComputedStyle(area).position !== 'static'
-    : false;
-  if (areaPositioned) {
-    // ה-textarea כבר ממוקם — השכבה נצמדת אליו ישירות
-    area.insertAdjacentElement('afterend', overlay);
-  } else {
-    // עוטף יחסי חדש סביב ה-textarea; הרוחב נשמר (block)
-    const host = doc.createElement('div');
-    host.className = 'editor-area-host';
-    area.parentElement.replaceChild(host, area);
-    host.appendChild(area);
-    host.appendChild(overlay);
+  host.appendChild(overlay);
+
+  let segments = [];  // [{start, end, marks:[{caret, pageIndex, label}]}]
+  let groups = [];    // לכל פרק: {el, height}
+  let measuredWidth = 0;
+
+  /** מדידת הפרקים from..to: גובה כל פרק ומיקום המילה שפותחת כל עמוד. */
+  function measure(from, to) {
+    const text = area.value || '';
+    const mirror = doc.createElement('div');
+    mirror.className = 'editor-break-mirror';
+    mirror.style.width = `${area.clientWidth}px`;
+    const blocks = [];
+    for (let k = from; k <= to; k++) {
+      const seg = segments[k];
+      const end = segments[k + 1] ? segments[k + 1].start : text.length;
+      let pos = k === 0 ? 0 : seg.start;
+      const block = doc.createElement('div');
+      const words = [];
+      for (const m of seg.marks) {
+        const at = Math.max(pos, Math.min(m.caret, end));
+        if (at > pos) block.appendChild(doc.createTextNode(text.slice(pos, at)));
+        const w = /^\S*/.exec(text.slice(at, Math.min(end, at + 80)))[0] || text.slice(at, Math.min(end, at + 1));
+        const span = doc.createElement('span');
+        span.textContent = w;
+        block.appendChild(span);
+        words.push(span);
+        pos = at + w.length;
+      }
+      if (end > pos) block.appendChild(doc.createTextNode(text.slice(pos, end)));
+      mirror.appendChild(block);
+      blocks.push({ block, words });
+    }
+    overlayInner.appendChild(mirror);
+    const left = mirror.getBoundingClientRect().left;
+    const out = blocks.map(({ block, words }) => {
+      const b = block.getBoundingClientRect();
+      return {
+        height: b.height,
+        at: words.map((w) => {
+          const r = w.getClientRects()[0];
+          return r ? { x: r.right - left, top: r.top - b.top, h: r.height } : null;
+        })
+      };
+    });
+    const cs = getComputedStyle(mirror);
+    const lh = parseFloat(cs.lineHeight) || 0, pad = parseFloat(cs.paddingRight) || 0, width = mirror.clientWidth;
+    mirror.remove();
+    return { out, lh, startX: width - pad - 2 };
   }
 
-  /** מדידת מיקום כל שבירה ב-Range של צומת הטקסט של המראה → תגים מוחלטים. */
-  function renderBreakOverlay() {
-    const text = area.value || '';
-    mirror.textContent = text;
-    badgeLayer.textContent = '';
-    const node = mirror.firstChild;
-    if (!node || node.nodeType !== 3 || !text.length) return;
-    const base = mirror.getBoundingClientRect();
-    for (const b of lastBreaks) {
-      if (b == null || b.caret == null) continue;
-      const off = Math.max(0, Math.min(Number(b.caret), node.length));
-      try {
-        const r = doc.createRange();
-        r.setStart(node, off); r.setEnd(node, off);
-        const rect = r.getBoundingClientRect();
-        if (!rect || (rect.top === 0 && rect.left === 0)) continue;
-        const badge = doc.createElement('span');
-        badge.className = 'brk-badge';
-        badge.textContent = '⏎' + toHebrewNumber(b.pageIndex + 1);
-        badge.title = i18n.t('שבירת עמוד — מיקום תצוגה בלבד (לא חלק מהטקסט)');
-        badge.style.left = Math.round(rect.left - base.left) + 'px';
-        badge.style.top = Math.round(rect.top - base.top - 2) + 'px';
-        badgeLayer.appendChild(badge);
-      } catch (e) { /* מיקום חורג — תג מדולג; המפה הצדדית נותרת */ }
+  function drawGroup(k, m, lh, startX) {
+    const el = doc.createElement('div');
+    el.className = 'page-sep-group';
+    m.at.forEach((p, i) => {
+      if (!p) return;
+      const top = Math.round(p.top - (lh - p.h) / 2); // ראש השורה, לא ראש הגופן
+      const mid = p.x < startX; // העמוד מתחלף באמצע שורה: הקו יורד במדרגה לפני המילה
+      const a = doc.createElement('div');
+      a.className = 'page-sep';
+      a.style.top = `${top}px`;
+      if (mid) {
+        a.style.width = `${Math.round(p.x + 2)}px`;
+        a.style.height = `${Math.round(lh)}px`;
+        a.classList.add('page-sep--step');
+        const b = doc.createElement('div');
+        b.className = 'page-sep page-sep--rest';
+        b.style.top = `${top + Math.round(lh)}px`;
+        b.style.left = `${Math.round(p.x + 2)}px`;
+        el.appendChild(b);
+      }
+      el.appendChild(a);
+      const tag = doc.createElement('button');
+      tag.type = 'button';
+      tag.className = 'page-sep-tag';
+      tag.tabIndex = -1;
+      tag.style.top = `${top}px`;
+      tag.textContent = segments[k].marks[i].label;
+      const mark = () => segments[k] && segments[k].marks[i]; // אחרי עריכה האינדקס זז
+      tag.addEventListener('mouseenter', () => {
+        const x = mark();
+        if (x) tag.title = i18n.tF('כאן מתחיל עמוד {label} (עמוד {page} בקובץ). לחיצה: מעבר לעמוד', { label: x.label, page: x.pageIndex + 1 });
+      });
+      tag.addEventListener('mousedown', (ev) => ev.preventDefault()); // הסמן נשאר במקומו
+      tag.addEventListener('click', () => { const x = mark(); if (x && opts.onJumpToPage) opts.onJumpToPage(x.pageIndex); });
+      el.appendChild(tag);
+    });
+    return el;
+  }
+
+  let sliceTimer = null;
+  const SLICE_CHARS = 40000; // מנת מדידה אחת — ספר ארוך נמדד במנות בלי להקפיא את הממשק
+
+  function renderSeparators(changed) {
+    if (!area.clientWidth || typeof getComputedStyle !== 'function') return; // לשונית מוסתרת — ResizeObserver יחזור לכאן
+    const partial = changed && groups.length === segments.length && measuredWidth === area.clientWidth;
+    if (sliceTimer != null) { clearTimeout(sliceTimer); sliceTimer = null; }
+    if (!partial) { for (const g of groups) g.el.remove(); groups = []; }
+    overlayInner.style.left = `${area.clientLeft}px`; // פס הגלילה בצד שמאל
+    overlayInner.style.width = `${area.clientWidth}px`;
+    measuredWidth = area.clientWidth;
+    syncScroll();
+    if (partial) { drawRange(changed.from, changed.to); return; }
+    const step = () => {
+      sliceTimer = null;
+      const from = groups.length;
+      if (from >= segments.length) return;
+      let to = from;
+      while (to + 1 < segments.length && segments[to + 1].end - segments[from].start < SLICE_CHARS) to++;
+      drawRange(from, to);
+      if (to + 1 < segments.length) sliceTimer = setTimeout(step, 0);
+    };
+    step();
+  }
+
+  function drawRange(from, to) {
+    const { out, lh, startX } = measure(from, to);
+    for (let k = from; k <= to; k++) {
+      const el = drawGroup(k, out[k - from], lh, startX);
+      if (groups[k]) groups[k].el.replaceWith(el); else overlayInner.appendChild(el);
+      groups[k] = { el, height: out[k - from].height };
+    }
+    let y = from ? groups[from - 1].top + groups[from - 1].height : parseFloat(getComputedStyle(area).paddingTop) || 0;
+    for (let k = from; k < groups.length; k++) {
+      groups[k].top = y;
+      groups[k].el.style.top = `${y}px`;
+      y += groups[k].height;
     }
   }
 
-  // סנכרון גלילה — השכבה עוקבת אחרי ה-textarea (בלי להאט: transform בלבד)
-  area.addEventListener('scroll', () => {
-    overlayInner.style.transform = `translateY(${-area.scrollTop}px)`;
-  });
-  // שינוי טקסט/רוחב ⇒ התגים פגי-תוקף עד עימוד חדש (אין סימון מטעה)
-  area.addEventListener('input', () => { badgeLayer.textContent = ''; });
-  let overlayResizeTimer = null;
+  function syncScroll() { overlayInner.style.transform = `translateY(${-area.scrollTop}px)`; }
+  area.addEventListener('scroll', syncScroll);
+  let overlayTimer = null;
   const scheduleOverlayRender = () => {
-    if (overlayResizeTimer != null) clearTimeout(overlayResizeTimer);
-    overlayResizeTimer = setTimeout(() => { overlayResizeTimer = null; renderBreakOverlay(); }, 200);
+    if (overlayTimer != null) clearTimeout(overlayTimer);
+    overlayTimer = setTimeout(() => { overlayTimer = null; renderSeparators(null); }, 200);
   };
   if (typeof ResizeObserver !== 'undefined') {
-    const ro = new ResizeObserver(scheduleOverlayRender);
-    ro.observe(area);
+    new ResizeObserver(() => { if (area.clientWidth && area.clientWidth !== measuredWidth) scheduleOverlayRender(); }).observe(area);
   } else if (typeof window !== 'undefined' && window.addEventListener) {
     window.addEventListener('resize', scheduleOverlayRender);
   }
 
-  /** עדכון מפת השבירות מתוצאת העימוד: [{tokenIndex, pageIndex, firstWord, caret}] */
-  function setPageBreaks(breaks) {
-    lastBreaks = breaks || [];
+  /**
+   * מפרידי העמודים: [{start, end, marks:[{caret, pageIndex, label}]}] לפי פרקים.
+   * changed = {from,to} כשרק הפרקים האלה השתנו; moving = הזזה תוך כדי הקלדה (בלי רענון הרשימה).
+   */
+  function setPageMarks(next, changed, moving) {
+    segments = next || [];
+    renderSeparators(changed || null);
+    if (moving) return;
     markersList.textContent = '';
-    for (const b of lastBreaks) {
-      const li = doc.createElement('li');
-      li.className = 'marker-item';
-      li.dataset.pageIndex = String(b.pageIndex);
-      li.textContent = i18n.tF('⏎ → עמוד {page}{word}', { page: toHebrewNumber(b.pageIndex + 1), word: b.firstWord ? ` — «${b.firstWord}»` : '' });
-      li.addEventListener('click', () => opts.onJumpToPage && opts.onJumpToPage(b.pageIndex));
-      markersList.appendChild(li);
+    const text = area.value || '';
+    const frag = doc.createDocumentFragment ? doc.createDocumentFragment() : markersList;
+    for (const seg of segments) {
+      for (const m of seg.marks) {
+        const li = doc.createElement('li');
+        li.className = 'marker-item';
+        li.dataset.pageIndex = String(m.pageIndex);
+        const first = text.slice(m.caret, m.caret + 60).replace(/^\s*כותרת\s*\d(\s+מספר\s+\d+)?\s*[-–—]\s*/, '').split(/\s+/).slice(0, 3).join(' ');
+        li.textContent = i18n.tF('עמוד {page}{word}', { page: m.label, word: first ? ` — «${first}»` : '' });
+        li.addEventListener('click', () => opts.onJumpToPage && opts.onJumpToPage(m.pageIndex));
+        frag.appendChild(li);
+      }
     }
-    // AC-X7: השכבה המוטמעת — מיקומי השבירה בתוך הטקסט (פריסה אחרי צבירת ה-DOM)
-    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(renderBreakOverlay);
-    else renderBreakOverlay();
+    if (frag !== markersList) markersList.appendChild(frag);
   }
 
   // ---- אירועי טקסט ----
@@ -290,7 +373,7 @@ function buildEditorTab(doc, opts) {
   }
 
   setText('');
-  return { root, setText, getText, setPageBreaks, updateCounters, setCaret, selectRange, insertAtCursor, refreshBreakOverlay: scheduleOverlayRender, textarea: area, docxButton: btnDocx, downloadTxtButton: btnDownloadTxt }; // **D-186:** generateFixed/RandomButton הוסרו עם סרגל מסמכי הבדיקה
+  return { root, setText, getText, setPageMarks, updateCounters, setCaret, selectRange, insertAtCursor, refreshBreakOverlay: scheduleOverlayRender, textarea: area, docxButton: btnDocx, downloadTxtButton: btnDownloadTxt }; // **D-186:** generateFixed/RandomButton הוסרו עם סרגל מסמכי הבדיקה
 }
 
 module.exports = { buildEditorTab };

@@ -607,7 +607,7 @@ function stampEndnoteHeading(page, settings, measure, measureFor) {
  * ה-H2 (עוגן מכויל 307.88px, 20pt, גופן f-siman). המונה מתאפס בכל חלק
  * (h2-reset-siman של המקור, ברירת מחדל true). המילים נמדדות כאן פעם אחת.
  */
-function stampSimanBands(pages, settings, measure, stamped, measureFor) {
+function stampSimanBands(pages, settings, measure, stamped, measureFor, simanStart = 0) {
   // **היקף:** פרופיל IMUD בלבד — פס הסימן הוא חוזה המקור (h2-auto-siman);
   // ב-DP אין פסי סימן והחותמת אינה רצה.
   const imudProf = isImudProfile(settings);
@@ -626,9 +626,10 @@ function stampSimanBands(pages, settings, measure, stamped, measureFor) {
   const simanOrnRejected = [];
   const { pushOrnament } = simanOrn ? require('../decoration/ornament-plan') : {};
   const fontKey = familyFontKeyOf(fam);
-  let simanCounter = 0;
+  let simanCounter = simanStart;
   let placed = 0;
   for (const page of pages) {
+    page._simanBefore = simanCounter;
     // איפוס רק בשער של חלק (H1); שער משנה של רמה אחרת (D-07, _gateLevel≥2) אינו מאפס.
     if (page.type === 'shaar-sub') { if (resetSiman && !(page._gateLevel >= 2)) simanCounter = 0; continue; }
     if (page.type !== 'sign-open') continue;
@@ -762,7 +763,7 @@ function stampStructuralGeometry(pages, settings, measure, opts) {
   // ראשונים ברשימת העיטורים של כל עמוד (סדר ההמערך = סדר הציור בהקרנות;
   // ה-zOrder השלילי מבטיח את השכבה גם מול עיטורים ללא zOrder).
   stamped.pageBackground = stampPageBackgrounds(pages, settings);
-  stampSimanBands(pages, settings, measure, stamped, measureFor);
+  stampSimanBands(pages, settings, measure, stamped, measureFor, (opts && opts.simanStart) || 0);
   for (const page of pages) {
     if (stampTocLayout(page, settings, measure, measureFor)) stamped.toc++;
     if (stampShaarLayout(page, settings, measure, measureFor)) stamped.shaar++;

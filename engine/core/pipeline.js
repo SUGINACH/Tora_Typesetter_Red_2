@@ -460,11 +460,18 @@ function _typesetCore(rawText, settingsIn, env = {}) {
   // הסמן נספר במקור פעם אחת, בדיוק כמו note-ref רגיל (D-30).
   const customFootnoteMarkers = new Map(); // tokenId → סמן (מוצג בגוף, הטקסט במרזב)
   const customEndnoteTokens = new Set();   // tokenIds שזרמו לעמודי ההערות (הסמן מודפס שם)
-  let currentPart = 0;
+  // **עימוד פרק יחיד (עריכה מיידית):** env.chapterContext ממשיך את המונים מהנקודה
+  // שבה הפרק מתחיל בספר השלם. בלעדיו כל הערכים הם ערכי ההתחלה הרגילים.
+  const chapterCtx = (env && env.chapterContext) || null;
+  const chapterStates = []; // מצב המונים לפני כל פתיחת פרק (H0–H2) — נתון פלט בלבד
+  let currentPart = chapterCtx ? (chapterCtx.part || 0) : 0;
   let fwCount = 0;
   const markerStyle = settings['footnote-marker-style'];
   const resetPolicy = settings['footnote-reset-policy'];
-  const nextMarkerNum = makeCounter(resetPolicy); // מדיניות איפוס (D-41)
+  const nextMarkerNum = chapterCtx && chapterCtx.note
+    ? makeCounter(resetPolicy, chapterCtx.note.counter, chapterCtx.note.lastKey)
+    : makeCounter(resetPolicy); // מדיניות איפוס (D-41)
+  if (chapterCtx) for (const [k, v] of (chapterCtx.custom || [])) counters.state.set(k, { ...v });
 
   // **שלב ההעברה — מקטע 1 (גאומטריית עמוד וטורים):** מעקב אחרי הכותרת
   // הפותחת האחרונה — גוף של סעיף H0 (הקדמה) נמדד ומוזרם ברוחב הטור
@@ -474,6 +481,12 @@ function _typesetCore(rawText, settingsIn, env = {}) {
   let lastHeadingLevel = null;
   for (const t of tokens) {
     if (t.type === 'editorial') continue;
+    if (!chapterStates.length || (t.type === 'heading' && t.level <= 2)) {
+      chapterStates.push({
+        tokenId: t.id, level: t.type === 'heading' ? t.level : null, part: currentPart,
+        note: nextMarkerNum.state(), custom: [...counters.state].map(([k, v]) => [k, { ...v }])
+      });
+    }
 
     // **D-40 (P1-5): הוראת כותרת־מחלקה** — לא תוכן, לא גוף; מגדירה את כותרת
     // עמודי ההערות של החלק הנוכחי. בעבר פוענחה כהערת תוכן פיקטיבית.
@@ -1026,6 +1039,13 @@ function _typesetCore(rawText, settingsIn, env = {}) {
         }
       }
     }
+    // הזחת שורה ראשונה: אותו אילוץ רוחב של חלון הפתיחה, על שורה אחת ובלי להוציא מילה.
+    // חל על כל פסקה, גם קצרה (אין סף שורות).
+    if (fwMode === 'indent') {
+      const sz = inH0Section ? h0BodySizePt : settings['body-font-size-pt'];
+      const px = (Number(settings['first-line-indent-em']) || 1) * sz * 96 / 72;
+      winSpec = { widthPx: Math.min(px, colW * 0.5), indent: true };
+    }
     // **D-173 (dh-auto-detect / dh-font / dh-color):** הצמדת שכבת דיבור-המתחיל
     // לטווח [0..dhEnd) לפני המדידה — מדידה = דיו ב-table וב-shaped כאחד.
     let dhInlineSpan = null;
@@ -1442,7 +1462,27 @@ function _typesetCore(rawText, settingsIn, env = {}) {
   }
 
   // ---- folio numbering (D-36: פתיחות אינן מציגות גיליון; S9: נוסחת V1 start-idx+initial) ----
-  const numbers = assignNumbers(pages, settings);
+  let numbers = assignNumbers(pages, settings);
+  // מצב כל פתיחת פרק ← העמוד הראשון שלה (כולל שער משנה שבלע את הכותרת)
+  const chapterPageOf = new Map();
+  for (const pg of pages) {
+    for (const ln of [...(pg.spanning ? pg.spanning.lines : []), ...pg.columns.flat()]) {
+      const tok = ln.tokenId != null ? ln.tokenId : (ln.meta && ln.meta.tokenId);
+      if (tok != null && !chapterPageOf.has(tok)) chapterPageOf.set(tok, pg);
+    }
+    for (const tok of (pg._consumedH1Tokens || [])) if (!chapterPageOf.has(tok)) chapterPageOf.set(tok, pg);
+  }
+  // העמוד הראשון של גוף הפרק — אחרי השער, התוכן והעמודים הריקים שביניהם
+  const bodyFrom = (pg) => {
+    let i = pages.indexOf(pg);
+    while (i >= 0 && i < pages.length - 1 && /^(shaar|toc|blank|custom)/.test(pages[i].type)) i++;
+    return i;
+  };
+  if (chapterCtx && chapterCtx.ordinalBefore != null) {
+    const at = bodyFrom(chapterPageOf.get(tokens[chapterCtx.firstToken || 0].id));
+    const before = at > 0 ? pages.slice(0, at).filter((_, i) => numbers[i].counted).length : 0;
+    numbers = assignNumbers(pages, settings, chapterCtx.ordinalBefore - before);
+  }
   prog('folio', 82, 'מספור עמודים', { totalPages: pages.length });
   pages.forEach((pg, i) => {
     pg.pageNumber = numbers[i].page;
@@ -1481,9 +1521,10 @@ function _typesetCore(rawText, settingsIn, env = {}) {
   // h0/h2 מעדכנים את currentH2 (כמו המורשת — h3 אינו משנה את המרכז), h1 מעדכן
   // את currentH1 בלבד. עמודי TOC — מרכזם כותרת התוכן (S77 במורשת).
   const stripSimanPrefix = (t) => String(t || '').replace(/^סימן\s+[א-ת]+[:\-–—\s]*/i, '').trim();
-  let runningH1 = '', runningH2 = '';
+  let runningH1 = (chapterCtx && chapterCtx.h1) || '', runningH2 = (chapterCtx && chapterCtx.h2) || '';
   pages.forEach((pg, i) => {
     let h1 = '', h2 = '';
+    pg._runBefore = { h1: runningH1, h2: runningH2 };
     pg._metadata = metadata; // S8: תיבות שער ראשי קוראות שם ספר/נושא (REQ-ORN-05)
     if (pg.type === 'toc-general' || pg.type === 'toc-detail') {
       // **S77 (כמו המורשת):** עמוד תוכן-עניינים — מרכזו הענייני = כותרת התוכן
@@ -1994,7 +2035,16 @@ function _typesetCore(rawText, settingsIn, env = {}) {
   // ההחלטות (הצבות, איזונים, פיוס הערות, עיטורים ומספור) ולפני בניית
   // ה-PageModel: ה-materialization צורך חותמות ואינו מודד (מונה הנפילות 0).
   const { stampStructuralGeometry } = require('../layout/structural-stamps');
-  const structuralStamps = stampStructuralGeometry(pages, settings, api, { measureFor });
+  const structuralStamps = stampStructuralGeometry(pages, settings, api, { measureFor, simanStart: (chapterCtx && chapterCtx.siman) || 0 });
+  for (const st of chapterStates) {
+    const pg = chapterPageOf.get(st.tokenId);
+    if (!pg) continue;
+    const at = pages.indexOf(pg);
+    st.page = at;
+    st.ordinalBefore = (chapterCtx ? 0 : pages.slice(0, bodyFrom(pg)).filter((_, i) => numbers[i].counted).length);
+    st.siman = pg._simanBefore || 0;
+    st.h1 = pg._runBefore.h1; st.h2 = pg._runBefore.h2;
+  }
   eventLog.emit('page-model', 'structural-stamps', { ...structuralStamps.stamped, pages: structuralStamps.pagesStamped });
 
   // **D-144 (B-06 RSS):** שחרור מערכי ביניים שכבר סיימו את תפקידם לפני בניית PageModel.
@@ -2105,6 +2155,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
     modelSha,
     modelHash,
     plannedLayoutHash: planned.hash,
+    chapterStates,                  // עימוד פרק יחיד: מצב המונים בכל פתיחת פרק
     geometryNeutralVerified,
     ornaments: ornamentPass,
     retreat: planned.retreat,

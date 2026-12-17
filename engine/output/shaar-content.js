@@ -134,7 +134,7 @@ function buildShaarBlocks(page, settings, metadata) {
     if (!imudProf) {
       B.push({ cls: 'shaar-crown', text: '', sizePt: 0, graphic: 'crown-main' });
     }
-    B.push({ cls: 'book-description', text: desc, sizePt: num(settings['shaar-desc-size-pt']), ...(imudProf ? { yTop: PT(410.3) } : {}) });
+    B.push({ cls: 'book-description', text: desc, sizePt: num(settings['shaar-desc-size-pt']), ...(imudProf ? { yTop: PT(410.3), followGap: 44 } : {}) }); // 44 = מקום לעיטור שמעל התיאור
     // **Iteration-003 (parity משקל):** שורת פרטי-המהדורא בייחוס ב-David Libre
     // רגיל (נמדד: ToraEx4="David Libre Regular", 11.5pt) — לא מודגש.
     B.push({ cls: 'book-sections-summary', text: sections, sizePt: num(settings['shaar-sections-size-pt']), bold: !imudProf, ...(imudProf ? { yTop: PT(558.0) } : {}) });

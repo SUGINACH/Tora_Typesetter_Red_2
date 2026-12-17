@@ -79,6 +79,7 @@ function layoutSequence(sequence, opts = {}) {
   // **Iteration-003 (מילת-חלון):** חד-פעמי לכל הרצף — מקטע הזרימה הראשון
   // בלבד; windowMark נצבר לסימון השורות לאחר ההרכבה.
   let windowDone = false;
+  let indentSeg = false;
   let windowMark = null;
   let windowPreLines = 0; // כמות שורות החלון שהורכבו מראש (גרידי)
   let windowViaWrapSeg = false; // C-06: שורות החלון נשברות באילוץ windowWrap במקטע הנוכחי
@@ -142,7 +143,7 @@ function layoutSequence(sequence, opts = {}) {
     // אילוץ החלון (החלון בשורות 0–1 של אותו מקטע היה סותר לגיאומטריית ה-band;
     // שילוב שניהם — מחוץ ל-v1, מגבלה מתועדת).
     const hasBandFloat = ex.floats.some((fl) => fl && fl.side === 'band');
-    if (opts.window && !windowDone && !hasBandFloat && ex.kept.length && ex.kept[0].role === 'box') {
+    if (opts.window && !opts.window.indent && !windowDone && !hasBandFloat && ex.kept.length && ex.kept[0].role === 'box') {
       const targetWords = Math.min(2, Math.max(1, Number(opts.window.count) || 1));
       const winTexts = [];
       let scan = 0;
@@ -209,7 +210,15 @@ function layoutSequence(sequence, opts = {}) {
     const floatWrap = wrapConstraintOf(ex.floats, maxWidthPx, opts);
     // **Iteration-003:** אילוץ החלון חל רק כששורות החלון לא הורכבו כבר
     // בגרידי (windowPreLines) — השארית נשברת ברוחב מלא.
-    const windowWrap = opts.window && !windowPreLines ? {
+    const indent = !!(opts.window && opts.window.indent);
+    if (indent && !windowDone && !hasBandFloat) {
+      windowDone = true;
+      windowMark = { words: null, widthPx: opts.window.widthPx };
+      indentSeg = true; // ההזחה חלה על השורה הראשונה של הפסקה בלבד
+    } else indentSeg = false;
+    const windowWrap = indent ? (indentSeg ? {
+      widthAt: (li) => (li < 1 ? Math.max(40, maxWidthPx - opts.window.widthPx) : maxWidthPx)
+    } : null) : opts.window && !windowPreLines ? {
       widthAt: (li) => (li < 2 ? Math.max(40, maxWidthPx - opts.window.widthPx) : maxWidthPx)
     } : null;
     // שורות החלון שנשברו כאן (C-06) — רק במקטע הראשון של הפסקה
@@ -316,8 +325,8 @@ const res = breakItemSequence(ex.kept, maxWidthPx, {
     // אך הוצגה מיושבת לרוחב מלא — רווחים של ~20pt (נמדד p43/p46) במקום
     // ~5pt, והרכב מילים צר מהייחוס.
     if (windowMark) {
-      if (i < 2) { lines[i].window = true; lines[i].windowW = windowMark.widthPx; }
-      if (i === 0) lines[i].windowWords = windowMark.words;
+      if (i < (windowMark.words ? 2 : 1)) { lines[i].window = true; lines[i].windowW = windowMark.widthPx; }
+      if (i === 0 && windowMark.words) lines[i].windowWords = windowMark.words;
     }
     if (sequence.semantic && sequence.semantic.kind === 'heading3') {
       lines[i].semantic = {

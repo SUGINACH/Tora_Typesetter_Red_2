@@ -14,7 +14,8 @@ const i18n = require('./i18n'); // **D-193:** תרגום ממשק
  * ב-Worker (מדידת font-metrics) + הבתים נשמרים לייצוא PDF.
  */
 
-const { registerAssets } = require('../../engine/decoration/asset-registry');
+const { svgDataUri, registerAssets } = require('../../engine/decoration/asset-registry');
+const { familyRenders } = require('./visual-select');
 const { importImudSettings } = require('../../engine/core/legacy-settings-map');
 const { getSettingDefs } = require('../../engine/core/settings-registry');
 
@@ -258,6 +259,35 @@ function createImudLibrary(engine) {
     return `imud:${collection}:${id}`;
   }
 
+  /** תמונת עיצוב לרשימת הבחירה (בלי לרשום אותו). תמונה ב-img — קוד בתוך ה-SVG אינו רץ. */
+  async function designImage(collection, id) {
+    await loadFullCollection(collection);
+    const item = designs.get(collection).raw.get(id);
+    return item && item.svg ? svgDataUri(item.svg) : null;
+  }
+
+  // גופן לרשימת הבחירה: נטען בשם פנימי, כדי שעצם הצפייה ברשימה לא תשנה את הציור בתצוגה
+  const previewFaces = new Map(); // family → Promise<string|null>
+  let previewQueue = Promise.resolve();
+  function previewFont(family) {
+    if (previewFaces.has(family)) return previewFaces.get(family);
+    const p = previewQueue.then(async () => {
+      if (familyRenders(document, family)) return family; // מותקן במחשב או כבר נטען
+      const file = fontCatalog.byFamily.get(family);
+      if (!file) return null;
+      try {
+        const alias = `imud-preview-${previewFaces.size}`;
+        const face = new FontFace(alias, `url("${BASE}/fonts/${encodeURIComponent(file)}")`);
+        await face.load();
+        document.fonts.add(face);
+        return alias;
+      } catch (e) { return null; }
+    });
+    previewQueue = p.then(() => {}, () => {}); // אחד אחרי השני — גלילה מהירה אינה פותחת מאות טעינות
+    previewFaces.set(family, p);
+    return p;
+  }
+
   /** **03.11(ד):** פתרון ערך גופן (משפחה בודדת או מחסנית "'A', 'B', serif")
    * למשפחה הראשונה הקיימת בקטלוג — בדיוק כפי שהדפדפן היה נופל במחסנית.
    * @returns {string|null} שם משפחה מהקטלוג, או null אם אף אחת אינה זמינה. */
@@ -494,7 +524,8 @@ function createImudLibrary(engine) {
     return fontCatalog.loaded ? new Set(fontCatalog.byFamily.keys()) : null;
   }
 
-  return { loadFontCatalog, loadFont, loadDefaultExportFont, listDesigns, ensureDesign, ensureThemeSet, loadLegacyDefaults, loadBootFonts, loadHeadingFont, exportFontCss, resolveFamily, loadFontStack, catalogFamilies, listSettingSets, loadSettingSet, fontStatus, catalogEntries, shapedFontProvider };
+  return {
+    designImage, previewFont, loadFontCatalog, loadFont, loadDefaultExportFont, listDesigns, ensureDesign, ensureThemeSet, loadLegacyDefaults, loadBootFonts, loadHeadingFont, exportFontCss, resolveFamily, loadFontStack, catalogFamilies, listSettingSets, loadSettingSet, fontStatus, catalogEntries, shapedFontProvider };
 }
 
 module.exports = { createImudLibrary, DESIGN_FILES };

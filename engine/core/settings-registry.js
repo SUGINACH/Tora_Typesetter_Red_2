@@ -103,7 +103,8 @@ const registry = [
   // **D-08 (F-4, R-01):** משפחת גופן לטקסט בסוגריים — ריק = גופן הגוף (כמו היום). נפתרת
   // לפני המדידה (D-119) ומפוצלת לריצות (withParenFamily); רציפה בין שורות ועמודים.
   K('paren-font', 'font', '', P.TYPO, 'sel-paren-font', ['line/pipeline-bridge', 'core/pipeline'], 'fx:paren-font', { note: 'D-08 (F-4): ריק = גופן הגוף, כמו היום; מילה שנוגעת בסוגריים (כמו סקאלת הסוגריים) נמדדת ומצוירת במשפחה זו; סימון גופן בתוך הטקסט גובר' }),
-  K('first-word-mode', 'enum', 'drop', P.TYPO, 'sel-first-word-mode', ['typography/dropword'], 'fx:fw-mode', { enum: ['drop', 'inline', 'bold', 'none'] }),
+  K('first-word-mode', 'enum', 'drop', P.TYPO, 'sel-first-word-mode', ['typography/dropword'], 'fx:fw-mode', { enum: ['drop', 'inline', 'bold', 'indent', 'none'] }),
+  K('first-line-indent-em', 'number', 1, P.TYPO, 'rng-first-line-indent', ['core/pipeline'], 'fx:first-line-indent', { min: 0.5, max: 6, step: 0.25, note: 'עומק הכניסה של השורה הראשונה (first-word-mode=indent), ביחס לגודל גוף הטקסט' }),
   K('first-word-length', 'number', 1, P.TYPO, 'sel-first-word-len', ['typography/dropword'], 'fx:fw-len', { enum: [1, 2] }),
   K('first-word-threshold-lines', 'number', 4, P.TYPO, 'rng-fw-threshold', ['typography/dropword', 'core/pipeline'], 'fx:fw-threshold', { min: 2, max: 8, step: 1, note: 'D-160: חלון מילה ראשונה רק לפסקה של לפחות מספר זה של שורות (נספר בלי החלון); ברירת מחדל 4 — פסקאות של 2–3 שורות בלי חלון' }),
   K('first-word-align-cap-top', 'bool', true, P.TYPO, 'chk-fw-cap-align', ['typography/dropword'], 'fx:fw-cap', { note: 'REQ-LB-05: קצה עליון לקו בסיס גוף — לא baseline' }),

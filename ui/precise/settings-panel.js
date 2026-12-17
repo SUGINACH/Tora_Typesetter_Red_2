@@ -17,6 +17,7 @@ const { createUiIcon } = require('./appearance-manager');
 // **D-192 (04.12 — בקשת משתמש):** רישום הסברי-העזרה (what/body דו-לשוני +
 // פירוט אפשרויות enum) — נוצר ע"י tools/gen-ui-help.js מהרישום.
 const { HELP, OPT_HELP } = require('./help-registry');
+const { attachVisualSelect, enumPreview, hasEnumPreview, enumLabel } = require('./visual-select');
 
 /** **S6.2:** בוררי העיצובים החיים (מיוזרשים ב-refreshValues — כך הבחירה
  * הפעילה אחרי אתחול/טעינת ערכה מוצגת בבוררים גם כשנבנו מוקדם יותר). */
@@ -139,7 +140,7 @@ function attachFieldHelp(doc, row, b, getValue) {
 }
 
 /** בניית בקרה אחת לפי סוג ההגדרה. מחזיר את אלמנט הבקרה (בלי שורת התווית). */
-function buildControl(doc, b, value, onChange) {
+function buildControl(doc, b, value, onChange, previewFont) {
   let el;
   if (b.type === 'bool') {
     el = doc.createElement('input');
@@ -151,11 +152,12 @@ function buildControl(doc, b, value, onChange) {
     for (const opt of (b.enum || [])) {
       const o = doc.createElement('option');
       o.setAttribute('value', String(opt));
-      o.textContent = String(opt);
+      o.textContent = enumLabel(b.id, String(opt));
       el.appendChild(o);
     }
     el.value = String(value);
     el.addEventListener('change', () => onChange(el.value));
+    if (hasEnumPreview(b)) attachVisualSelect(doc, el, { kind: 'graphic', image: (v) => enumPreview(b.id, v) });
   } else if (b.type === 'number') {
     el = doc.createElement('input');
     el.setAttribute('type', 'number');
@@ -203,6 +205,7 @@ function buildControl(doc, b, value, onChange) {
     }
     el.value = String(value);
     el.addEventListener('change', () => onChange(el.value));
+    if (previewFont) attachVisualSelect(doc, el, { kind: 'font', search: true, fontFace: previewFont });
   } else { // string / asset / ornament
     el = doc.createElement('input');
     el.setAttribute('type', 'text');
@@ -462,7 +465,7 @@ function buildSettingsTab(doc, opts) {
         // **D-193:** התווית מתורגמת בזמן רינדור — הרישום בעברית הוא המפתח
         lbl.textContent = i18n.t(b.labelHe);
         lbl.setAttribute('for', `ctl-${b.control}`);
-        const ctl = buildControl(doc, b, value, (v) => opts.onSettingChanged(b.id, v));
+        const ctl = buildControl(doc, b, value, (v) => opts.onSettingChanged(b.id, v), opts.previewFont);
         ctl.setAttribute('id', `ctl-${b.control}`);
         const reset = doc.createElement('button');
         reset.type = 'button';
@@ -761,7 +764,7 @@ function buildSettingsTab(doc, opts) {
       if (!b || b.type !== 'font') continue;
       const old = fr.row.querySelector('.ctl');
       if (!old) continue;
-      const fresh = buildControl(doc, b, settings[fr.id], (v) => opts.onSettingChanged(b.id, v));
+      const fresh = buildControl(doc, b, settings[fr.id], (v) => opts.onSettingChanged(b.id, v), opts.previewFont);
       fresh.setAttribute('id', `ctl-${b.control}`);
       old.parentNode.replaceChild(fresh, old);
     }
@@ -860,6 +863,10 @@ function buildImudPicker(doc, opts) {
         sel.value = '';
         if (opts.onNotice) opts.onNotice('בחירת העיצוב נכשלה: ' + (e && e.message ? e.message : e));
       }
+    });
+    attachVisualSelect(doc, sel, {
+      kind: pick.collection.startsWith('shaar') ? 'page' : 'graphic', search: true,
+      image: (id) => opts.imudLibrary.designImage(pick.collection, id)
     });
     row.appendChild(lbl); row.appendChild(sel);
     wrap.appendChild(row);

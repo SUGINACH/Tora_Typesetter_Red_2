@@ -86,9 +86,9 @@ function markerFor(index1Based, style, opts) {
  *  - section/part: איפוס בכל חלק (H1) — ברירת מחדל לעמודי הערות; shaar-sub ייתמך ב‑S8.
  * מחזיר פונקציית next() שמקבלת הקשר {page, part} ומנפיקה מספור 1‑based.
  */
-function makeCounter(policy, start = 0) {
+function makeCounter(policy, start = 0, startKey = null) {
   let counter = start;
-  let lastKey = null;
+  let lastKey = startKey;
   const scopeKey = (ctx) => {
     switch (policy) {
       case 'page': return `p${ctx && ctx.page != null ? ctx.page : '?'}`;
@@ -97,7 +97,7 @@ function makeCounter(policy, start = 0) {
       default: return 'doc'; // continuous
     }
   };
-  return function next(ctx = {}) {
+  const next = function next(ctx = {}) {
     const key = scopeKey(ctx);
     if (policy === 'page' || policy === 'section' || policy === 'part') {
       if (lastKey !== null && key !== lastKey) counter = 0; // איפוס בהחלפת היקף
@@ -106,6 +106,8 @@ function makeCounter(policy, start = 0) {
     counter++;
     return counter;
   };
+  next.state = () => ({ counter, lastKey }); // עימוד פרק יחיד: המשך המונה מהפרק הקודם
+  return next;
 }
 
 // **S5.2 (תיקון 11):** splitPlaceholder הוסר — קוד מת מלכודתי: פיצול על ':'

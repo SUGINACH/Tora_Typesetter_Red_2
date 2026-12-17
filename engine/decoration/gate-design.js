@@ -21,6 +21,9 @@ const { isImudProfile } = require('../layout/page-templates'); // **C-09 / D-131
 
 const { GEO } = require('../core/imud-geometry');
 
+/** המרווח שמתחת לנושא עד לעיטור, כמו במיקום המכויל של שורת נושא אחת. */
+const GATE_ORNAMENT_GAP = 9.7;
+
 /** עיצוב השערים לעמוד בודד — מחזיר מערך decorations (אפס אם לא רלוונטי).
  * **היקף:** פרופיל IMUD בלבד — חוזה העיטורים של התוכנה המקורית (D-89);
  * בפרופיל DP אין עיצוב שערים ואין כלל כותרת (כפי שננעל בקורפוסים). */
@@ -69,10 +72,18 @@ function planGateDesign(page, settings) {
     dec({ x: 0, y: 898.67, w: 96, h: 1.33, kind: 'frame-h', kindStyle: 'rect:#D1D1D1' });
     dec({ x: 697.33, y: 898.67, w: GEO.PAGE_W - 697.33, h: 1.33, kind: 'frame-h', kindStyle: 'rect:#D1D1D1' });
     // עיטור השער הראשי המובנה (עיגול+כנפיים) מתחת לנושא
-    dec({ x: 306.6, y: 346, w: 180, h: 24, kind: 'shaar-ornament', kindStyle: 'shaar-main-orn' });
+    // העיטור יורד עם הכותרת/הנושא כשהם נשברים לשורות נוספות, גדלים או נגררים
+    const laid = (page.shaarLayout && page.shaarLayout.blocks) || [];
+    const of = (cls) => laid.find((b) => String(b.cls || '').includes(cls));
+    const above = of('book-subtitle') || of('book-title-main');
+    const ornY = Math.max(346, above ? above.yTop + above.h + GATE_ORNAMENT_GAP : 0);
+    dec({ x: 306.6, y: ornY, w: 180, h: 24, kind: 'shaar-ornament', kindStyle: 'shaar-main-orn' });
     // שני כללים אפורים קטנים סביב שורת המהדורה
-    dec({ x: 308.7, y: 734, w: 176, h: 0.93, kind: 'edition-rule', kindStyle: 'rect:#CCCCCC' });
-    dec({ x: 308.7, y: 770, w: 176, h: 0.93, kind: 'edition-rule', kindStyle: 'rect:#CCCCCC' });
+    const ed = of('book-sections-summary');
+    const ruleTop = Math.max(734, ed ? ed.yTop - 10 : 0);
+    const ruleBottom = Math.max(770, ed ? ed.yTop + ed.h + 6 : 0);
+    dec({ x: 308.7, y: ruleTop, w: 176, h: 0.93, kind: 'edition-rule', kindStyle: 'rect:#CCCCCC' });
+    dec({ x: 308.7, y: ruleBottom, w: 176, h: 0.93, kind: 'edition-rule', kindStyle: 'rect:#CCCCCC' });
   } else if (hdrDivider !== 'none' && page.header && page.header.slots
     && (page.header.slots.right || page.header.slots.center || page.header.slots.left)) {
     // כלל הכותרת — צבע לפי hdrDividerColorMap של המקור: gray ⇒ #F0F0F0

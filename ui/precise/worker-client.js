@@ -208,6 +208,15 @@ class WorkerEngineClient {
     return promise;
   }
 
+  /** **עריכה מיידית:** עימוד פרק אחד (chapter-typeset) — עבודת צד, אינה מבטלת עימוד מלא. */
+  requestChapter(req, assets) {
+    this._maybeReplayRegistrations();
+    const ser = assets && typeof assets.serializeForTransport === 'function' ? assets.serializeForTransport() : null;
+    const { jobId, promise } = this._newPendingJob('chapter');
+    this.transport.post({ type: 'typeset-chapter', jobId, req, assets: ser && ser.ok === true ? ser : null });
+    return promise.then((m) => m.result);
+  }
+
   /** **29.11 (השלמת D-121 — §7.4.1):** פתיחת חבילת פרויקט ZIP במנוע ה-Worker
    * (מסמך+הגדרות+הרחבות+ערכה+נכסי תמונה). עבודת צד — כמו registerFont.
    * @param {{bytes:(ArrayBuffer|Uint8Array)}} req

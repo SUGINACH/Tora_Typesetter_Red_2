@@ -99,6 +99,7 @@ function serializeTypesetResult(result) {
     modelSha: result.modelSha || null,
     modelHash: result.modelHash || null,
     plannedLayoutHash: result.plannedLayoutHash,
+    chapterStates: result.chapterStates || null, // עריכה מיידית: מצב המונים בפתיחת כל פרק
     contentHashIn: result.contentHashIn,
     contentPreserved: result.contentPreserved,
     geometryNeutralVerified: result.geometryNeutralVerified,
@@ -145,6 +146,11 @@ function validateRequest(msg) {
         }
       }
     }
+    return true;
+  }
+  if (msg.type === 'typeset-chapter') { // עריכה מיידית — עימוד פרק אחד (עבודת צד)
+    if (typeof msg.jobId !== 'string' || !msg.jobId) throw new Error('protocol: jobId required');
+    if (!msg.req || typeof msg.req.text !== 'string' || !msg.req.settings || !msg.req.state) throw new Error('protocol: chapter request required');
     return true;
   }
   if (msg.type === 'cancel') {

@@ -308,7 +308,18 @@ function createEngineWorkerMain(post, options = {}) {
     if (msg.type === 'import-project-zip') { handleImportProjectZip(msg, post); return; }
     if (msg.type === 'recommendations') { handleRecommendationsRequest(msg, post, getTypographyRuntime, ensureTypographyRuntime, computeRecommendations); return; }
     const jobId = msg.jobId;
+    // **עריכה מיידית:** פרק אחד. אינו נוגע בתוצאה המלאה השמורה לייצוא ולהמלצות.
+    const runChapterJob = () => {
+      try {
+        const { typesetChapter } = require('../../engine/core/chapter-typeset');
+        const r = typesetChapter(msg.req, { assets: _resolverForAssets(msg.assets), typographyRuntime: getTypographyRuntime() }, typeset);
+        post({ type: 'chapter-result', jobId, ok: true, result: r });
+      } catch (e) {
+        post({ type: 'chapter-result', jobId, ok: false, error: (e && e.code) || 'chapter-failed', message: e && e.message ? e.message : String(e) });
+      }
+    };
     const runTypesetJob = () => {
+    if (msg.type === 'typeset-chapter') { runChapterJob(); return; }
     try {
       // **שלב 3 (§3.1-2):** נכסי מסמך שהועברו בפרוטוקול — נבנים ל-AssetResolver בצד ה-Worker
       // (זהות תוכן מאומתת מחדש מהבתים; אין גישה למערכת הקבצים ואין נתיבים מקומיים).
@@ -369,7 +380,8 @@ function createEngineWorkerMain(post, options = {}) {
     // **TYP-SHAPING-01 (Stage C):** shaped דורש runtime — טעינה חד-פעמית לפני הרצה.
     // בלי מטעין (בדיקות/Node in-process) נופלים לבדיקת החוזה בגוף העבודה — שגיאה
     // מפורשת typography-runtime-not-initialized, לא פילבק שקט.
-    if (msg.settings && msg.settings['measure-impl'] === 'shaped' &&
+    const jobSettings = msg.type === 'typeset-chapter' ? msg.req.settings : msg.settings;
+    if (jobSettings && jobSettings['measure-impl'] === 'shaped' &&
         !getTypographyRuntime() && ensureTypographyRuntime) {
       Promise.resolve().then(ensureTypographyRuntime)
         .then(() => {

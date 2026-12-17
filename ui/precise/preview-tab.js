@@ -652,6 +652,37 @@ function buildPreviewTab(doc, opts) {
     }
   }
 
+  /** **עריכה מיידית:** החלפת עמודי פרק בלבד. כשמספר העמודים לא השתנה מוחלפים רק
+   *  העמודים החיים של הפרק; אחרת התצוגה נבנית מחדש ומיקום הגלילה נשמר. */
+  function updatePages(model, changed, countChanged) {
+    if (countChanged || !virtual.pages.length) {
+      const top = root.scrollTop, left = canvas.scrollLeft;
+      setResult(null, virtual.settings, { keepView: true, pageModel: model });
+      root.scrollTop = top; canvas.scrollLeft = left;
+      if (virtual.on) onVirtualScroll();
+      return;
+    }
+    virtual.pages = model.pages;
+    virtual.tocLinks = (model.document && model.document.tocLinks) || [];
+    rebuildFolioIndex();
+    for (const i of changed) {
+      const old = pageEls.get(i);
+      if (!old) continue;
+      const el = buildPageEl(model.pages[i]);
+      domInsertBefore(old.parentNode, old, el);
+      domRemove(old.parentNode, old);
+      pageEls.set(i, el);
+    }
+  }
+
+  /** העמוד נראה (גם חלקית) בחלון התצוגה? */
+  function isPageVisible(i) {
+    const el = pageEls.get(i);
+    if (!el || !el.getBoundingClientRect) return false;
+    const a = el.getBoundingClientRect(), b = root.getBoundingClientRect();
+    return a.bottom > b.top + 40 && a.top < b.bottom - 40 && a.right > b.left && a.left < b.right;
+  }
+
   function scrollToPage(pageIndex) {
     lastScrollTarget = pageIndex;
     if (virtual.on) renderWindow(pageIndex - VIRTUAL_WINDOW, pageIndex + VIRTUAL_WINDOW); // D-84: רינדור לפני גלילה
@@ -732,7 +763,7 @@ function buildPreviewTab(doc, opts) {
   }
 
   return {
-    root, setResult, scrollToPage, jumpByHebrew, highlightIssue, clearHighlights, setCaretHighlight,
+    root, setResult, updatePages, isPageVisible, scrollToPage, jumpByHebrew, highlightIssue, clearHighlights, setCaretHighlight,
     setExportBusy, // **S5.2 (3):** נעילת כפתורי הייצוא בזמן ייצוא מרוחק (מנע לחיצה כפולה)
     getZoom: () => zoom, _lastScrollTarget: () => lastScrollTarget,
     // D-84: חשיפה לבדיקות/אבחון של מצב הווירטואליזציה

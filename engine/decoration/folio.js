@@ -138,11 +138,11 @@ function tocPageLabel(value, settings) {
  * (count-toc-pages) וגם show-numbering שלהם דלוק (Orange eb21383 wiring).
  * @param {Array} pages - [{type, template:{counts}, chapterOpening}]
  */
-function assignNumbers(pages, settings) {
+function assignNumbers(pages, settings, ordinalStart = 0) {
   const startIdx = Math.max(1, Math.round(settings['page-num-start-idx'] || 1));
   const initialValue = Math.round(settings['page-num-initial-value'] || 1);
   const posNone = settings['page-num-position'] === 'none';
-  let ordinal = 0;
+  let ordinal = ordinalStart;
   return pages.map(p => {
     const tpl = p.template;
     let counted = !!tpl.counts;

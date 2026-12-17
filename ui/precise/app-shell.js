@@ -37,7 +37,7 @@ const { SPEC_BOUNDS } = require('../../engine/layout/balancing');
 const { HEADER_PRESET_SOURCES } = require('../../engine/decoration/headers-builder');
 // **D-05 (U-9):** גופנים מקומיים — קבצים/מערכת ← IndexedDB ← רישום דו-צדדי; ללא רשת.
 const { createLocalFonts } = require('./local-fonts');
-const { buildCaretMap } = require('./caret-map');
+const { createLiveChapters } = require('./live-chapter');
 // **D-121 (הכרעות #4+#5 — תמונות מסמך):** נכסי התמונות שהוסיף המשתמש
 // חיים בתהליך הראשי (מקור בתים אחד) ומועברים לעימוד/ייצוא דרך ה-resolver
 // הקנוני (transport מאומת זהות-תוכן; זהה נכס = אותו assetId במודל וב-PDF).
@@ -317,7 +317,6 @@ function createApp(doc, opts = {}) {
   }
   let userOpenedProject = false; // **D-176 (BOOT-RACE-01)**
   let pendingResetView = true;   // **D-184 (E-07-ZOOM-RESET):** איפוס זום/גלילה רק במסמך חדש באמת
-  let caretMapObj = null;
   let lightDirty = false, heavyDirty = false;
   let typesetGen = 0; // **S5.2 (5):** דור עימוד — מונה תוצאות שהושלמו; חוזה: st.gen (אודיט חי בוחן שינוי)
   let lightTimer = null;
@@ -434,7 +433,7 @@ function createApp(doc, opts = {}) {
   // **ענף preview:** הצ'יפ מוצג מיד בעליה —   }
 
   const editor = buildEditorTab(doc, {
-    onTextChange: (t) => { text = t; markHeavyDirty('טקסט השתנה'); },
+    onTextChange: (t) => { text = t; markHeavyDirty('טקסט השתנה'); live.onEdit(t); },
     onDocumentAction: (action, payload) => onDocumentAction(action, payload),
     onImportTxt: () => opts.onRequestTxtImport && opts.onRequestTxtImport(),
     onImportDocx: () => opts.onRequestDocxImport && opts.onRequestDocxImport(),
@@ -453,6 +452,42 @@ function createApp(doc, opts = {}) {
     // בחירת הקובץ ב-boot (F-06), הפענוח ב-Worker וההחלה — openProjectZipFile.
     onImportProject: () => opts.onRequestProjectImport && opts.onRequestProjectImport()
     // **D-190:** getTypeHints (D-188) הוסר — המרקרים הצבעוניים בוטלו עם D-188.
+  });
+
+  // ================= עריכה מיידית של פרק ומפרידי העמודים בעורך =================
+  // הפרק שנערך מתעמד לבדו ב-Worker ומוחלף בתצוגה. המסמך נשאר «ממתין לעימוד»:
+  // מספרי העמודים ותוכן העניינים מתעדכנים רק ב-⚡, והייצוא חסום עד אז.
+  const live = createLiveChapters({
+    requestChapter: (req) => engine.requestChapter(req, docAssetResolver),
+    onPages: (model, changed, delta) => {
+      pageModelObj = model;
+      preview.updatePages(model, changed, delta !== 0);
+      const at = live.caretToPage(editor.textarea.selectionStart || 0);
+      if (at != null) {
+        // העריכה נראית מיד: אם אף עמוד של הפרק אינו על המסך, התצוגה עוברת לעמוד של הסמן
+        if (!changed.some((i) => preview.isPageVisible(i))) preview.scrollToPage(at);
+        preview.setCaretHighlight(at);
+      }
+      status.setPages(model.pages.length);
+    },
+    onMarks: (segments, changed, moving) => {
+      const pages = canonicalPages();
+      for (const seg of segments) {
+        for (const m of seg.marks) {
+          const p = pages[m.pageIndex] || {};
+          m.label = String(p.folioDisplay || p.pageNumber || m.pageIndex + 1);
+        }
+      }
+      editor.setPageMarks(segments, changed, moving);
+    },
+    onNotice: (kind, info) => {
+      if (kind === 'done') return;
+      status.setNotice(kind === 'pages'
+        ? i18n.tF('הפרק עודכן, ומספר העמודים בו השתנה ב-{n}. מספרי העמודים ותוכן העניינים יתוקנו בעימוד מחדש (⚡).', { n: info > 0 ? `+${info}` : String(info) })
+        : kind === 'structure' ? i18n.t('הכותרות או פרטי הספר השתנו. התצוגה תתעדכן בעימוד מחדש (⚡).')
+          : kind === 'many' ? i18n.t('השתנו פרקים רבים. התצוגה תתעדכן בעימוד מחדש (⚡).')
+            : i18n.tF('הפרק עוד לא התעדכן בתצוגה: {err}', { err: info && info.message ? info.message : String(info) }));
+    }
   });
 
   const settingsPanel = buildSettingsTab(doc, {
@@ -474,6 +509,7 @@ function createApp(doc, opts = {}) {
     onOpenImports: () => opts.onOpenImports && opts.onOpenImports(),
     // **03.11 (EXT-14):** ספריית IMUD — בוררי עיצובים + ברירות המקור + הודעות
     imudLibrary: opts.imudLibrary || null,
+    previewFont: opts.imudLibrary && opts.imudLibrary.previewFont, // דוגמת הגופן ברשימות הבחירה
     onNotice: (msg) => status.setNotice(msg),
     onApplyLegacyDefaults: (imported) => applyLegacyDefaults(imported, { source: 'panel' })
   });
@@ -684,6 +720,7 @@ function createApp(doc, opts = {}) {
       text = next;
       editor.setText(next);
       markHeavyDirty('הטקסט תוקן בהגהה'); // F-06: אין עימוד אוטומטי
+      live.onEdit(next);
       status.setNotice(message);
     }
   });
@@ -927,6 +964,7 @@ function createApp(doc, opts = {}) {
     cancelRecommendations({ userInitiated: false });
     if (lightTimer != null) { clearTimeout(lightTimer); lightTimer = null; }
     lightDirty = false; heavyDirty = false;
+    live.pause();
     status.setPending({ light: false, heavy: false });
     status.setEngineState('working', { label: 'מתחיל עימוד…' });
     // **Iteration-006 (RC-M1 — שער גופני-ההגדרות לפני העימוד):** המדידה
@@ -945,6 +983,7 @@ function createApp(doc, opts = {}) {
       new Promise((resolve) => setTimeout(resolve, 12000))
     ]).then(() => {
       const started = perf.now();
+      const input = { text, settings: { ...settings } };
       const req = engine.requestTypeset({
         text, settings,
         // **D-121 (הכרעה #4):** נכסי התמונות של המסמך — אותם בתים שהתצוגה
@@ -980,7 +1019,7 @@ function createApp(doc, opts = {}) {
       }
       typesetGen++; // **S5.2 (5):** +1 על כל עימוד שהושלם (בדיוק במקום ההשמה ל-result) — ביטול/החלפה אינם נספרים
       resetModelDiagnostics(); // **T1.2:** מונה אבחוני ההקרנה מתחיל עימוד חדש נקי
-      applyResultToViews();
+      applyResultToViews(input);
       status.setEngineState('idle');
       // **9c.3:** מספר העמודים בסטטוס מהמקור הקנוני — ה-PageModel במאוחד
       // (applyResultToViews כבר קרא ל-setPages מאותו מקור); כאן לצורך סדר
@@ -1063,10 +1102,10 @@ function createApp(doc, opts = {}) {
       try { docAssetBytes.clear(); docAssetResolver = new AssetResolver(); } catch (e) { /* best-effort */ }
       result = null;
       pageModelObj = null; // **פרוסה 2:** ניקוי המודל עם המסמך (engineProfile קבוע — המנוע היחיד הוא המאוחד)
-      caretMapObj = null;
+      live.clear();
       preview.setResult({ pages: [], report: { findings: [], counts: {} }, trace: { events: [] }, tokens: [], droppedEvents: 0 }, settings);
       testing.setResult({ pages: [], report: { findings: [], counts: {} }, trace: { events: [] }, tokens: [], droppedEvents: 0 });
-      editor.setPageBreaks([]);
+      editor.setPageMarks([]);
       status.setPages(0);
       status.setPending({ light: false, heavy: false });
       status.setEngineState('idle');
@@ -1078,7 +1117,11 @@ function createApp(doc, opts = {}) {
       if (action === 'open' || action === 'import-txt') pendingResetView = true;
       text = String(payload != null ? payload : '');
       // insert-text (D-121): הטקסט כבר הוזרק לעורך במקום הסמן — רק סנכרון.
-      if (action !== 'insert-text') editor.setText(text);
+      if (action !== 'insert-text') {
+        editor.setText(text);
+        live.clear(); // מסמך אחר: המפרידים הקודמים אינם שייכים לו
+        editor.setPageMarks([]);
+      }
       onExplicitRetypeset(); // פעולת מסמך מפורשת — נתיב מיידי (progress מוצג)
     }
   }
@@ -1684,12 +1727,8 @@ function createApp(doc, opts = {}) {
     return result ? result.pages : [];
   }
 
-  function applyResultToViews() {
-    // **9c.3:** מפת הסמן נבנית מהמקור הקנוני לפי הפרופיל — העמודים מה-PageModel
-    // במאוחד (sourceTokenId בכל שורה), מעמודי התוצאה במורשת. הטוקנים הם מידע
-    // זהות מקור (DocumentModel) — לא גיאומטריה; אין עימוד ואין מדידה כאן.
+  function applyResultToViews(input) {
     const pages = canonicalPages();
-    caretMapObj = buildCaretMap(text, result.tokens, pages);
     // **פרוסה 3 (§2.1–§2.3) + D-184 (E-07-ZOOM-RESET):** התצוגה מחוברת ל-PageModel;
     // שמירת זום ועוגן גלילה בעימוד חוזר (⚡) של אותו מסמך — איפוס ל-100% רק במסמך חדש באמת.
     const keepView = !pendingResetView;
@@ -1697,24 +1736,10 @@ function createApp(doc, opts = {}) {
     preview.setResult(result, settings, { keepView, pageModel: pageModelObj, profile: engineProfile });
     testing.setResult(result, { pageModel: pageModelObj, profile: engineProfile });
     scheduleBackgroundRecommendations(); // **B-01 (D-134):** תצוגה מיידית + חישוב ברקע/ידני בלי לחסום עימוד
-    // מפת שבירות עמודים לעורך (⏎ — תצוגה בלבד, F-01) — מהמקור הקנוני (9c.3)
-    // **D-190 (04.12 — בקשת משתמש):** המספור הסופי (label/kindLabel — D-188)
-    // בוטל במלואו; העורך חזר לתגי ⏎ הקטנים (AC-X7) ולמספור הפיזי שלפני D-188.
-    const breaks = [];
-    for (const pg of pages) {
-      if (pg.index === 0) continue;
-      const toks = caretMapObj.tokensByPage.get(pg.index) || [];
-      const tokId = toks[0];
-      const tok = tokId ? result.tokens.find(t => t.id === tokId) : null;
-      breaks.push({
-        pageIndex: pg.index,
-        firstWord: tok ? String(tok.raw || '').split(/\s+/)[0] || '' : '',
-        // **T8.6 (AC-X7, 30.11):** מיקום ה-caret של פתיחת העמוד — מזין את
-        // שכבת-העל המוטמעת של העורך (תגי ⏎ בתוך הטקסט, תצוגה בלבד; F-01).
-        caret: caretMapObj && caretMapObj.pageToCaret ? caretMapObj.pageToCaret(pg.index) : null
-      });
-    }
-    editor.setPageBreaks(breaks);
+    // מפרידי העמודים בעורך, לפי הטקסט שנשלח לעימוד (ייתכן שהוקלד עוד בינתיים)
+    const src = input || { text, settings };
+    live.setFull(src.text, result, pageModelObj, src.settings);
+    if (text !== src.text) live.onEdit(text);
     status.setPages(pages.length);
     status.setPending({ light: lightDirty, heavy: heavyDirty });
   }
@@ -1723,15 +1748,13 @@ function createApp(doc, opts = {}) {
 
   /** כיוון א׳: סמן בעורך ⇒ הדגשת עמוד בתצוגה. */
   function onCaretMove(charIndex) {
-    if (!caretMapObj) return;
-    const page = caretMapObj.caretToPage(charIndex);
+    const page = live.caretToPage(charIndex);
     if (page != null) preview.setCaretHighlight(page);
   }
 
   /** כיוון ב׳: לחיצה על עמוד / שורת TOC ⇒ מיקום הסמן בעורך. */
   function onActivatePage(pageIndex) {
-    if (!caretMapObj) return;
-    const caret = caretMapObj.pageToCaret(pageIndex);
+    const caret = live.pageToCaret(pageIndex);
     if (caret != null) editor.setCaret(caret);
   }
 
@@ -1739,8 +1762,8 @@ function createApp(doc, opts = {}) {
   function activateFinding(f) {
     switchTab('preview');
     preview.highlightIssue(f); // כולל scrollToPage
-    if (f && f.page != null && caretMapObj) {
-      const caret = caretMapObj.pageToCaret(Number(f.page));
+    if (f && f.page != null) {
+      const caret = live.pageToCaret(Number(f.page));
       if (caret != null) editor.setCaret(caret);
     }
   }

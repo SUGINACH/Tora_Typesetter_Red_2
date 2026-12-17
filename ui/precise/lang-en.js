@@ -145,7 +145,7 @@ const EN = {
   'אוורירית + דבוקה': 'Airy + sticky',
   'אופן החלת שינויים (עימוד חי)': 'Change application mode (live typesetting)',
   'אופן הצבת הערות': 'Note placement mode',
-  'אופן מילה ראשונה': 'First word mode',
+  'פתיחת פסקה: מילה ראשונה או הזחה': 'Paragraph opening: first word or indent',
   'אופן פריסת הערות (בלוק/רציף)': 'Notes layout mode (block / continuous)',
   'אופקית': 'Horizontal',
   'אורך מילה ראשונה (מילים)': 'First word length (words)',

@@ -396,12 +396,22 @@ const HELP = {
  },
  "first-word-mode": {
   "he": {
-   "what": "עיצוב המילה הראשונה של כל פסקה.",
-   "body": "«חלון פתיחה» — המילה הראשונה מוגדלת ופורשת בראש הפסקה (סגנון ספרי הוצאה תורניים); «בשורה» — מוגדלת בתוך השורה הראשונה; «הדגשה» — הדגשה בלבד; «ללא» — פסקה רגילה. האורך והסף נשלטים בהגדרות הבאות."
+   "what": "איך נפתחת כל פסקה.",
+   "body": "«חלון פתיחה» — המילה הראשונה מוגדלת ופורשת בראש הפסקה (סגנון ספרי הוצאה תורניים); «בשורה» — מוגדלת בתוך השורה הראשונה; «הדגשה» — הדגשה בלבד; «שורה ראשונה מוזחת» — המילה רגילה והשורה הראשונה נכנסת פנימה; «ללא» — פסקה רגילה. האורך והסף נשלטים בהגדרות הבאות."
   },
   "en": {
    "what": "Styling of the first word of every paragraph.",
-   "body": "“Drop” — the first word is enlarged and spans the paragraph opening (the Torah-publishing style); “Inline” — enlarged within the first line; “Bold” — bolded only; “None” — a regular paragraph. Length and threshold are controlled by the next settings."
+   "body": "“Drop” — the first word is enlarged and spans the paragraph opening (the Torah-publishing style); “Inline” — enlarged within the first line; “Bold” — bolded only; “First-line indent” — plain word, indented first line; “None” — a regular paragraph. Length and threshold are controlled by the next settings."
+  }
+ },
+ "first-line-indent-em": {
+  "he": {
+   "what": "כמה השורה הראשונה נכנסת פנימה, ביחס לגודל האות.",
+   "body": "פועל רק כשאופן פתיחת הפסקה הוא «שורה ראשונה מוזחת». 1 — כניסה ברוחב אות אחת בערך; 2 — כניסה כפולה. חל על כל פסקה, גם קצרה."
+  },
+  "en": {
+   "what": "How far the first line is indented, relative to the type size.",
+   "body": "Applies only when paragraph opening is “First-line indent”. 1 — about one em; 2 — twice that. Applies to every paragraph, short ones included."
   }
  },
  "first-word-length": {
@@ -3531,6 +3541,10 @@ const OPT_HELP = {
   "he": "הדגשה — המילה הראשונה מודגשת בלבד (1–2 מילים, יישור עליון).",
   "en": "Bold — only the first word(s) are bolded (1–2 words, cap-aligned)."
  },
+ "indent": {
+  "he": "שורה ראשונה מוזחת — השורה הראשונה של כל פסקה נכנסת פנימה, ושאר השורות מלאות.",
+  "en": "First-line indent — the first line of every paragraph is indented; the rest run full width."
+ },
  "pyramid": {
   "he": "עיטור מדורג בצורת פירמידה.",
   "en": "A stepped pyramid-shaped ornament."
@@ -3858,6 +3872,7 @@ const EN_LABELS = {
  "first-word-threshold-lines": "Minimum paragraph lines for a window",
  "first-word-align-cap-top": "Align first word cap to body baseline",
  "first-word-size-em": "First word size (em)",
+ "first-line-indent-em": "First-line indent depth (em)",
  "first-word-font": "First word font",
  "first-word-color": "First word color",
  "dh-auto-detect": "Auto-detect the opening quote (dibur hamatchil)",

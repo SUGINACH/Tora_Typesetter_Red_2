@@ -66,7 +66,7 @@ const EN_LABELS = {
   'first-word-length': 'First word length (words)',
   'first-word-threshold-lines': 'Minimum paragraph lines for a window',
   'first-word-align-cap-top': 'Align first word cap to body baseline',
-  'first-word-size-em': 'First word size (em)',
+  'first-word-size-em': 'First word size (em)', 'first-line-indent-em': 'First-line indent depth (em)',
   'first-word-font': 'First word font',
   'first-word-color': 'First word color',
   'dh-auto-detect': 'Auto-detect the opening quote (dibur hamatchil)',
@@ -475,6 +475,7 @@ const OPT_HELP = {
   'drop': { he: 'חלון פתיחה — המילה הראשונה מוגדלת ופורשת בראש הפסקה (כמליונית).', en: 'Drop — the first word is enlarged and spans the paragraph opening.' },
   'inline': { he: 'בשורה — המילה הראשונה מוגדלת בתוך השורה הראשונה.', en: 'Inline — the first word is enlarged within the first line.' },
   'bold': { he: 'הדגשה — המילה הראשונה מודגשת בלבד (1–2 מילים, יישור עליון).', en: 'Bold — only the first word(s) are bolded (1–2 words, cap-aligned).' },
+  'indent': { he: 'שורה ראשונה מוזחת — השורה הראשונה של כל פסקה נכנסת פנימה, ושאר השורות מלאות.', en: 'First-line indent — the first line of every paragraph is indented; the rest run full width.' },
   // siman-orn / chapter-end / h2-orn
   'pyramid': { he: 'עיטור מדורג בצורת פירמידה.', en: 'A stepped pyramid-shaped ornament.' },
   'lance': { he: 'עיטור חנית מוארך.', en: 'An elongated lance ornament.' },
@@ -690,8 +691,8 @@ const ID_HELP = {
     en: { what: 'A dedicated font for parenthesized text; empty — as body.', body: 'Lets you set glosses in parentheses in a different (often lighter) font without touching the main body. Empty — full inheritance from the body font.' }
   },
   'first-word-mode': {
-    he: { what: 'עיצוב המילה הראשונה של כל פסקה.', body: '«חלון פתיחה» — המילה הראשונה מוגדלת ופורשת בראש הפסקה (סגנון ספרי הוצאה תורניים); «בשורה» — מוגדלת בתוך השורה הראשונה; «הדגשה» — הדגשה בלבד; «ללא» — פסקה רגילה. האורך והסף נשלטים בהגדרות הבאות.' },
-    en: { what: 'Styling of the first word of every paragraph.', body: '“Drop” — the first word is enlarged and spans the paragraph opening (the Torah-publishing style); “Inline” — enlarged within the first line; “Bold” — bolded only; “None” — a regular paragraph. Length and threshold are controlled by the next settings.' }
+    he: { what: 'איך נפתחת כל פסקה.', body: '«חלון פתיחה» — המילה הראשונה מוגדלת ופורשת בראש הפסקה (סגנון ספרי הוצאה תורניים); «בשורה» — מוגדלת בתוך השורה הראשונה; «הדגשה» — הדגשה בלבד; «שורה ראשונה מוזחת» — המילה רגילה והשורה הראשונה נכנסת פנימה; «ללא» — פסקה רגילה. האורך והסף נשלטים בהגדרות הבאות.' },
+    en: { what: 'Styling of the first word of every paragraph.', body: '“Drop” — the first word is enlarged and spans the paragraph opening (the Torah-publishing style); “Inline” — enlarged within the first line; “Bold” — bolded only; “First-line indent” — plain word, indented first line; “None” — a regular paragraph. Length and threshold are controlled by the next settings.' }
   },
   'first-word-length': {
     he: { what: 'כמה מילים ייכללו בעיצוב המילה הראשונה.', body: '1 — מילה יחידה (הקלאסי); 2 — שתי המילים הראשונות (מתאים לביטויים קצרים). רלוונטי בעיקר למצבי «בשורה» ו«הדגשה».' },
@@ -700,6 +701,10 @@ const ID_HELP = {
   'first-word-threshold-lines': {
     he: { what: 'סף מזערי של שורות בפסקה כדי שייפתח חלון.', body: 'פסקה קצרה מהסף לא תקבל מילה ראשונה מעוצבת — חלון בפסקה קצרה נראה כבד ומיותר. 4 שורות (ברירת המחדל) — איזון נוח בין יוקרה לרזרבה.' },
     en: { what: 'The minimum paragraph length (in lines) to open a window.', body: 'A paragraph shorter than the threshold gets no styled first word — a window in a short paragraph looks heavy and gratuitous. 4 lines (the default) balances grandeur and restraint.' }
+  },
+  'first-line-indent-em': {
+    he: { what: 'כמה השורה הראשונה נכנסת פנימה, ביחס לגודל האות.', body: 'פועל רק כשאופן פתיחת הפסקה הוא «שורה ראשונה מוזחת». 1 — כניסה ברוחב אות אחת בערך; 2 — כניסה כפולה. חל על כל פסקה, גם קצרה.' },
+    en: { what: 'How far the first line is indented, relative to the type size.', body: 'Applies only when paragraph opening is “First-line indent”. 1 — about one em; 2 — twice that. Applies to every paragraph, short ones included.' }
   },
   'first-word-size-em': {
     he: { what: 'גודל המילה הראשונה ביחידות em (יחס לגוף).', body: '1.5em — הגדלה קלאסית של 50%; ערכים גבוהים משווים לפסקה פתיחה דרמטית (בעיקר במצב «חלון פתיחה»).' },

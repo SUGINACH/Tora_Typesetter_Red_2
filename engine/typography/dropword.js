@@ -14,7 +14,7 @@
  * - first-word-length ∈ {1,2}: נבחרות 1–2 המילים הראשונות מיחידות השורה הראשונה (NBSP unit נספר כיחידה אחת).
  */
 
-const MODES = ['drop', 'inline', 'bold', 'none'];
+const MODES = ['drop', 'inline', 'bold', 'indent', 'none'];
 
 /**
  * @param {{lines:Array<{words:string[]}>}} block - פסקה עם שורות מתוכננות (KP output)
@@ -25,7 +25,7 @@ const MODES = ['drop', 'inline', 'bold', 'none'];
 function applyDropWord(block, settings, api = {}) {
   const mode = String(settings['first-word-mode'] || 'none');
   if (!MODES.includes(mode)) return { applied: false, mode: 'none', words: [], reason: `invalid-mode:${mode}` };
-  if (mode === 'none') return { applied: false, mode, words: [], reason: 'mode-none' };
+  if (mode === 'none' || mode === 'indent') return { applied: false, mode, words: [], reason: `mode-${mode}` }; // indent = הזחת שורה (pipeline), בלי עיצוב מילה
   if (!block || !Array.isArray(block.lines) || block.lines.length === 0) {
     return { applied: false, mode, words: [], reason: 'no-lines' };
   }

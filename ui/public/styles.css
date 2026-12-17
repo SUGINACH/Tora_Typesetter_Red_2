@@ -887,46 +887,49 @@ html[data-ui-mode="light"] { color-scheme: light; }
   border-color: var(--ui-border);
 }
 
+/* טור שוליים לתגי מספרי העמודים — זהה בעורך ובמראה */
+.editor-area,
+.editor-break-mirror { padding-left: 64px; }
 .editor-break-overlay {
   position: absolute;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
-  border-width: 1px;
-  border-style: solid;
-  border-color: transparent;
   border-radius: var(--ui-radius);
 }
-.editor-break-inner { position: absolute; top: 0; left: 0; right: 0; will-change: transform; }
-.editor-break-mirror {
-  border: 0;
-  color: transparent;
-}
-.editor-break-badges { position: absolute; inset: 0; pointer-events: none; }
-
-/* 19. תגי שבירות עמוד ⏎ (subtle / bold) — **D-190 (04.12):** D-188 בוטל במלואו; חזרנו לתגי ⏎ של AC-X7. */
-.brk-badge {
+.editor-break-inner { position: absolute; top: 1px; left: 0; will-change: transform; direction: rtl; }
+.editor-break-mirror { position: absolute; top: 0; left: 0; visibility: hidden; border: 0; }
+.page-sep-group { position: absolute; left: 0; right: 0; height: 0; }
+.page-sep {
   position: absolute;
-  pointer-events: none;
-  z-index: 2;
+  left: 0;
+  right: 0;
+  border-top: 1.5px dashed var(--ui-gold);
+  box-sizing: border-box;
+}
+.page-sep--step { right: auto; border-right: 1.5px dashed var(--ui-gold); }
+.page-sep-tag {
+  position: absolute;
+  left: 6px;
+  min-width: 34px;
+  max-width: 54px;
+  padding: 0 6px;
+  pointer-events: auto;
+  cursor: pointer;
   background: var(--ui-gold-soft);
   color: var(--ui-gold-ink);
   border: 1px solid color-mix(in srgb, var(--ui-gold) 55%, transparent);
-  border-radius: var(--ui-radius-pill);
-  padding: 0 6px;
-  font-size: 0.64rem;
-  font-weight: 600;
-  line-height: 1.5;
-  font-family: var(--ui-font);
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+  font: 600 0.7rem/1.5 var(--ui-font);
+  text-align: center;
   white-space: nowrap;
+  overflow: hidden;
 }
-.app[data-ui-break-badges="bold"] .brk-badge {
-  background: var(--ui-err-bg);
-  color: var(--ui-err);
-  border-color: var(--ui-err);
-  font-weight: 700;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
-}
+.page-sep-tag:hover { background: var(--ui-gold); color: var(--ui-panel, #fff); }
+.app[data-ui-break-badges="bold"] .page-sep { border-top-style: solid; border-top-width: 2px; }
+.app[data-ui-break-badges="bold"] .page-sep--step { border-right-style: solid; border-right-width: 2px; }
+.app[data-ui-break-badges="bold"] .page-sep-tag { font-size: 0.8rem; }
 
 .editor-counters {
   color: var(--ui-ink-dim);
@@ -934,6 +937,7 @@ html[data-ui-mode="light"] { color-scheme: light; }
   font-variant-numeric: tabular-nums;
   margin-top: 4px;
 }
+
 .editor-markers {
   margin-top: var(--ui-space-md);
   background: var(--ui-panel-2);
@@ -2582,3 +2586,56 @@ input.ctl[type="color"] {
 .proof-item__quote mark { background: var(--ui-warn-bg); color: var(--ui-warn); border-bottom: 2px solid currentColor; padding: 0 1px; }
 .proof-item__msg { font-size: 0.82rem; line-height: 1.5; color: var(--ui-ink-2); }
 .proof-item__actions { display: flex; gap: 8px; margin-top: 7px; }
+
+/* רשימת בחירה עם תצוגה מקדימה (visual-select.js) */
+.vsel {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  background: var(--ui-panel, #fff);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+}
+.vsel-search {
+  flex: none;
+  margin: 8px;
+  padding: 6px 10px;
+  font: inherit;
+  color: var(--ui-ink);
+  background: var(--ui-input-bg);
+  border: 1px solid var(--ui-input-border);
+  border-radius: var(--ui-radius);
+}
+.vsel-list { overflow-y: auto; min-height: 0; padding: 4px; outline: none; }
+.vsel-item { cursor: pointer; border-radius: 6px; border: 1px solid transparent; }
+.vsel-item[hidden] { display: none; }
+.vsel-item:hover { background: var(--ui-gold-soft); }
+.vsel-item.is-active { border-color: var(--ui-gold); }
+.vsel-item[aria-selected="true"] { background: var(--ui-gold-soft); }
+.vsel-name { font-size: 0.76rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vsel--font .vsel-item { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 8px; content-visibility: auto; contain-intrinsic-height: 40px; }
+.vsel--font .vsel-name { flex: 1; color: var(--ui-ink-dim); }
+.vsel--font .vsel-pic { flex: none; width: 55%; font-size: 1.35rem; line-height: 38px; white-space: nowrap; overflow: hidden; }
+.vsel--graphic .vsel-list, .vsel--page .vsel-list { display: grid; gap: 6px; align-content: start; }
+.vsel--graphic .vsel-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.vsel--page .vsel-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.vsel--graphic .vsel-item, .vsel--page .vsel-item { padding: 5px; text-align: center; border-color: var(--ui-border); }
+.vsel--graphic .vsel-item.is-active, .vsel--page .vsel-item.is-active { border-color: var(--ui-gold); }
+.vsel--graphic .vsel-pic, .vsel--page .vsel-pic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+.vsel--graphic .vsel-pic { height: 52px; padding: 5px; }
+.vsel--page .vsel-pic { aspect-ratio: 210 / 297; }
+.vsel-pic img { max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; }
+.vsel .vsel-pic--none { font: 0.74rem var(--ui-font); color: #777; white-space: normal; }
+.vsel--font .vsel-pic--none { color: var(--ui-ink-dim); }

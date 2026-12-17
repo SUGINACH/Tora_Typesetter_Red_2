@@ -26,7 +26,7 @@ const L = {
   // **D-118 (הכרעה #1):** גרשיים במספור הגימטריה — גיליון וסמני הערות כאחד
   'gematria-geresh': 'גרשיים במספור גימטריה (גיליון וסמני הערות)',
   'page-num-color': 'צבע מספר העמוד',
-  'body-color': 'צבע גוף הטקסט', 'first-word-color': 'צבע מילה ראשונה',
+  'body-color': 'צבע גוף הטקסט', 'first-word-color': 'צבע מילה ראשונה', 'first-line-indent-em': 'עומק הזחת שורה ראשונה (em)',
   'dh-color': 'צבע דיבור־המתחיל', 'heading-0-body-color': 'צבע גוף ההקדמה',
   'endnote-title-color': 'צבע כותרת עמודי ההערות',
   'f-note-body-color': 'צבע גוף הערת־שוליים', 's-note-body-color': 'צבע גוף הערת־צד',
@@ -41,7 +41,7 @@ const L = {
   'body-line-height': 'גובה שורה (יחס)', 'paren-style-scale': 'סקאלת סוגריים', 'paren-font': 'גופן הטקסט בסוגריים (ריק = גוף)',
   // **D-02 (N-6):** סמן ההערה
   'footnote-marker-superscript': 'סמן הערה בגוף — כתב עילי', 'footnote-marker-body-size-pt': 'גודל סמן ההערה בגוף (pt)', 'footnote-marker-list-size-pt': 'גודל סמן ההערה ברשימה (pt; 0 = כמו גוף ההערה)',
-  'first-word-mode': 'אופן מילה ראשונה', 'first-word-length': 'אורך מילה ראשונה (מילים)',
+  'first-word-mode': 'פתיחת פסקה: מילה ראשונה או הזחה', 'first-word-length': 'אורך מילה ראשונה (מילים)',
   'first-word-font': 'גופן מילה ראשונה',
   'first-word-threshold-lines': 'מספר שורות מזערי לפסקה עם חלון', 'first-word-size-em': 'גודל מילה ראשונה (em)', 'first-word-align-cap-top': 'יישור מילה ראשונה לקו בסיס גוף',
   'dh-auto-detect': 'זיהוי אוטומטי של דיבור־המתחיל', 'dh-font': 'גופן דיבור־המתחיל',
