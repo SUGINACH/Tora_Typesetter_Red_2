@@ -9,8 +9,11 @@ const [, , APP, R2] = process.argv;
   const run = (s) => H.typeset(text, { ...H.settings, ...s }, {}).pageModel.pages.filter((p) => p.shaar);
   const libs = {};
   for (const r of ['main', 'sub', 'back']) {
-    libs[r] = load(`shaar_${r}.json`); registerAssets('shaar-' + r, libs[r]);
+    libs[r] = load(`shaar_${r}.json`);
     assert.deepStrictEqual(load(`shaar_${r}.index.json`), JSON.parse(JSON.stringify(libs[r].map(({ id, name, box }) => ({ id, name, box })))), 'האינדקס אינו תואם לספרייה: ' + r);
+    // סט 40 הוא העיצוב המובנה, כל עוד לא הוגדרה לו תיבה בדף העורך
+    for (const d of libs[r]) if (/^ext_40_/.test(d.id)) delete d.box;
+    registerAssets('shaar-' + r, libs[r]);
     for (const d of libs[r]) {
       assert(d.box || /^ext_40_/.test(d.id), 'שער בלי תיבת טקסט: ' + d.id);
       const { svg } = sanitizeSvg(d.svg);
