@@ -29,6 +29,7 @@ const { buildPreviewTab } = require('./preview-tab');
 const { createShaarBoxEditor } = require('./shaar-box-editor');
 const { buildTestingTab } = require('./testing-tab');
 const { buildProofTab } = require('./proof-tab'); // מצב הגהה
+const BOOK_KEYS = ['_proofAccepted', '_tocSummaries', '_tocSummaryDrafts', '_edition']; // מפתחות ששייכים לספר אחד ולא לעיצוב
 const { buildEditGoal } = require('./edit-goal');
 const { WorkerEngineClient, RESTART_ERROR } = require('./worker-client');
 const { classifyChange, getDebounceMs } = require('./retypeset-policy'); // **D-186:** policyTable ירד — עזרת «מדיניות עדכון» נמחקה מהממשק
@@ -275,6 +276,7 @@ function createApp(doc, opts = {}) {
       pendingResetView = true;
       // הגדרות: מיזוג מלא דרך project-io כבר בוצע ב-Worker; כאן החלה ישירה
       // (settings שהתקבלו כבר merged+migrated — mergeWithDefaults רץ שם)
+      for (const k of BOOK_KEYS) delete settings[k]; // מה שנכתב לספר הקודם אינו עובר לספר שנפתח
       for (const [k, v] of Object.entries(res.settings || {})) settings[k] = v;
       if (res.theme && res.theme['theme-set-id'] != null) settings['theme-set-id'] = res.theme['theme-set-id'];
       settingsPanel.refreshValues();
@@ -760,7 +762,10 @@ function createApp(doc, opts = {}) {
       pageLabel: (i) => { const p = canonicalPages()[i]; return String((p && (p.folioDisplay || p.pageNumber)) || i + 1); },
       onPage: (i) => { onActivatePage(i); preview.scrollToPage(i); },
       getAbbreviations: proofAbbreviations,
-      setAbbreviations: (a) => { settings._proofAbbreviations = JSON.stringify(a); schedulePersistSettings(); }
+      setAbbreviations: (a) => { settings._proofAbbreviations = JSON.stringify(a); schedulePersistSettings(); },
+      getModel: () => pageModelObj,
+      getEdition: () => parseJson(settings._edition, null),
+      setEdition: (s) => { settings._edition = JSON.stringify(s); schedulePersistSettings(); }
     }
   });
   function parseJson(s, fallback) { try { const o = JSON.parse(s || ''); return o && typeof o === 'object' ? o : fallback; } catch (e) { return fallback; } }
@@ -1817,7 +1822,9 @@ function createApp(doc, opts = {}) {
   // ================= תבניות (REQ-UI-07) =================
 
   function saveTemplateJson() {
-    return JSON.stringify({ format: 'tora-typesetter-template', version: 1, settings }, null, 2);
+    const own = { ...settings };
+    for (const k of BOOK_KEYS) delete own[k]; // תבנית היא עיצוב, בלי תוכן של ספר
+    return JSON.stringify({ format: 'tora-typesetter-template', version: 1, settings: own }, null, 2);
   }
 
   function loadTemplateJson(json) {
@@ -1869,7 +1876,7 @@ function createApp(doc, opts = {}) {
         }
       }
     }
-    for (const [k, v] of Object.entries(merged)) settings[k] = v;
+    for (const [k, v] of Object.entries(merged)) if (!BOOK_KEYS.includes(k)) settings[k] = v;
     if (unsupportedUnifiedKeys.length) {
       status.setNotice('התבנית כוללת הגדרות שעדיין אינן נתמכות בפרופיל המאוחד; הן לא הוחלו: ' + unsupportedUnifiedKeys.join(', '));
     }

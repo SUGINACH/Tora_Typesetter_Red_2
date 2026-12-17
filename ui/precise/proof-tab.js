@@ -1,4 +1,4 @@
-// ui/precise/proof-tab.js — לשונית «הגהה»: בדיקות הטקסט, ומתחתיהן הגהת העימוד (proof-layout.js)
+// ui/precise/proof-tab.js — לשונית «הגהה»: הטקסט, העימוד (proof-layout.js), והשוואת מהדורות (proof-edition.js)
 //
 // הלשונית מציגה את ממצאי audit/proof-text על הטקסט שבעורך. היא אינה מפעילה את
 // המנוע: תיקון משנה את הטקסט בלבד, והעימוד נשאר בלחיצה על ⚡ כמו בכל שינוי טקסט.
@@ -7,6 +7,7 @@
 const i18n = require('./i18n');
 const { createUiIcon } = require('./appearance-manager');
 const { buildProofLayout } = require('./proof-layout');
+const { buildProofEdition } = require('./proof-edition');
 const { checkText, applyFixes, PROOF_KINDS } = require('../../audit/proof-text');
 
 const SEV_LABEL = { stop: 'עוצר', severe: 'חמור', medium: 'בינוני', light: 'קל' };
@@ -91,7 +92,12 @@ function buildProofTab(doc, opts) {
     }
   });
   layoutSec.appendChild(layout.root);
-  const modeBtns = [['text', 'טקסט', sec], ['layout', 'עימוד', layoutSec]].map(([id, he, target]) => {
+  const editionSec = el('div', 'testing-section');
+  editionSec.appendChild(el('h3', null, i18n.t('השוואה למהדורה קודמת')));
+  root.appendChild(editionSec);
+  const edition = buildProofEdition(doc, { ...opts.layout, el, button });
+  editionSec.appendChild(edition.root);
+  const modeBtns = [['text', 'טקסט', sec], ['layout', 'עימוד', layoutSec], ['edition', 'מהדורה', editionSec]].map(([id, he, target]) => {
     const b = el('button', 'proof-mode', i18n.t(he));
     b.type = 'button'; b.dataset.action = 'proof-mode-' + id;
     b.addEventListener('click', () => setMode(target));
@@ -101,6 +107,7 @@ function buildProofTab(doc, opts) {
   function setMode(target) {
     for (const [b, t] of modeBtns) { t.hidden = t !== target; b.setAttribute('aria-pressed', String(t === target)); }
     if (target === layoutSec) layout.refresh();
+    if (target === editionSec) edition.refresh();
   }
   setMode(sec);
 
@@ -129,6 +136,7 @@ function buildProofTab(doc, opts) {
     }
     render();
     if (!layoutSec.hidden) layout.refresh();
+    if (!editionSec.hidden) edition.refresh();
   }
 
   function replace(fixes, message) {
@@ -230,7 +238,7 @@ function buildProofTab(doc, opts) {
     return card;
   }
 
-  return { root, refresh, onTypeset: layout.reset, getFindings: () => findings.slice() };
+  return { root, refresh, onTypeset: () => { layout.reset(); if (!editionSec.hidden) edition.refresh(); }, getFindings: () => findings.slice() };
 }
 
 module.exports = { buildProofTab };
