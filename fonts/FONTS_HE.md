@@ -3,8 +3,20 @@
 - סט מינימלי: שמונה גופנים מסומנים «להכין». הם מחליפים את כל הגופנים הקנייניים שבברירת המחדל.
 - ארבעה גופנים כבר חופשיים (רישיון OFL) ואפשר להטמיע אותם היום: Frank Ruhl Libre, David Libre, Noto Serif Hebrew, Assistant. לצד הקובץ מצרפים את נוסח הרישיון.
 - הפרומט מתאר סגנון ומידות. את הצורות עצמן לוקחים מסריקה של דפוס ישן, ולא מהגופן הקיים: קובץ גופן וקווי המתאר שלו מוגנים גם כשהסגנון ישן.
+- לכל גופן שצריך להכין מצורפת סריקה ישנה שאפשר לעקוב אחריה, עם קישור לעמוד המדויק ולקובץ בגודל מלא.
 - המידות נמדדו מקובצי הגופנים שהתוכנה משתמשת בהם כיום. התיאורים נכתבו מהתבוננות בדוגמאות שלהם.
 - פרטי הרישיון נקראו מתוך הקבצים ואינם ייעוץ משפטי. לפני הפצה מסחרית כדאי שמי שמתמצא בזכויות יוצרים יאשר את המקור של כל גופן.
+
+## ממה מותר לעקוב
+
+- בישראל הזכות בגופן נמשכת 70 שנה מהפרסום שלו (סעיף 41א לחוק זכות יוצרים). אות שנדפסה בספר מ-1924 כבר חופשית.
+- כלל לבחירת סריקה נוספת: עותק מודפס עם שנת דפוס שלפני 1955. ספר חדש שנדפס באות ישנה אינו מתאים, כי ייתכן שהוא סודר בגופן דיגיטלי מוגן.
+- עוקבים אחרי התמונה הסרוקה בלבד. קובץ גופן של אותה אות, למשל Frank-Rühl או מרים במחשב, הוא יצירה חדשה ומוגנת.
+- לגופן נותנים שם משלכם. גם כשהצורה חופשית, השם עשוי להיות סימן מסחר.
+- מחוץ לישראל הכללים שונים. לפני מכירה בחו״ל צריך לבדוק לפי המדינה.
+
+- [קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924](https://archive.org/details/nybc210956): 600 נקודות לאינץ׳. פורסם לפני יותר מ-70 שנה, ולכן הזכות באותיות שבו פקעה בישראל. לסריקה עצמה (Yiddish Book Center) לא מצוין רישיון.
+- [הגדת פראג, מהדורת 1590](https://archive.org/details/PragueHaggadah1590): 300 נקודות לאינץ׳, נייר כהה ופגום בשוליים. מסומנת באתר נחלת הכלל (Public Domain Mark). הסריקה של הספרייה הלאומית.
 
 ## כל סוגי הטקסט
 
@@ -52,10 +64,19 @@
 
 היום: Guttman Rashi · קנייני: Shmuel Guttman, 1992–2000 · **להכין**
 
+סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924. [רש״י 10 ו-12 נק׳](https://archive.org/details/nybc210956/page/n55/mode/1up), [רש״י 5 עד 8 נק׳](https://archive.org/details/nybc210956/page/n54/mode/1up)
+
+![הסריקה](samples/scan-rashi.jpg)
+
 ```
 עצב גופן עברי חדש: רש״י לגוף הספר.
 שימוש: גוף הספר (12 נק׳); הקדמה (11.5 נק׳); טקסט בסוגריים (10 נק׳); סימון הערה בתוך הגוף (8 נק׳).
 מקור הצורות: אותיות רש״י של דפוסים ישנים: גמרות, מקראות גדולות ושו״ת. לבחור סריקה של גוף 10–14pt ולא של כותרת.
+
+סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924.
+- רש״י 10 ו-12 נק׳: https://archive.org/download/nybc210956/page/n55.jpg
+- רש״י 5 עד 8 נק׳: https://archive.org/download/nybc210956/page/n54.jpg
+לקחת את 12 נק׳ (מס׳ 82587, ולידו 82588 הכבד יותר). האות ף לא נמצאה בעמוד הזה; לחפש אותה בעמוד הגדלים הקטנים.
 
 הרושם הכללי: אות רש״י זקופה, עגולה וקומפקטית, לקריאה רצופה של מאות עמודים. זו האות הספרדית החצי-רהוטה של דפוס הספרים, ולא כתב יד. השורה נראית כפס אפור אחיד, והאותיות צפופות זו לזו בלי לגעת.
 קווים וניגודיות: האופקיים עבים פי שניים מהאנכיים. הגג הוא קו עבה עם תחתית כמעט ישרה. הרגל הימנית יוצאת ממנו בכתף רחבה ומעוגלת, מתקמרת החוצה, ומתכנסת למטה שמאלה אל סיום דמוי טיפה. הרגל השמאלית דקה, בקו S עדין, ומתחדדת למטה.
@@ -82,6 +103,12 @@ Key letters: alef = a wide het-like body with a diagonal stroke rising to the ri
 Must stay distinct: samekh vs final mem (both round and closed; samekh has a short tail below the baseline on the left); alef vs het; tsadi vs kaf; dalet (straight diagonal leg) vs resh (bowed leg); bet (pinched waist) vs kaf; he vs tav.
 Figures and punctuation: plain low-contrast lining figures at letter height; diamond-shaped dots; thin parentheses slightly taller than the letters.
 Avoid: slant, ceremonial calligraphy, square Hebrew with a Rashi accent, extreme contrast, decorated terminals.
+
+Scan to trace: H. Berthold AG, Hebrew type specimen, Berlin 1924.
+- https://archive.org/download/nybc210956/page/n55.jpg
+- https://archive.org/download/nybc210956/page/n54.jpg
+Trace the 12 pt sample No. 82587 (No. 82588 beside it is heavier). Final pe was not found on this page; look for it on the small-size page.
+
 Target proportions:
 - Letter height H = 0.60 em. All values below are percentages of H.
 - Leg thickness 11% (range 9%–15%); roof 22%; base 20%.
@@ -96,10 +123,20 @@ Target proportions:
 
 היום: Livorna · קנייני: FontBit · **להכין**
 
+סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924. [מרובע 14 עד 28 נק׳](https://archive.org/details/nybc210956/page/n53/mode/1up), [מרובע בגדלים קטנים, כל 27 האותיות](https://archive.org/details/nybc210956/page/n52/mode/1up), [אותה אות עם ניקוד](https://archive.org/details/nybc210956/page/n58/mode/1up)
+
+![הסריקה](samples/scan-liv.jpg)
+
 ```
 עצב גופן עברי חדש: מרובע ספרים, רגיל.
 שימוש: דיבור המתחיל (כבוי כברירת מחדל) (כגוף); כותרת עליונה (15, במרכז 11 נק׳); נושא (כותרת משנה) (21 נק׳); נושא מפורט (12 נק׳).
 מקור הצורות: אות מרובעת של ספרי קודש מהמאה ה-19 ומתחילת המאה ה-20, בניגודיות גבוהה. גם פרנק-ריהל המקורי (1908–1910) מתאים כשלד.
+
+סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924.
+- מרובע 14 עד 28 נק׳: https://archive.org/download/nybc210956/page/n53.jpg
+- מרובע בגדלים קטנים, כל 27 האותיות: https://archive.org/download/nybc210956/page/n52.jpg
+- אותה אות עם ניקוד: https://archive.org/download/nybc210956/page/n58.jpg
+לקחת את 28 נק׳ (מס׳ 82582), ואות שחסרה בו מ-20 נק׳ (82581). האות ף לא נמצאה בעמוד הזה; לקחת אותה מעמוד הגדלים הקטנים. הניגודיות שם חזקה יותר מהיעד, ולכן מעבים את הקווים הדקים לפי המידות.
 
 הרושם הכללי: אות מרובעת קלאסית של ספרי קודש: צרה, אלגנטית ומנוגדת. נראית חגיגית בגודל 15 ונקייה גם ב-11. האותיות צרות, ורווח המילה קטן.
 קווים וניגודיות: הגג עבה פי שניים מהרגל. הרגל מתחילה מתחת לגג כקו דק מאוד, מתעבה כלפי מטה כמו להב או עלה תלוי, ונגמרת בחוד אלכסוני. הצד השמאלי שלה ישר והימני קמור.
@@ -126,6 +163,13 @@ Key letters: alef = thick diagonal; right arm with a diamond-like head joined by
 Must stay distinct: final mem (square, rounded right corner) vs samekh (tapers at the bottom); dalet (heel on the right) vs resh (rounded); bet (heel) vs kaf (rounded); vav / zayin / final nun (zayin's head projects on both sides).
 Figures and punctuation: high-contrast lining figures at letter height, in the spirit of classic roman book type; diamond-shaped dots; thin parentheses.
 Avoid: thickening the legs, blunting the points, widening the letters.
+
+Scan to trace: H. Berthold AG, Hebrew type specimen, Berlin 1924.
+- https://archive.org/download/nybc210956/page/n53.jpg
+- https://archive.org/download/nybc210956/page/n52.jpg
+- https://archive.org/download/nybc210956/page/n58.jpg
+Trace the 28 pt sample No. 82582, taking missing letters from 20 pt No. 82581. Final pe was not found on this page; take it from the small-size page. Its contrast is stronger than the target, so thicken the hairlines to the measurements below.
+
 Target proportions:
 - Letter height H = 0.51 em. All values below are percentages of H.
 - Leg thickness 10% (range 7%–12%); roof 22%; base 20%.
@@ -140,10 +184,19 @@ Target proportions:
 
 היום: Livorna Bold («ליבורנה מודגש») · קנייני: FontBit · **להכין**
 
+סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924. [פרנק-ריהל 12 עד 72 נק׳](https://archive.org/details/nybc210956/page/n49/mode/1up), [מרובע, לשלד של המשקל הרגיל](https://archive.org/details/nybc210956/page/n53/mode/1up)
+
+![הסריקה](samples/scan-frank.jpg)
+
 ```
 עצב גופן עברי חדש: מרובע ספרים, מודגש.
 שימוש: מספר עמוד (11 נק׳).
 מקור הצורות: אותה סריקה של המרובע הרגיל. אפשר לגזור ממנו.
+
+סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924.
+- פרנק-ריהל 12 עד 72 נק׳: https://archive.org/download/nybc210956/page/n49.jpg
+- מרובע, לשלד של המשקל הרגיל: https://archive.org/download/nybc210956/page/n53.jpg
+השלד מהמרובע הרגיל, והעובי לפי פרנק-ריהל באותו קטלוג.
 
 הרושם הכללי: המשקל הכבד של המרובע הרגיל, באותו שלד ובאותו רוחב. הוא מוסיף כהות לשורה בלי להאריך אותה.
 מה משתנה: כמעט כל העיבוי באופקיים: הגג והבסיס עבים ב-40% מהרגיל, והרגליים רק ב-30%. החללים הפנימיים נשארים פתוחים. המרווח בין האותיות מצטמצם מעט.
@@ -166,6 +219,12 @@ What changes: almost all added weight goes into the horizontals (roofs and bases
 What stays: the curled flame tag, legs swelling to a diagonal point, the pointed toe of the base, hairlines in shin, ayin and alef, classic figures.
 Critical test: page numbers at 11 pt. Single letters and numerals such as קכ״ג and רל״ה must be read at once, with a clear gershayim and an obvious difference between dalet and resh, he and het.
 Avoid: uniform outline thickening (synthetic bold).
+
+Scan to trace: H. Berthold AG, Hebrew type specimen, Berlin 1924.
+- https://archive.org/download/nybc210956/page/n49.jpg
+- https://archive.org/download/nybc210956/page/n53.jpg
+Take the skeleton from the regular weight and the stroke weight from the Frank-Rühl pages of the same catalogue.
+
 Target proportions:
 - Letter height H = 0.51 em. All values below are percentages of H.
 - Leg thickness 13% (range 9%–16%); roof 30%; base 28%.
@@ -180,10 +239,21 @@ Target proportions:
 
 היום: FrankReal Bold · קנייני: Fontbit 2002, Nadav Ezra · **להכין**
 
+סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924. [פרנק-ריהל 12 עד 72 נק׳](https://archive.org/details/nybc210956/page/n49/mode/1up), [אותיות עץ גדולות](https://archive.org/details/nybc210956/page/n50/mode/1up), [גדלים קטנים, כל 27 האותיות](https://archive.org/details/nybc210956/page/n48/mode/1up), [עם ניקוד](https://archive.org/details/nybc210956/page/n57/mode/1up)
+
+![הסריקה](samples/scan-frank.jpg)
+
 ```
 עצב גופן עברי חדש: מרובע כבד למילה ראשונה.
 שימוש: מילה ראשונה וחלון (18 נק׳).
 מקור הצורות: המשקל הכבד של פרנק-ריהל בדפוסים מתחילת המאה ה-20. האות המקורית תוכננה ב-1908–1910 בידי רפאל פרנק, שנפטר ב-1920.
+
+סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924.
+- פרנק-ריהל 12 עד 72 נק׳: https://archive.org/download/nybc210956/page/n49.jpg
+- אותיות עץ גדולות: https://archive.org/download/nybc210956/page/n50.jpg
+- גדלים קטנים, כל 27 האותיות: https://archive.org/download/nybc210956/page/n48.jpg
+- עם ניקוד: https://archive.org/download/nybc210956/page/n57.jpg
+לקחת את 36 עד 72 נק׳, שהם הגדולים והנקיים ביותר. האות ף לא נמצאה בגדלים הגדולים; לקחת אותה מעמוד הגדלים הקטנים.
 
 הרושם הכללי: מרובע כבד ומסורתי, לפתיחת סימן. כתם שחור בולט ליד גוף של רש״י, ועדיין אות של ספר קודש ולא של כרזה. מופיע כמילה אחת או שתיים.
 קווים וניגודיות: אופקיים כבדים מאוד, שליש מגובה האות. הרגליים דקות מתחת לגג ומתרחבות כלפי מטה, והסיום שלהן חתוך באלכסון. ככל שהרגל יורדת הצד הימני מתקמר.
@@ -210,6 +280,14 @@ Key letters: alef = very thick diagonal with short heavy arms. bet = clear heel 
 Figures and punctuation: heavy, contrasted lining figures at letter height; large diamond dots.
 Special requirement: the top of the letter is aligned with the top of the paragraph's first line, so every roof must sit at exactly the same height; only the tag rises above it.
 Avoid: a uniformly fat square letter. Without the thin legs the character is lost.
+
+Scan to trace: H. Berthold AG, Hebrew type specimen, Berlin 1924.
+- https://archive.org/download/nybc210956/page/n49.jpg
+- https://archive.org/download/nybc210956/page/n50.jpg
+- https://archive.org/download/nybc210956/page/n48.jpg
+- https://archive.org/download/nybc210956/page/n57.jpg
+Trace the 36 to 72 pt samples, the largest and cleanest. Final pe was not found in the large sizes; take it from the small-size page.
+
 Target proportions:
 - Letter height H = 0.52 em. All values below are percentages of H.
 - Leg thickness 13% (range 10%–16%); roof 35%; base 33%.
@@ -224,10 +302,18 @@ Target proportions:
 
 היום: Alpha Black · קנייני: FontBit · **להכין**
 
+סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924. [מרים, 6 עד 12 נק׳](https://archive.org/details/nybc210956/page/n47/mode/1up)
+
+![הסריקה](samples/scan-alpha.jpg)
+
 ```
 עצב גופן עברי חדש: כותרות, כבד.
 שימוש: כותרת-על (רמה 0) (26 נק׳); כותרת 2 (17 נק׳); «סימן» (20 נק׳); כותרת התוכן (17 נק׳); תוכן רמה 2, ספר במפתח (11, 11.5 נק׳).
 מקור הצורות: הסגנון מודרני, ואין לו מקור בדפוס ישן. בסיס אפשרי: אות ללא ניגודיות מתחילת המאה ה-20, כמו מרים של רפאל פרנק (1908). את ההתרחבות בקצוות מוסיפים בעיצוב חדש.
+
+סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924.
+- מרים, 6 עד 12 נק׳: https://archive.org/download/nybc210956/page/n47.jpg
+לקחת את 12 נק׳ (מס׳ 33754), ורק את השלד: אות דקה ואחידה. את העובי ואת ההתרחבות בקצוות מעצבים מחדש. האות ץ לא נמצאה בדוגמה של 12 נק׳; לחפש אותה בגדלים הקטנים באותו עמוד.
 
 הרושם הכללי: אות כותרת כבדה, רחבה ובטוחה, נקייה ממסורת של תגים אבל לא קרה. סנס-סריף הומניסטי, שהקווים בו מתרחבים מעט לקראת הקצוות.
 קווים וניגודיות: הניגודיות הפוכה מהמרובע המסורתי: האנכיים עבים יותר מהאופקיים. הרגליים ישרות ואחידות בעובין.
@@ -254,6 +340,11 @@ Shape: large rounded right shoulders. Wide letters, several wider than they are 
 Key letters: alef = broad straight diagonal with short arm and leg. bet = flat base projecting slightly on the right. gimel = diagonal left foot. lamed = short, upright, flat-topped ascender, only a third of the letter height. ayin = base falling slightly to the left. tsadi = flat base. final tsadi = one long diagonal. qof = detached left leg cut diagonally at the bottom. shin = three branches on a rounded bowl. tav = short rounded foot on the left.
 Figures and punctuation: heavy sans lining figures at letter height; round or soft-square dots, not diamonds.
 Avoid: uniform geometric letters, perfectly sharp corners, tags.
+
+Scan to trace: H. Berthold AG, Hebrew type specimen, Berlin 1924.
+- https://archive.org/download/nybc210956/page/n47.jpg
+Trace the 12 pt sample (No. 33754) for the skeleton only: a light, even-stroke face. Weight and flared terminals are new design. Final tsadi was not found in the 12 pt sample; look in the smaller sizes on the same page.
+
 Target proportions:
 - Letter height H = 0.50 em. All values below are percentages of H.
 - Leg thickness 36% (range 36%); roof 28%; base 24%.
@@ -268,10 +359,18 @@ Target proportions:
 
 היום: Alpha · קנייני: FontBit · **להכין**
 
+סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924. [מרים, 6 עד 12 נק׳](https://archive.org/details/nybc210956/page/n47/mode/1up)
+
+![הסריקה](samples/scan-alpha.jpg)
+
 ```
 עצב גופן עברי חדש: כותרות, רגיל.
 שימוש: כותרת 3 (13.5 נק׳); כותרת 4 (12.5 נק׳); תוכן רמות 3–4, ערך במפתח (10.5 נק׳).
 מקור הצורות: אותו שלד של הכותרות הכבדות.
+
+סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924.
+- מרים, 6 עד 12 נק׳: https://archive.org/download/nybc210956/page/n47.jpg
+לקחת את 12 נק׳ (מס׳ 33754), ורק את השלד: אות דקה ואחידה. את העובי ואת ההתרחבות בקצוות מעצבים מחדש. האות ץ לא נמצאה בדוגמה של 12 נק׳; לחפש אותה בגדלים הקטנים באותו עמוד.
 
 הרושם הכללי: המשקל הרגיל של משפחת הכותרות. נקי, פתוח וקריא ב-10.5pt, ובולט בסגנון ולא בכובד.
 קווים: הרגל עבה מהגג ביחס של 5 ל-3. הקווים ישרים ונקיים.
@@ -294,6 +393,11 @@ Strokes: legs are thicker than roofs, about 5 to 3. Straight, clean strokes.
 Kept from the black weight: tiny spurs, rounded shoulders, low lamed with a flat top, detached qof leg with a diagonal cut.
 What changes: letters slightly narrower, spacing looser, counters fully open.
 Avoid: monoline strokes. The difference between leg and roof is the family's character.
+
+Scan to trace: H. Berthold AG, Hebrew type specimen, Berlin 1924.
+- https://archive.org/download/nybc210956/page/n47.jpg
+Trace the 12 pt sample (No. 33754) for the skeleton only: a light, even-stroke face. Weight and flared terminals are new design. Final tsadi was not found in the 12 pt sample; look in the smaller sizes on the same page.
+
 Target proportions:
 - Letter height H = 0.50 em. All values below are percentages of H.
 - Leg thickness 20% (range 20%); roof 12%; base 13%.
@@ -308,10 +412,18 @@ Target proportions:
 
 היום: Alpha Light · קנייני: FontBit · **להכין**
 
+סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924. [מרים, 6 עד 12 נק׳](https://archive.org/details/nybc210956/page/n47/mode/1up)
+
+![הסריקה](samples/scan-alpha.jpg)
+
 ```
 עצב גופן עברי חדש: כותרות, קל.
 שימוש: כותרת 5 (11.5 נק׳); תוכן רמה 5 (לפי הרמה).
 מקור הצורות: אותו שלד של הכותרות הכבדות.
+
+סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924.
+- מרים, 6 עד 12 נק׳: https://archive.org/download/nybc210956/page/n47.jpg
+לקחת את 12 נק׳ (מס׳ 33754), ורק את השלד: אות דקה ואחידה. את העובי ואת ההתרחבות בקצוות מעצבים מחדש. האות ץ לא נמצאה בדוגמה של 12 נק׳; לחפש אותה בגדלים הקטנים באותו עמוד.
 
 הרושם הכללי: המשקל הקל של אותה משפחה, לכותרות המשנה הנמוכות. עדין אבל לא קו שיער: חייב להישאר יציב בהדפסה ב-10pt.
 קווים: אותו יחס של 5 ל-3 בין רגל לגג, והכול דק בשליש מהרגיל.
@@ -332,6 +444,11 @@ Overall: the light weight of the same family, for the lowest subheadings. Delica
 Strokes: the same 5 to 3 ratio of leg to roof, everything about a third thinner than regular.
 Spacing: the loosest of the family, about a fifth of the letter height.
 Kept: all family marks: spurs, round shoulders, low lamed, qof with a detached leg.
+
+Scan to trace: H. Berthold AG, Hebrew type specimen, Berlin 1924.
+- https://archive.org/download/nybc210956/page/n47.jpg
+Trace the 12 pt sample (No. 33754) for the skeleton only: a light, even-stroke face. Weight and flared terminals are new design. Final tsadi was not found in the 12 pt sample; look in the smaller sizes on the same page.
+
 Target proportions:
 - Letter height H = 0.50 em. All values below are percentages of H.
 - Leg thickness 14% (range 14%); roof 9%; base 9%.
@@ -346,10 +463,21 @@ Target proportions:
 
 היום: Lia Sgula · לא נמצאו בקובץ פרטי בעלות · **להכין**
 
+סריקה לעקיבה: הגדת פראג, מהדורת 1590. [טקסט גדול ומילת פתיחה](https://archive.org/details/PragueHaggadah1590/page/n16/mode/1up), [טקסט גדול ומילות פתיחה](https://archive.org/details/PragueHaggadah1590/page/n12/mode/1up), [טקסט גדול ומילת פתיחה](https://archive.org/details/PragueHaggadah1590/page/n20/mode/1up), [טקסט גדול ומילת פתיחה](https://archive.org/details/PragueHaggadah1590/page/n24/mode/1up)
+
+![הסריקה](samples/scan-sgula.jpg)
+
 ```
 עצב גופן עברי חדש: קליגרפי לשערים.
 שימוש: כותרת 1, שער חלק (50 נק׳); שם הספר (46 נק׳); תוכן רמה 1, קבוצה במפתח (12, 13.5 נק׳).
 מקור הצורות: כתב מרובע אשכנזי בקולמוס רחב: שערי דפוס ישנים, מחזורים וכתבי יד מצולמים.
+
+סריקה לעקיבה: הגדת פראג, מהדורת 1590.
+- טקסט גדול ומילת פתיחה: https://archive.org/download/PragueHaggadah1590/page/n16.jpg
+- טקסט גדול ומילות פתיחה: https://archive.org/download/PragueHaggadah1590/page/n12.jpg
+- טקסט גדול ומילת פתיחה: https://archive.org/download/PragueHaggadah1590/page/n20.jpg
+- טקסט גדול ומילת פתיחה: https://archive.org/download/PragueHaggadah1590/page/n24.jpg
+לקחת את האותיות הבינוניות של גוף ההגדה, ואת מילות הפתיחה לפרטי הקולמוס. הדפוס גס ומרוח, ולכן לקבוע כל אות מכמה הופעות. לא נבדק שכל 27 האותיות מופיעות בארבעת העמודים; להמשיך לעמודים הבאים לפי הצורך.
 
 הרושם הכללי: כתיבה חגיגית בקולמוס רחב, לשם הספר בשער. כהה, אחידה וצפופה, עם תנועה ברורה שמאלה. נראית כתובה ביד של סופר מיומן, אבל חוזרת על עצמה בדיוק כמו אות דפוס.
 הכלי: קולמוס רחב בזווית קבועה של כ-40 מעלות. כל שינוי בעובי נובע מכיוון התנועה. זו הסיבה שהאנכי והאופקי קרובים בעובין.
@@ -378,6 +506,14 @@ Key letters: alef = winding diagonal, arm with a diamond head. he = detached lef
 Spacing: letters almost touch. The sweeping ends slide under the next letter, so kerning is needed for pairs with bet, kaf, nun, tav and lamed.
 Figures and punctuation: broad-nib lining figures at letter height; diamond dots.
 Avoid: full STaM script with tagin, cursive, pointed-pen contrast, brush texture.
+
+Scan to trace: Prague Haggadah, 1590 edition.
+- https://archive.org/download/PragueHaggadah1590/page/n16.jpg
+- https://archive.org/download/PragueHaggadah1590/page/n12.jpg
+- https://archive.org/download/PragueHaggadah1590/page/n20.jpg
+- https://archive.org/download/PragueHaggadah1590/page/n24.jpg
+Trace the medium-size letters of the main text, and use the large opening words for pen details. The printing is rough, so settle each letter from several occurrences. Full coverage of the 27 letters on these four pages was not checked; continue to further pages as needed.
+
 Target proportions:
 - Letter height H = 0.63 em. All values below are percentages of H.
 - Leg thickness 21% (range 20%–21%); roof 26%; base 22%.
@@ -392,10 +528,19 @@ Target proportions:
 
 היום: Hadassah Friedlaender · קנייני: Henri Friedlaender 1958, Yanek Iontef, Microsoft · **רשות**
 
+סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924. [פרנק-ריהל 6 עד 10 נק׳](https://archive.org/details/nybc210956/page/n48/mode/1up), [מרובע בגדלים קטנים](https://archive.org/details/nybc210956/page/n52/mode/1up)
+
+![הסריקה](samples/scan-had.jpg)
+
 ```
 עצב גופן עברי חדש: מרובע פתוח לאותיות קטנות.
 שימוש: כותרת 7, כותרת צד (6 נק׳); הערת צד (6 נק׳).
 מקור הצורות: לא לבסס על הדסה עצמה: המעצב נפטר ב-1996. לצורך הזה עדיף לפתח גרסה לגודל קטן מתוך המרובע הרגיל.
+
+סריקה לעקיבה: קטלוג האותיות העבריות של בית היציקה ברטהולד, ברלין 1924.
+- פרנק-ריהל 6 עד 10 נק׳: https://archive.org/download/nybc210956/page/n48.jpg
+- מרובע בגדלים קטנים: https://archive.org/download/nybc210956/page/n52.jpg
+לקחת את 6 ו-8 נק׳, שנחתכו לקריאה בגודל קטן. אין לעקוב אחרי הדסה עצמה: היא פורסמה ב-1958, ולפי מניין 70 השנה היא מוגנת בישראל עד סוף 2028.
 
 הרושם הכללי: אות מרובעת, רחבה ורגועה, שנשארת קריאה ב-6pt. כל ההחלטות משרתות גודל קטן.
 קווים: ניגודיות מתונה. הקו הדק ביותר אינו יורד מ-11% מגובה האות, אחרת הוא ייעלם בהדפסה. הרגל מתרחבת מעט כלפי מטה.
@@ -422,6 +567,12 @@ Shape: large, nearly rectangular counters; wide letters; generous spacing; long 
 Key letters: bet = crisp heel on the right. he = large gap between left leg and roof. lamed = straight neck with a flat flag. final mem square, samekh round. pe = rectangular inner stroke. shin = three clearly separated heads.
 Test: print at 6 pt on book paper and check he/het/tav, dalet/resh, vav/zayin/final nun, bet/kaf, final mem/samekh.
 Avoid: hairlines, curled tags, tight spacing.
+
+Scan to trace: H. Berthold AG, Hebrew type specimen, Berlin 1924.
+- https://archive.org/download/nybc210956/page/n48.jpg
+- https://archive.org/download/nybc210956/page/n52.jpg
+Trace the 6 and 8 pt samples, which were cut for small sizes. Do not trace Hadassah itself: it was published in 1958 and is still protected.
+
 Target proportions:
 - Letter height H = 0.525 em. All values below are percentages of H.
 - Leg thickness 12% (range 11%–13%); roof 19%; base 20%.
@@ -608,6 +759,9 @@ Test: print at the target size the line «בראשית ברא אלקים את ה
 
 ## מקורות
 
+- [חוק זכות יוצרים, סעיף 41א](https://he.wikisource.org/wiki/חוק_זכות_יוצרים)
+- [קטלוג ברטהולד 1924, הסריקה המלאה](https://archive.org/details/nybc210956)
+- [הגדת פראג 1590, הסריקה המלאה](https://archive.org/details/PragueHaggadah1590)
 - [פרנק-ריהל](https://fontsinuse.com/typefaces/45807/frank-ruehl)
 - [רפאל פרנק](https://alefalefalef.co.il/en/%D7%A8%D7%A4%D7%90%D7%9C-%D7%A4%D7%A8%D7%A0%D7%A7/)
 - [מרים](https://www.fontsinuse.com/typefaces/23932/mirjam)
