@@ -28,6 +28,8 @@ const { lineFontSizePt, hexColorToRgb } = require('../output/line-font'); // **0
 const { buildShaarBlocks, shaarFontOf } = require('../output/shaar-content');
 const { glyphInk } = require('../decoration/ornament-font');
 const { ornamentInk, decodeDataUriSvg, parseSvgPaint, svgToPdfOps, svgInkBBox } = require('../decoration/ornament-ink'); // **EXT-4:** הדיו — מקור יחיד לכל הנתיבים // **03.11(ד):** תוכן השערים — אותו מודל כמו ה-DOM
+const { SECOND, runsOn, seriesGapPx } = require('../notes/series'); // מערכת הערות שנייה
+const { noteMetrics } = require('../layout/footnote-budget');
 const { assignFootnoteLanes } = require('../layout/footnote-lanes'); // **שלב 5:** מקור-אמת יחיד לחלוקת נתיבי המרזב
 const { createMeasureRegistry } = require('./measure-registry');
 
@@ -831,14 +833,31 @@ function projectFootnoteGutter(page, settings, measure, out, production) {
   // **D-12ג / D-156(4):** run-on — אריסת הנתיב מ-repackNoteLane (אותה פונקציה
   // שקבעה את התקציב): ההערה הבאה נפתחת בשורה שבה הסתיימה קודמתה, בהיסק
   // מרוחב שורתה האחרונה הטבעי + רווח כפול. גובה = דיו — שני הצרכנים מאותה אריסה.
-  const runOn = settings['footnote-run-on'] === true;
   const reserved = page.fnReservedHeightPx > 0
     ? page.fnReservedHeightPx
-    : (runOn
+    : (runsOn(notes[0], settings)
       ? NM.repackNoteLane(notes, laneW, { gapSpaces: 2 }).totalHeightPx
       : notes.reduce((s, n) => s + (n.heightPx || 0), 0));
-  const gutterTop = tpl.contentBox.bottom - reserved;
   const laneX = twoLanes ? [fullX + laneW + (tpl.gutter || 0), fullX] : [fullX, fullX]; // RTL: הנתיב הראשון מימין
+  // שתי מערכות הערות ⇒ שני מרזבים זה מעל זה, באותה חלוקה שהתקציב והחותמת קבעו
+  const stamp = page.footnoteLanes;
+  const groups = stamp && stamp.groups
+    ? stamp.groups.map((g) => {
+      const own = g.map((lane) => lane.map((i) => notes[i]).filter(Boolean));
+      return twoLanes ? own : [g[0].concat(g[1]).sort((a, b) => a - b).map((i) => notes[i]).filter(Boolean), []];
+    })
+    : [lanes];
+  const laneHeight = (list) => (runsOn(list[0], settings) ? NM.repackNoteLane(list, laneW, { gapSpaces: 2 }).totalHeightPx : list.reduce((h, n) => h + (n.heightPx || 0), 0));
+  let gutterTop = tpl.contentBox.bottom - reserved;
+  groups.forEach((own, gi) => {
+    if (gi) gutterTop += Math.max(...groups[gi - 1].map(laneHeight)) + seriesGapPx(noteMetrics(settings).lineHeightPx);
+    projectGroup(own, gutterTop);
+  });
+
+  function projectGroup(lanes, gutterTop) {
+  const second = lanes.some((l) => l.some((n) => n && n.series === SECOND)) && !lanes.some((l) => l.some((n) => n && n.series !== SECOND));
+  const fontKey = (second && literalFamilyKeyOf(settings['fn2-font'])) || 'fnbody';
+  const runOn = runsOn(lanes[0][0] || lanes[1][0], settings);
   let inkTop = Infinity;
   lanes.forEach((laneNotes, li) => {
     if (runOn) {
@@ -853,12 +872,12 @@ function projectFootnoteGutter(page, settings, measure, out, production) {
             y, x: laneX[li], w: laneW,
             marker: scrubPUAText(String((n && n.marker) || '')),
             text: scrubPUAText(String((n && n.text) || '').replace(/\uE000/g, ' ')),
-            words: [], baselineY: y, h: (n && n.heightPx) || 0, stampMissing: true
+            words: [], baselineY: y, h: (n && n.heightPx) || 0, stampMissing: true, ...(n && n.series ? { series: n.series } : {})
           });
           continue;
         }
         const rec = projectStampedRows(n, laneX[li], laneW, y, {
-          sizePt: fnSize, fontKey: 'fnbody',
+          sizePt: fnSize, fontKey,
           color: colorOfSetting(settings['f-note-body-color']), measure,
           rowsOverride: it.rows
         });
@@ -868,7 +887,7 @@ function projectFootnoteGutter(page, settings, measure, out, production) {
             y, x: laneX[li], w: laneW,
             marker: scrubPUAText(String(n.marker || '')),
             text: scrubPUAText(String(n.text || '').replace(/\uE000/g, ' ')),
-            words: [], baselineY: y, h: n.heightPx || 0, stampMissing: true
+            words: [], baselineY: y, h: n.heightPx || 0, stampMissing: true, ...(n && n.series ? { series: n.series } : {})
           });
           continue;
         }
@@ -876,7 +895,7 @@ function projectFootnoteGutter(page, settings, measure, out, production) {
           y: rec.firstTop, x: laneX[li], w: laneW,
           marker: scrubPUAText(String(n.marker || '')),
           text: scrubPUAText(String(n.text || '').replace(/\uE000/g, ' ')),
-          words: rec.words, baselineY: rec.firstBaseline, h: rec.h,
+          words: rec.words, baselineY: rec.firstBaseline, h: rec.h, ...(n.series ? { series: n.series } : {}),
           runOnJoined: it.joined === true,
           ...(rec.images && rec.images.length ? { images: rec.images } : {})
         });
@@ -889,7 +908,7 @@ function projectFootnoteGutter(page, settings, measure, out, production) {
       const pitch = n.lineH || Math.round(fnSize * (96 / 72) * 1.25);
       const marker = noteMarkerOf(n, settings);
       const rec = projectStampedRows(n, laneX[li], laneW, y, {
-        sizePt: fnSize, fontKey: 'fnbody',
+        sizePt: fnSize, fontKey,
         color: colorOfSetting(settings['f-note-body-color']), measure
       });
       if (!rec) {
@@ -900,14 +919,14 @@ function projectFootnoteGutter(page, settings, measure, out, production) {
           y, x: laneX[li], w: laneW,
           marker: scrubPUAText(String(n.marker || '')),
           text: scrubPUAText(String(n.text || '').replace(/\uE000/g, ' ')),
-          words: [], baselineY: y, h: n.heightPx || 0, stampMissing: true
+          words: [], baselineY: y, h: n.heightPx || 0, stampMissing: true, ...(n && n.series ? { series: n.series } : {})
         });
       } else {
         out.footnotes.push({
           y: rec.firstTop, x: laneX[li], w: laneW,
           marker: scrubPUAText(String(n.marker || '')),
           text: scrubPUAText(String(n.text || '').replace(/\uE000/g, ' ')),
-          words: rec.words, baselineY: rec.firstBaseline, h: Math.max(n.heightPx || 0, rec.h),
+          words: rec.words, baselineY: rec.firstBaseline, h: Math.max(n.heightPx || 0, rec.h), ...(n.series ? { series: n.series } : {}),
           // **P1 (D-107ג):** תמונות ההערה בגיאומטריה סופית — עולות למודל העמוד
           // ומוקרנות בשלושת הנתיבים מאותה גיאומטריה (כמו תמונות הגוף).
           ...(rec.images && rec.images.length ? { images: rec.images } : {})
@@ -918,9 +937,10 @@ function projectFootnoteGutter(page, settings, measure, out, production) {
     }
   });
   // חוט המפריד מעל המרזב — כמו .fn-rule ב-renderFootnoteArea (לא במצב 'none')
-  const ruleStyle = settings['footnote-separator-rule'];
+  const ruleStyle = settings[second ? 'fn2-separator-rule' : 'footnote-separator-rule'];
   if (ruleStyle && ruleStyle !== 'none' && Number.isFinite(inkTop)) {
     pushRuleDecoration(out, tpl, { kind: 'fn-rule', style: String(ruleStyle), x: fullX, w: fullW, y: inkTop });
+  }
   }
 }
 

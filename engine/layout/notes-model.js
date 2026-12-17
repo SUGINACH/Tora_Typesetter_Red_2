@@ -79,8 +79,8 @@ function measureContextFor(kind, settings, opts = {}, measure = null) {
       kind, sizePt,
       lineH: Math.round(sizePt * (96 / 72) * 1.25),
       widthPx: settings._fnColWidthPx || 200,
-      fontName: settings['f-note-body-font'],
-      factor: implB ? 1 : (NOTE_FONT_FACTORS[settings['f-note-body-font']] || 1)
+      fontName: opts.fontName || settings['f-note-body-font'],
+      factor: implB ? 1 : (NOTE_FONT_FACTORS[opts.fontName || settings['f-note-body-font']] || 1)
     };
   }
   if (kind === NOTE_KINDS.SIDE_NOTE || kind === NOTE_KINDS.INFO_BOX) {
@@ -216,6 +216,7 @@ function __stampStats() {
  * @returns {object} ה-note עצמו (שרשרת)
  */
 function stampNote(note, settings, measure, kind, opts = {}) {
+  if (note.series && kind === NOTE_KINDS.FOOTNOTE && settings['fn2-font']) opts = { ...opts, fontName: settings['fn2-font'] }; // המערכת השנייה — גופן משלה
   const ctx = measureContextFor(kind, settings, opts, measure);
   if (note.stampCtx && note.stampCtx.kind === ctx.kind
     && note.stampCtx.widthPx === ctx.widthPx && note.stampCtx.sizePt === ctx.sizePt

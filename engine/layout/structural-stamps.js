@@ -31,6 +31,7 @@ const {
 } = require('../core/imud-geometry'); // **G3/RC-3 (i004):** H2_SIMAN_Y* — עוגן דואלי, מקור יחיד
 const { folioGeometry, headerGeometry } = require('../layout/furniture-geometry');
 const { assignFootnoteLanes } = require('../layout/footnote-lanes');
+const { seriesGroups } = require('../notes/series');
 // **שלב 8 ביקורת §3.1:** המיפוי משפחה→מפתח גופן — מקור יחיד משותף (היה כפול
 // כאן וב-materialize); ה-scrub — מהמודול הניטרלי core/pua-text.
 const { familyFontKeyOf, literalFamilyKeyOf } = require('../typography/font-keys');
@@ -560,10 +561,15 @@ function stampFolioGeometry(page, settings, measure, measureFor) {
  * מקור-אמת אחד) מוטבעת פעם אחת; ההקרנה וה-DOM צורכים ואינם מחלקים שוב.
  * נשמר ב-page.footnoteLanes.
  */
-function stampFootnoteLanes(page) {
+function stampFootnoteLanes(page, settings) {
   if (!(page.footnotes && page.footnotes.length)) return false;
   const { lanes } = assignFootnoteLanes(page.footnotes);
   page.footnoteLanes = { schema: 'fn-lanes-v1', lanes: lanes.map(lane => lane.slice()) };
+  const groups = seriesGroups(page.footnotes, settings); // שתי מערכות הערות — חלוקה לכל אחת, באינדקסים של העמוד
+  if (groups.length > 1) {
+    const at = new Map(page.footnotes.map((n, i) => [n, i]));
+    page.footnoteLanes.groups = groups.map((g) => assignFootnoteLanes(g).lanes.map((lane) => lane.map((i) => at.get(g[i]))));
+  }
   return true;
 }
 
@@ -788,7 +794,7 @@ function stampStructuralGeometry(pages, settings, measure, opts) {
     }
     if (stampHeaderSlots(page, settings, measure, measureFor)) stamped.header++;
     if (stampFolioGeometry(page, settings, measure, measureFor)) stamped.folio++;
-    if (stampFootnoteLanes(page)) stamped.lanes++;
+    if (stampFootnoteLanes(page, settings)) stamped.lanes++;
     if (stampEndnoteHeading(page, settings, measure, measureFor)) stamped.endnoteTitle++;
   }
   return { stamped, pagesStamped: pages.length };

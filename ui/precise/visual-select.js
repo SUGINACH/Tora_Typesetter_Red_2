@@ -24,11 +24,12 @@ const OWN_LABELS = {
     en: { drop: 'Drop window', inline: 'Enlarged in line', bold: 'Bold word', indent: 'First-line indent', none: 'Plain' }
   }
 };
+const optHelp = (id, value) => OPT_HELP[value + '@' + id] || OPT_HELP[value + '@' + String(id).replace(/\d/, '*')] || OPT_HELP[value];
 function enumLabel(settingId, value) {
   const lang = i18n.getLang() === 'en' ? 'en' : 'he';
   const own = OWN_LABELS[settingId];
   if (own && own[lang][value]) return own[lang][value];
-  const h = OPT_HELP[value];
+  const h = optHelp(settingId, value);
   const text = h && (h[lang] || h.he);
   return text ? text.split(' — ')[0].replace(/\s*\([^)]*\)/g, '').replace(/\.$/, '') : String(value);
 }
@@ -229,4 +230,4 @@ function familyRenders(doc, family) {
   return ['serif', 'monospace'].some((g) => w(`"${family}", ${g}`) !== w(g));
 }
 
-module.exports = { attachVisualSelect, enumPreview, hasEnumPreview, enumLabel, familyRenders };
+module.exports = { optHelp, attachVisualSelect, enumPreview, hasEnumPreview, enumLabel, familyRenders };

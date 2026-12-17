@@ -146,6 +146,10 @@ function visualOrderRtl(chars) {
   return out;
 }
 
+// תווי כיוון ופורמט (RLM וכדומה, בדרך כלל מהדבקה מ-Word) — בלי רוחב במדידה (measure-api._isZeroWidthControl)
+// ובלי ציור. יש גופנים שמציירים להם חץ קטן ומקדמים את העט.
+const invisible = (cp) => (cp >= 0x200B && cp <= 0x200F) || (cp >= 0x202A && cp <= 0x202E) || (cp >= 0x2066 && cp <= 0x2069) || cp === 0xFEFF;
+
 /** מחרוזת CID הקסדצימלית לטקסט (Identity-H: 2 בתים לגליף).
  * **RTL:** PDF מתקדם ימינה מ־Td ברוחבים חיוביים; לכן התווים נפלטים בסדר
  * **ויזואלי** (חילוץ לוגי אחרון ראשון = השמאלי ביותר) — דרך visualOrderRtl
@@ -153,7 +157,7 @@ function visualOrderRtl(chars) {
 function cidHex(text, font) {
   const chars = [...String(text)].filter(ch => {
     const cp = ch.codePointAt(0);
-    return cp >= 0x20 && cp !== 0x7F;
+    return cp >= 0x20 && cp !== 0x7F && !invisible(cp);
   });
   let out = '';
   for (const ch of visualOrderRtl(chars)) {
@@ -608,7 +612,7 @@ function writePdf(opts) {
       const fName = ex ? ex.name : (useF2 ? 'F2' : (useF3 ? 'F3' : (useF5 ? 'F5' : (useF6 ? 'F6' : 'F1'))));
       const chars = [...String(text)].filter(ch => {
         const cp = ch.codePointAt(0);
-        return cp >= 0x20 && cp !== 0x7F;
+        return cp >= 0x20 && cp !== 0x7F && !invisible(cp);
       // **S6.0 (R7-M3 — NBSP נעלם ב-PDF):** גופני Frank אינם ממפים U+00A0
       // ⇒ התו הושמט בשקט מהייצוא והמילים הודבקו. כעת NBSP ממופה לרווח
       // רגיל (הדפדפן מציג רווח — עתה גם ה-PDF).

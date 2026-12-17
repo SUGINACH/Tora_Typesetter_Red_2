@@ -18,6 +18,7 @@ const { MARK_TAG } = require('../notes/markers'); // markerFragmentOf אינו �
 const { moveLineForward } = require('./ordering');
 const { optimalSplit } = require('./balancing'); // **EXT-8:** חלוקה גלובלית אופטימלית
 const { getFootnotesReservedHeight, noteHeight, noteMetrics, stampNoteMetrics, bodyFirstCaps, bodyFirstBudgetPx, laneWidth } = require('./footnote-budget'); // **שלב 5:** noteMetrics — מקור יחיד למדדי ההערה (חילוץ מ-#16); **פרוסה 2:** stampNoteMetrics — מדידה אחת ביצירה; **S75-פורט (29.11):** bodyFirstCaps/bodyFirstBudgetPx — SSOT תקרת/תקציב body-first; **D-12ג:** laneWidth — רוחב נתיב המרזב לאריסת run-on
+const { seriesGroups, runsOn, placingOrder, seriesGapPx } = require('../notes/series'); // מערכת הערות שנייה
 const { stampNote, makeNoteRecord, NOTE_KINDS, repackNoteLane } = require('./notes-model'); // **שלב 6 פרוסה 2:** מודל ההערות המאוחד — זהות/עוגן + חותמת הערות-צד ביצירה; **D-12ג:** repackNoteLane — אריסת run-on (אותו מקור לתקציב ולהקרנה)
 const CM = require('./constraint-matrix'); // **שלב 5:** מטריצת האילוצים המאוחדת (חילוץ שורש מ-#16/#17)
 const { createTraceRecorder } = require('./decision-trace'); // **פרוסה 2 (§2.7):** תיעוד החלטות דטרמיניסטי קומפקטי
@@ -1446,13 +1447,25 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
     // הרשימה המצטברת (מודל חד-נתיבי שמרני, כמו הסכום ההיסטורי): כל חיבור
     // חוסך פיץ' אחד, ולכן הערה שלא נכנסה כבלוק יכולה להיכנס מחוברת. החיתוך
     // — בגבול מילה מהשורות שאריסת ה-run-on קבעה להערה זו (splitNoteAtWordIdx).
-    const runOn = settings['footnote-run-on'] === true;
-    const runOnLaneW = runOn ? laneWidth(settings) : 0;
-    for (const n of page.footnotes) {
+    const runOnLaneW = laneWidth(settings);
+    const heightIn = (list) => (runsOn(list[0], settings) ? repackNoteLane(list, runOnLaneW, { gapSpaces: 2 }).totalHeightPx : list.reduce((s, x) => s + (x.heightPx || 0), 0));
+    const seriesGap = seriesGapPx(caps.lineH);
+    const { order, short } = placingOrder(page.footnotes, settings, (n) => (n.heightPx != null ? n.heightPx : noteHeight(n, settings, measureFn)));
+    const firstPending = pendingBarNotes.length, placedAt = [], pendingAt = []; // מקום כל הערה בסדר המסמך
+    for (let oi = 0; oi < order.length; oi++) {
+      while (placedAt.length < placed.length) placedAt.push(order[oi - 1]);
+      while (pendingAt.length < pendingBarNotes.length - firstPending) pendingAt.push(order[oi - 1]);
+      const n = page.footnotes[order[oi]];
+      // המערכת הקצרה משאירה לארוכה מקום לשורה אחת לפחות
+      const room = oi < short ? avail - seriesGap - caps.lineH : avail;
       const h = n.heightPx != null ? n.heightPx : noteHeight(n, settings, measureFn);
-      if (runOn) {
-        const rep = repackNoteLane(placed.concat([n]), runOnLaneW, { gapSpaces: 2 });
-        if (rep.totalHeightPx <= avail + 0.01) { placed.push(n); usedPx = rep.totalHeightPx; continue; }
+      // שתי מערכות הערות: מה שהמערכת האחרת תופסת, והרווח שביניהן
+      const twoNow = seriesGroups(placed.concat([n]), settings).length > 1;
+      const own = twoNow ? placed.filter((x) => x.series === n.series) : placed;
+      const otherPx = twoNow ? heightIn(placed.filter((x) => x.series !== n.series)) + seriesGap : 0;
+      if (runsOn(n, settings)) {
+        const rep = repackNoteLane(own.concat([n]), runOnLaneW, { gapSpaces: 2 });
+        if (otherPx + rep.totalHeightPx <= room + 0.01) { placed.push(n); usedPx = otherPx + rep.totalHeightPx; continue; }
         // חיתוך בגיאומטריית האריסה: כמה שורות של n נכנסות (השורות של n הן
         // האחרונות באריסה — העטיפה קדם-יציבה, חיתוך הזנב אינו מזיז קודמות)
         const it = rep.items[rep.items.length - 1];
@@ -1460,14 +1473,14 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
         let k = 0;
         for (let r = 1; r <= rows.length; r++) {
           const row = rows[r - 1];
-          const bottom = it.yTop + (Number(row.dy) || 0) + (row.h != null ? row.h : caps.lineH);
-          if (bottom <= avail + 0.01) k = r; else break;
+          const bottom = otherPx + it.yTop + (Number(row.dy) || 0) + (row.h != null ? row.h : caps.lineH);
+          if (bottom <= room + 0.01) k = r; else break;
         }
         if (k >= 1) {
           const split = splitNoteAtWordIdx(n, rows[k - 1].wTo, rows.slice(0, k));
           if (split) {
             placed.push(split.first);
-            usedPx = repackNoteLane(placed, runOnLaneW, { gapSpaces: 2 }).totalHeightPx;
+            usedPx = otherPx + repackNoteLane(own.concat([split.first]), runOnLaneW, { gapSpaces: 2 }).totalHeightPx;
             pendingBarNotes.push(stampNoteMetrics(split.rest, settings, measureFn));
             splitCount++;
             eventLog.emit('notes-budget', 'fn-split', { token: n.tokenId, marker: n.marker, at: 'body-first-finalize-runon', firstWords: split.first.noteWords.length, firstRows: split.first.linesCount }, page.index);
@@ -1480,8 +1493,9 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
         deferredCount++;
         continue;
       }
-      if (usedPx + h <= avail + 0.01) { placed.push(n); usedPx += h; continue; }
-      const rowsFit = Math.floor((avail - usedPx + 0.01) / caps.lineH);
+      if (twoNow) usedPx = otherPx + heightIn(own);
+      if (usedPx + h <= room + 0.01) { placed.push(n); usedPx += h; continue; }
+      const rowsFit = Math.floor((room - usedPx + 0.01) / caps.lineH);
       const split = rowsFit >= 1 ? splitNoteAtRow(n, Math.min(rowsFit, (n.noteRows || []).length)) : null;
       if (split) {
         placed.push(split.first);
@@ -1495,6 +1509,13 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
       const isCont = n.isContinuation === true || n.mode === 'split-rest';
       pendingBarNotes.push({ ...n, deferredToNextPage: true, mode: isCont ? n.mode : 'deferred' });
       deferredCount++;
+    }
+    if (short) { // חזרה לסדר המסמך
+      while (placedAt.length < placed.length) placedAt.push(order[order.length - 1]);
+      while (pendingAt.length < pendingBarNotes.length - firstPending) pendingAt.push(order[order.length - 1]);
+      const sorted = (list, at) => list.map((n, i) => [at[i], n]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+      placed.splice(0, placed.length, ...sorted(placed, placedAt));
+      pendingBarNotes.splice(firstPending, Infinity, ...sorted(pendingBarNotes.slice(firstPending), pendingAt));
     }
     page.footnotes = placed;
     page.fnReservedHeightPx = placed.length ? getFootnotesReservedHeight(placed, settings, measureFn) : 0;
@@ -1765,7 +1786,7 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
       wordRange: { from: baseFrom, to: baseFrom + cutIdx }
     };
     const rest = makeNoteRecord(
-      { text: restText, marker: n.marker, tokenId: n.tokenId, noteIndex: n.noteIndex, part: n.part },
+      { text: restText, marker: n.marker, tokenId: n.tokenId, noteIndex: n.noteIndex, part: n.part, ...(n.series ? { series: n.series } : {}) },
       {
         kind: NOTE_KINDS.FOOTNOTE,
         numberingScope: settings['footnote-reset-policy'],
@@ -1815,7 +1836,7 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
       wordRange: { from: baseFrom, to: baseFrom + cutIdx }
     };
     const rest = makeNoteRecord(
-      { text: restText, marker: n.marker, tokenId: n.tokenId, noteIndex: n.noteIndex, part: n.part },
+      { text: restText, marker: n.marker, tokenId: n.tokenId, noteIndex: n.noteIndex, part: n.part, ...(n.series ? { series: n.series } : {}) },
       {
         kind: NOTE_KINDS.FOOTNOTE,
         numberingScope: settings['footnote-reset-policy'],

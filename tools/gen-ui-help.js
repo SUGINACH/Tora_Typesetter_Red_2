@@ -278,6 +278,9 @@ const EN_LABELS = {
   'index-subjects-headings': 'Subject index — headings included', 'index-subjects-terms': 'Subject index — terms to find in the text',
   'index-columns': 'Indexes — columns', 'index-size-pt': 'Indexes — size (pt)', 'index-font': 'Indexes — font (empty = as TOC level 3)',
   'ornaments-as-font': 'Ornaments as a font (instead of SVG)',
+  'fn2-enabled': 'Two note series (sources apart)', 'fn2-prefix': 'Second series — opening word',
+  'fn2-marker-style': 'Second series — marker style', 'fn2-position': 'Second series — position',
+  'fn2-run-on': 'Second series — run on', 'fn2-separator-rule': 'Second series — separator rule', 'fn2-font': 'Second series — font (empty = as the notes)',
   'toc-general-style': 'General TOC — style', 'toc-detail-style': 'Detailed TOC — style',
   'toc-extended-enabled': 'Extended TOC — every siman with a summary', 'toc-summary-size-pt': 'Extended TOC — summary size (pt)',
   'toc-title-font': 'TOC title font (empty = as H2)',
@@ -434,6 +437,7 @@ const PANEL_CONTEXT = {
 // 3) פירוט אפשרויות — לכל ערך enum משמעות קצרה (עברית + אנגלית).
 //    הטוליפ מציג את הרשימה המלאה של האפשרויות עם ההסברים האלה.
 // ---------------------------------------------------------------------------
+// ערך שמופיע בכמה הגדרות במובן שונה: «ערך@הגדרה» (* במקום ספרה) — גובר על «ערך»
 const OPT_HELP = {
   // סגנון תוכן העניינים
   'classic': { he: 'הסגנון המקורי — שורה לכל סימן, והסעיפים ברצף מתחתיה.', en: 'Original — one line per siman, with its sections running below.' },
@@ -444,12 +448,12 @@ const OPT_HELP = {
   'loosen-only': { he: 'רק דחיפת שורות מהעמוד הקודם (מתיחה עד המקסימום).', en: 'Push lines from the previous page only (stretching up to the maximum).' },
   'tighten-only': { he: 'רק הידוק העמוד הקודם (עד שיעור ההידוק).', en: 'Tighten the previous page only (down to the tighten ratio).' },
   'balance-only': { he: 'רק איזון השארית בין הטורים, בלי לגעת בעמוד הקודם.', en: 'Balance the residual across columns only, without touching the previous page.' },
-  'off': { he: 'כמו היום — הידוק ואז דחיפה, ללא איזון ואבחון חדש.', en: 'As today — tighten then push, without the new balance and diagnostic.' },
+  'off@residual-balance-mode': { he: 'כבוי — הידוק ואז דחיפה, בלי איזון ובלי אבחון.', en: 'Off — tighten then push, without the new balance and diagnostic.' },
   // page-size
   'A4': { he: '210×297 מ״מ — התקן; ברירת המחדל של הפרויקט.', en: '210×297 mm — the standard; the project default.' },
   'A5': { he: '148×210 מ״מ — ספר כיס; מוגדר כמגבלה בפרופיל IMUD.', en: '148×210 mm — pocket book; limited under the IMUD profile.' },
   '16x16': { he: 'ריבוע 16×16 ס״מ.', en: '16×16 cm square.' },
-  'custom': { he: 'גודל מותאם אישית (מוגדר כמגבלה בפרופיל IMUD).', en: 'Custom size (limited under the IMUD profile).' },
+  'custom@page-size': { he: 'גודל מותאם אישית (מוגדר כמגבלה בפרופיל IMUD).', en: 'Custom size (limited under the IMUD profile).' },
   '17x24': { he: '170×240 מ״מ — A4 שהוקטן באופן אחיד (כולל הגופן) לפורמט ספר מסחרי; TrimBox 170×240.', en: '170×240 mm — A4 uniformly scaled down (font included) to a commercial book format; TrimBox 170×240.' },
   // קווים ומפרידים
   'none': { he: 'ללא — הרכיב אינו מוצג.', en: 'None — the element is not drawn.' },
@@ -468,7 +472,7 @@ const OPT_HELP = {
   'parenthesis': { he: 'המספר בתוך סוגריים (12).', en: 'The number in parentheses (12).' },
   'squares': { he: 'המספר בין שני ריבועים קטנים.', en: 'The number between two small squares.' },
   'floral': { he: 'מסגרת מעוטרת בתבנית פרחונית.', en: 'A frame decorated with a floral pattern.' },
-  'diamond': { he: 'המספר בתוך מעוין.', en: 'The number inside a diamond.' },
+  'diamond@page-num-frame': { he: 'המספר בתוך מעוין.', en: 'The number inside a diamond.' },
   // page-num-position
   'bottom-center': { he: 'מרכז השוליים התחתונים.', en: 'Bottom margin, centered.' },
   'outer-left': { he: 'בשוליים החיצוניים, מוכוון לצד שמאל של העמוד.', en: 'Outer margin, anchored to the page’s left side.' },
@@ -484,13 +488,13 @@ const OPT_HELP = {
   'mirror': { he: 'יישור מראה — מותאם אוטומטית לצד העמוד (ימין/שמאל).', en: 'Mirror — flips automatically with the page side.' },
   // heading modes
   'full-width': { he: 'רוחב מלא — הכותרת פרוסה על פני כל הטורים, מעליהם.', en: 'Full width — the heading spans all columns, above them.' },
-  'regular': { he: 'רגילה — הכותרת בזרם הטור (לא פורסת טורים).', en: 'Regular — the heading flows inside the column.' },
+  'regular@heading-*-mode': { he: 'רגילה — הכותרת בזרם הטור (לא פורסת טורים).', en: 'Regular — the heading flows inside the column.' },
   'side-note': { he: 'כותרת־צד — הכותרת מוצבת בטור הצדדי (כפרשנות).', en: 'Side-note — the heading is placed in the side column (commentary style).' },
   'new-page': { he: 'עמוד חדש — הכותרת פותחת עמוד חדש (עם שער משנה במידת הצורך).', en: 'New page — the heading starts a fresh page (with a sub title page when needed).' },
   'sub-shaar': { he: 'שער משנה — עמוד שער ייעודי לפני הפרק, בסגנון המקור.', en: 'Sub title page — a dedicated gate page before the chapter, in the source style.' },
   // first-word-mode
   'drop': { he: 'חלון פתיחה — המילה הראשונה מוגדלת ופורשת בראש הפסקה (כמליונית).', en: 'Drop — the first word is enlarged and spans the paragraph opening.' },
-  'inline': { he: 'בשורה — המילה הראשונה מוגדלת בתוך השורה הראשונה.', en: 'Inline — the first word is enlarged within the first line.' },
+  'inline@first-word-mode': { he: 'בשורה — המילה הראשונה מוגדלת בתוך השורה הראשונה.', en: 'Inline — the first word is enlarged within the first line.' },
   'bold': { he: 'הדגשה — המילה הראשונה מודגשת בלבד (1–2 מילים, יישור עליון).', en: 'Bold — only the first word(s) are bolded (1–2 words, cap-aligned).' },
   // index-subjects-headings
   'h3': { he: 'כותרת 3 בלבד.', en: 'Heading 3 only.' },
@@ -526,23 +530,25 @@ const OPT_HELP = {
   'endnotes': { he: 'הערות סיום — בסוף הספר (עמודי הערות ייעודיים).', en: 'Endnotes — at the end of the book (dedicated note pages).' },
   'inline': { he: 'בתוך הטקסט — ההערה מוצגת מיד אחרי הסמן (קונטרס).', en: 'Inline — the note appears right after the marker (pamphlet style).' },
   // footnote-marker-style
-  'hebrew': { he: 'אותיות עבריות — א, ב, ג…', en: 'Hebrew letters — Alef, Bet, Gimel…' },
   'hebrew-geresh': { he: 'אותיות עבריות בסוגריים (א).', en: 'Hebrew letters in parentheses (Alef).' },
   'asterisk': { he: 'כוכביות — *, **, ***…', en: 'Asterisks — *, **, ***…' },
-  'decimal': { he: 'ספרות 1, 2, 3…', en: 'Arabic numerals 1, 2, 3…' },
   // footnote-reset-policy
-  'continuous': { he: 'מונה רציף — אין איפוס בכל הספר.', en: 'Continuous — the counter never resets.' },
+  'continuous@footnote-reset-policy': { he: 'מונה רציף — אין איפוס בכל הספר.', en: 'Continuous — the counter never resets.' },
   'page': { he: 'איפוס בכל עמוד.', en: 'Reset on every page.' },
   'section': { he: 'איפוס בכל פרק (H2).', en: 'Reset on every chapter (H2).' },
   'part': { he: 'איפוס בכל חלק (H1).', en: 'Reset on every part (H1).' },
   // footnote-separator-rule
-  'regular': { he: 'קו הפרדה רגיל מעל סרגל ההערות.', en: 'A regular separator line above the note bar.' },
+  'regular@footnote-separator-rule': { he: 'קו הפרדה רגיל מעל סרגל ההערות.', en: 'A regular separator line above the note bar.' },
+  'regular@fn2-separator-rule': { he: 'קו רגיל מעל המערכת השנייה.', en: 'A regular line above the second series.' },
   'circles': { he: 'שרשרת עיגולים קטנים.', en: 'A chain of small circles.' },
   'sparkle': { he: 'קו ניצוצות מנצנץ.', en: 'A sparkled line.' },
   'star': { he: 'קו כוכבים.', en: 'A line of stars.' },
   'diamond': { he: 'שורת מעוינים.', en: 'A row of diamonds.' },
   'symbols-circles': { he: 'סמלים ועיגולים לסירוגין.', en: 'Symbols alternating with circles.' },
   'symbols-diamonds': { he: 'סמלים ומעוינים לסירוגין.', en: 'Symbols alternating with diamonds.' },
+  // fn2-position
+  'below-notes': { he: 'המקורות מתחת להערות.', en: 'Sources below the notes.' },
+  'above-notes': { he: 'המקורות מעל ההערות, סמוך לטקסט.', en: 'Sources above the notes, next to the text.' },
   // fn-layout-mode
   'block': { he: 'בלוק — סרגל ההערות בלוק אחיד מתחת לטקסט.', en: 'Block — the note bar is one uniform block under the text.' },
   'continuous': { he: 'רציף — הערות זורמות ברצף בתחתית העמוד.', en: 'Continuous — notes flow one after another at the bottom.' },
@@ -574,7 +580,6 @@ const OPT_HELP = {
   // page-bg modes
   'color': { he: 'צבע אחיד (נבחר להלן).', en: 'A solid color (chosen below).' },
   'texture': { he: 'טקסטורה — נכס מרקם חוזר.', en: 'Texture — a repeating texture asset.' },
-  'image': { he: 'תמונה — נכס גרפי קבוע.', en: 'Image — a fixed graphic asset.' },
   // trace-verbosity
   'off': { he: 'כבוי — אין תיעוד מסלול.', en: 'Off — no tracing.' },
   'minimal': { he: 'מזערי — אבני דרך בלבד.', en: 'Minimal — milestones only.' },
@@ -723,6 +728,26 @@ const ID_HELP = {
   'first-word-threshold-lines': {
     he: { what: 'סף מזערי של שורות בפסקה כדי שייפתח חלון.', body: 'פסקה קצרה מהסף לא תקבל מילה ראשונה מעוצבת — חלון בפסקה קצרה נראה כבד ומיותר. 4 שורות (ברירת המחדל) — איזון נוח בין יוקרה לרזרבה.' },
     en: { what: 'The minimum paragraph length (in lines) to open a window.', body: 'A paragraph shorter than the threshold gets no styled first word — a window in a short paragraph looks heavy and gratuitous. 4 lines (the default) balances grandeur and restraint.' }
+  },
+  'fn2-enabled': {
+    he: { what: 'שתי מערכות הערות בתחתית אותו עמוד: ההערות, ובנפרד מהן המקורות.', body: 'הערה שנפתחת במילת הפתיחה, למשל «[מקור: שבת לא ע"א]», עוברת למערכת השנייה. לכל מערכת מספור, סימון, גופן וקו משלה. אם אין מקום לשתיהן, המערכת הקצרה בעמוד נשארת והארוכה נמשכת בעמוד הבא. פועל כשההערות בתחתית העמוד.' },
+    en: { what: 'Two note series at the foot of the same page: the notes, and the sources apart from them.', body: 'A note that opens with the opening word, such as “[מקור: …]”, moves to the second series. Each series has its own numbering, marker, font and rule. When both do not fit, the shorter one on the page stays and the longer one continues on the next page. Works when the notes are footnotes.' }
+  },
+  'fn2-prefix': {
+    he: { what: 'המילה שבתחילת ההערה שמעבירה אותה למערכת השנייה.', body: 'המילה עצמה אינה מודפסת. ברירת המחדל: «מקור:».' },
+    en: { what: 'The word at the start of a note that moves it to the second series.', body: 'The word itself is not printed. Default: “מקור:”.' }
+  },
+  'fn2-marker-style': {
+    he: { what: 'צורת המספור של המערכת השנייה.', body: 'כדאי לבחור סימון שונה מזה של ההערות, כדי שהקורא ידע לאיזו מערכת לפנות. אם שני הסימונים זהים, האיפוס לפי עמוד אינו פועל.' },
+    en: { what: 'The numbering style of the second series.', body: 'Choose a style different from the notes, so the reader knows which series to look in. When both are the same, the per-page reset does not apply.' }
+  },
+  'fn2-run-on': {
+    he: { what: 'כל מקור נכתב בהמשך לקודמו, ולא בשורה חדשה.', body: 'חוסך מקום כשיש מקורות רבים וקצרים. אינו משנה את המערכת הראשונה.' },
+    en: { what: 'Every source continues on the line of the previous one.', body: 'Saves room when there are many short sources. The first series is not affected.' }
+  },
+  'fn2-position': {
+    he: { what: 'המערכת השנייה מתחת להערות או מעליהן.', body: 'בספרים רבים המקורות נמצאים מיד מתחת לטקסט, וההערות מתחתיהם.' },
+    en: { what: 'The second series below or above the notes.', body: 'In many books the sources come right under the text and the notes below them.' }
   },
   'ornaments-as-font': {
     he: { what: 'העיטורים והמפרידים נכתבים כתווים בגופן אחד, ולא כציורי SVG.', body: 'קובץ ה-PDF קטן יותר והעיטורים חדים בכל הגדלה. המראה והמקום אינם משתנים. שערים שיש בהם גוונים או מעברי צבע נשארים SVG. הגופן הוא הקובץ ornaments.ttf שבתיקיית התוכנה, ואפשר להתקין אותו ולהשתמש בעיטורים גם ב-Word.' },
@@ -1127,7 +1152,11 @@ if (require.main === module) {
   const gaps = [];
   for (const b of BINDINGS) {
     if (!Array.isArray(b.enum)) continue;
-    for (const v of b.enum) if (!OPT_HELP[v]) gaps.push(b.id + ':' + v);
+    for (const v of b.enum) if (!OPT_HELP[v] && !OPT_HELP[v + '@' + b.id]) gaps.push(b.id + ':' + v);
   }
+  // אותו ערך בשתי הגדרות צריך תיאור לפי ההגדרה («ערך@הגדרה»); מפתח כפול דורס את הראשון בשקט
+  const own = fs.readFileSync(__filename, 'utf8').split('const OPT_HELP = {')[1].split('\n};')[0];
+  const keys = [...own.matchAll(/^  '([^']+)': \{/gm)].map((m) => m[1]), twice = keys.filter((k, i) => keys.indexOf(k) !== i);
+  if (twice.length) { console.error('OPT_HELP כפול:', twice); process.exit(1); }
   console.log('enum values without OPT_HELP:', gaps.length, gaps.slice(0, 20));
 }

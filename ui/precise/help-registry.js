@@ -1614,6 +1614,76 @@ const HELP = {
    "body": "Saves bar height with many short notes (old-edition style). Disabled — each note opens its own line, more readable for long notes."
   }
  },
+ "fn2-enabled": {
+  "he": {
+   "what": "שתי מערכות הערות בתחתית אותו עמוד: ההערות, ובנפרד מהן המקורות.",
+   "body": "הערה שנפתחת במילת הפתיחה, למשל «[מקור: שבת לא ע\"א]», עוברת למערכת השנייה. לכל מערכת מספור, סימון, גופן וקו משלה. אם אין מקום לשתיהן, המערכת הקצרה בעמוד נשארת והארוכה נמשכת בעמוד הבא. פועל כשההערות בתחתית העמוד."
+  },
+  "en": {
+   "what": "Two note series at the foot of the same page: the notes, and the sources apart from them.",
+   "body": "A note that opens with the opening word, such as “[מקור: …]”, moves to the second series. Each series has its own numbering, marker, font and rule. When both do not fit, the shorter one on the page stays and the longer one continues on the next page. Works when the notes are footnotes."
+  }
+ },
+ "fn2-prefix": {
+  "he": {
+   "what": "המילה שבתחילת ההערה שמעבירה אותה למערכת השנייה.",
+   "body": "המילה עצמה אינה מודפסת. ברירת המחדל: «מקור:»."
+  },
+  "en": {
+   "what": "The word at the start of a note that moves it to the second series.",
+   "body": "The word itself is not printed. Default: “מקור:”."
+  }
+ },
+ "fn2-marker-style": {
+  "he": {
+   "what": "צורת המספור של המערכת השנייה.",
+   "body": "כדאי לבחור סימון שונה מזה של ההערות, כדי שהקורא ידע לאיזו מערכת לפנות. אם שני הסימונים זהים, האיפוס לפי עמוד אינו פועל."
+  },
+  "en": {
+   "what": "The numbering style of the second series.",
+   "body": "Choose a style different from the notes, so the reader knows which series to look in. When both are the same, the per-page reset does not apply."
+  }
+ },
+ "fn2-position": {
+  "he": {
+   "what": "המערכת השנייה מתחת להערות או מעליהן.",
+   "body": "בספרים רבים המקורות נמצאים מיד מתחת לטקסט, וההערות מתחתיהם."
+  },
+  "en": {
+   "what": "The second series below or above the notes.",
+   "body": "In many books the sources come right under the text and the notes below them."
+  }
+ },
+ "fn2-run-on": {
+  "he": {
+   "what": "כל מקור נכתב בהמשך לקודמו, ולא בשורה חדשה.",
+   "body": "חוסך מקום כשיש מקורות רבים וקצרים. אינו משנה את המערכת הראשונה."
+  },
+  "en": {
+   "what": "Every source continues on the line of the previous one.",
+   "body": "Saves room when there are many short sources. The first series is not affected."
+  }
+ },
+ "fn2-separator-rule": {
+  "he": {
+   "what": "«מערכת שנייה — קו הפרדה» — מערכת ההערות — הערות שוליים, הערות סיום והערות צד.",
+   "body": "בחירת ערך אחד מתוך 8 אפשרויות. כל האפשרויות ומשמעותן מפורטות להלן; האפשרות הפעילה מסומנת. ערך שאינו נתמך נופל בעדינות לברירת המחדל ומדווח ביומן."
+  },
+  "en": {
+   "what": "“Second series — separator rule” — the notes system — footnotes, endnotes and side notes.",
+   "body": "Pick one of 8 options; every option and its meaning is listed below, with the active one marked. An unsupported value falls back gracefully to the default and is reported."
+  }
+ },
+ "fn2-font": {
+  "he": {
+   "what": "«מערכת שנייה — גופן (ריק = כמו ההערות)» — מערכת ההערות — הערות שוליים, הערות סיום והערות צד.",
+   "body": "בחירת משפחת גופן מהספרייה המוטמעת (439 משפחות) ומהקטלוג המורחב, וכן מגופנים מקומיים שנקלטו (בסימון «מקומי»). הגופן נמדד במדידת אמת לפני העימוד ומוטמע בייצוא ה-PDF — התצוגה והפלט תמיד זהים. האפשרות «— ירושה (ריק) —» יורשת מהגוף או מהרמה שמעל."
+  },
+  "en": {
+   "what": "“Second series — font (empty = as the notes)” — the notes system — footnotes, endnotes and side notes.",
+   "body": "Pick a font family from the embedded library (439 families) and the extended catalog, or from locally imported fonts (marked “local”). The font is truly measured before layout and embedded in the PDF — preview and output always match. The “— inherit (empty) —” option inherits from the body or the parent level."
+  }
+ },
  "fn-placement-mode": {
   "he": {
    "what": "סדר החישוב הפנימי של העמוד עם הערות.",
@@ -3577,9 +3647,9 @@ const OPT_HELP = {
   "he": "רק איזון השארית בין הטורים, בלי לגעת בעמוד הקודם.",
   "en": "Balance the residual across columns only, without touching the previous page."
  },
- "off": {
-  "he": "כבוי — אין תיעוד מסלול.",
-  "en": "Off — no tracing."
+ "off@residual-balance-mode": {
+  "he": "כבוי — הידוק ואז דחיפה, בלי איזון ובלי אבחון.",
+  "en": "Off — tighten then push, without the new balance and diagnostic."
  },
  "A4": {
   "he": "210×297 מ״מ — התקן; ברירת המחדל של הפרויקט.",
@@ -3593,9 +3663,9 @@ const OPT_HELP = {
   "he": "ריבוע 16×16 ס״מ.",
   "en": "16×16 cm square."
  },
- "custom": {
-  "he": "מותאם אישית — מקורות הסלוטים נקבעים ידנית להלן.",
-  "en": "Custom — slot sources are set manually below."
+ "custom@page-size": {
+  "he": "גודל מותאם אישית (מוגדר כמגבלה בפרופיל IMUD).",
+  "en": "Custom size (limited under the IMUD profile)."
  },
  "17x24": {
   "he": "170×240 מ״מ — A4 שהוקטן באופן אחיד (כולל הגופן) לפורמט ספר מסחרי; TrimBox 170×240.",
@@ -3657,9 +3727,9 @@ const OPT_HELP = {
   "he": "מסגרת מעוטרת בתבנית פרחונית.",
   "en": "A frame decorated with a floral pattern."
  },
- "diamond": {
-  "he": "שורת מעוינים.",
-  "en": "A row of diamonds."
+ "diamond@page-num-frame": {
+  "he": "המספר בתוך מעוין.",
+  "en": "The number inside a diamond."
  },
  "bottom-center": {
   "he": "מרכז השוליים התחתונים.",
@@ -3709,9 +3779,9 @@ const OPT_HELP = {
   "he": "רוחב מלא — הכותרת פרוסה על פני כל הטורים, מעליהם.",
   "en": "Full width — the heading spans all columns, above them."
  },
- "regular": {
-  "he": "עמוד טקסט רגיל.",
-  "en": "A regular text page."
+ "regular@heading-*-mode": {
+  "he": "רגילה — הכותרת בזרם הטור (לא פורסת טורים).",
+  "en": "Regular — the heading flows inside the column."
  },
  "side-note": {
   "he": "כותרת־צד — הכותרת מוצבת בטור הצדדי (כפרשנות).",
@@ -3729,9 +3799,9 @@ const OPT_HELP = {
   "he": "חלון פתיחה — המילה הראשונה מוגדלת ופורשת בראש הפסקה (כמליונית).",
   "en": "Drop — the first word is enlarged and spans the paragraph opening."
  },
- "inline": {
-  "he": "בתוך הטקסט — ההערה מוצגת מיד אחרי הסמן (קונטרס).",
-  "en": "Inline — the note appears right after the marker (pamphlet style)."
+ "inline@first-word-mode": {
+  "he": "בשורה — המילה הראשונה מוגדלת בתוך השורה הראשונה.",
+  "en": "Inline — the first word is enlarged within the first line."
  },
  "bold": {
   "he": "הדגשה — המילה הראשונה מודגשת בלבד (1–2 מילים, יישור עליון).",
@@ -3766,8 +3836,8 @@ const OPT_HELP = {
   "en": "A curled scroll ornament."
  },
  "image": {
-  "he": "תמונה — נכס גרפי קבוע.",
-  "en": "Image — a fixed graphic asset."
+  "he": "תמונה — נכס גרפי (מבוררי הספרייה או הפניית IMUD).",
+  "en": "Image — a graphic asset (from the library pickers or an IMUD reference)."
  },
  "above": {
   "he": "העיטור מעל הסימן.",
@@ -3817,6 +3887,10 @@ const OPT_HELP = {
   "he": "תבנית פיצול — שם הספר מפוצל בין צידי הספר, ופרק במרכז.",
   "en": "Split preset — the book title split across sides, chapter in the center."
  },
+ "custom": {
+  "he": "מותאם אישית — מקורות הסלוטים נקבעים ידנית להלן.",
+  "en": "Custom — slot sources are set manually below."
+ },
  "gray": {
   "he": "קו אפור עדין מתחת לכותרת.",
   "en": "A subtle gray line under the head."
@@ -3833,6 +3907,10 @@ const OPT_HELP = {
   "he": "הערות סיום — בסוף הספר (עמודי הערות ייעודיים).",
   "en": "Endnotes — at the end of the book (dedicated note pages)."
  },
+ "inline": {
+  "he": "בתוך הטקסט — ההערה מוצגת מיד אחרי הסמן (קונטרס).",
+  "en": "Inline — the note appears right after the marker (pamphlet style)."
+ },
  "hebrew-geresh": {
   "he": "אותיות עבריות בסוגריים (א).",
   "en": "Hebrew letters in parentheses (Alef)."
@@ -3841,9 +3919,9 @@ const OPT_HELP = {
   "he": "כוכביות — *, **, ***…",
   "en": "Asterisks — *, **, ***…"
  },
- "continuous": {
-  "he": "רציף — הערות זורמות ברצף בתחתית העמוד.",
-  "en": "Continuous — notes flow one after another at the bottom."
+ "continuous@footnote-reset-policy": {
+  "he": "מונה רציף — אין איפוס בכל הספר.",
+  "en": "Continuous — the counter never resets."
  },
  "page": {
   "he": "איפוס בכל עמוד.",
@@ -3857,6 +3935,14 @@ const OPT_HELP = {
   "he": "איפוס בכל חלק (H1).",
   "en": "Reset on every part (H1)."
  },
+ "regular@footnote-separator-rule": {
+  "he": "קו הפרדה רגיל מעל סרגל ההערות.",
+  "en": "A regular separator line above the note bar."
+ },
+ "regular@fn2-separator-rule": {
+  "he": "קו רגיל מעל המערכת השנייה.",
+  "en": "A regular line above the second series."
+ },
  "circles": {
   "he": "שרשרת עיגולים קטנים.",
   "en": "A chain of small circles."
@@ -3869,6 +3955,10 @@ const OPT_HELP = {
   "he": "קו כוכבים.",
   "en": "A line of stars."
  },
+ "diamond": {
+  "he": "שורת מעוינים.",
+  "en": "A row of diamonds."
+ },
  "symbols-circles": {
   "he": "סמלים ועיגולים לסירוגין.",
   "en": "Symbols alternating with circles."
@@ -3877,9 +3967,21 @@ const OPT_HELP = {
   "he": "סמלים ומעוינים לסירוגין.",
   "en": "Symbols alternating with diamonds."
  },
+ "below-notes": {
+  "he": "המקורות מתחת להערות.",
+  "en": "Sources below the notes."
+ },
+ "above-notes": {
+  "he": "המקורות מעל ההערות, סמוך לטקסט.",
+  "en": "Sources above the notes, next to the text."
+ },
  "block": {
   "he": "בלוק — סרגל ההערות בלוק אחיד מתחת לטקסט.",
   "en": "Block — the note bar is one uniform block under the text."
+ },
+ "continuous": {
+  "he": "רציף — הערות זורמות ברצף בתחתית העמוד.",
+  "en": "Continuous — notes flow one after another at the bottom."
  },
  "body-first": {
   "he": "גוף תחילה — המנוע מציב את גוף העמוד ואז את סרגל ההערות (מדויק יותר).",
@@ -3941,6 +4043,10 @@ const OPT_HELP = {
   "he": "סימן וכותרת — העיטור מלווה את שניהם.",
   "en": "Both — the ornament accompanies the sign and the title."
  },
+ "regular": {
+  "he": "עמוד טקסט רגיל.",
+  "en": "A regular text page."
+ },
  "preface-open": {
   "he": "עמוד פתיחת ההקדמה (H0).",
   "en": "The foreword (H0) opening page."
@@ -3956,6 +4062,10 @@ const OPT_HELP = {
  "texture": {
   "he": "טקסטורה — נכס מרקם חוזר.",
   "en": "Texture — a repeating texture asset."
+ },
+ "off": {
+  "he": "כבוי — אין תיעוד מסלול.",
+  "en": "Off — no tracing."
  },
  "minimal": {
   "he": "מזערי — אבני דרך בלבד.",
@@ -4294,6 +4404,13 @@ const EN_LABELS = {
  "index-size-pt": "Indexes — size (pt)",
  "index-font": "Indexes — font (empty = as TOC level 3)",
  "ornaments-as-font": "Ornaments as a font (instead of SVG)",
+ "fn2-enabled": "Two note series (sources apart)",
+ "fn2-prefix": "Second series — opening word",
+ "fn2-marker-style": "Second series — marker style",
+ "fn2-position": "Second series — position",
+ "fn2-run-on": "Second series — run on",
+ "fn2-separator-rule": "Second series — separator rule",
+ "fn2-font": "Second series — font (empty = as the notes)",
  "toc-general-style": "General TOC — style",
  "toc-detail-style": "Detailed TOC — style",
  "toc-extended-enabled": "Extended TOC — every siman with a summary",

@@ -129,66 +129,57 @@ function makeCounter(policy, start = 0, startKey = null) {
  * @param {Array} pages - עמודי המודל (לאחר planPages; footnotes מצורפות)
  * @param {object} opts - { markerStyle, markersByToken, customMarks, blocks, eventLog }
  *   markersByToken: Map tokenId→[{noteIndex,marker}] (הסמנים הישנים — מהפענוח)
- *   customMarks: Set של סמני סגנונות-מותאמים — בהתנגשות עם סמן ישן מדלגים
+ *   customMarks: Set של סמנים ממונה של סגנון מותאם — בהתנגשות עם סמן ישן מדלגים
  *                בבטחה (אין דריסה עיוורת של סמן מותאם).
  * @returns {{renumbered:number, skipped:string|null}} — כמה סמנים הוחלפו; אם דילוג — סיבתו.
  */
 function renumberPageScopedMarkers(pages, opts) {
-  const { markerStyle, markerSeparator, markersByToken, customMarks, blocks, eventLog } = opts || {};
-  const tokenMark = new Map(); // tokenId → סמן חדש (מופע ראשון)
+  const { markerStyle, secondStyle, markerSeparator, markersByToken, customFootnoteMarkers, customMarks, blocks, eventLog } = opts || {};
+  const separator = markerSeparator != null ? markerSeparator : '.';
+  const skip = (reason, marker) => {
+    if (eventLog) eventLog.emit('notes', 'fn-renumber-page-skip', { reason, marker });
+    return { renumbered: 0, skipped: reason };
+  };
 
-  // שלב א (תכנון בלבד — בלי מוטציה): מספור פר-עמוד לפי סדר הופעה ראשון
+  // שלב א (תכנון בלבד — בלי מוטציה): מספור פר-עמוד לפי סדר ההופעה הראשונה. הזהות היא הסמן הישן,
+  // שהוא ייחודי לכל הערה (הקצאה רציפה) — לא הפסקה: בפסקה אחת יכולות להיות כמה הערות.
+  // לכל מערכת הערות רצף משלה.
+  const oldToNew = new Map(), seriesOf = new Map();
+  const own = (n) => Boolean(n.customStyle && customMarks && customMarks.has(String(n.marker))); // מונה של סגנון מותאם
   let anyChange = false;
   for (const pg of pages) {
-    let seq = 0;
+    const seq = {};
     for (const n of (pg.footnotes || [])) {
-      if (!n || n.tokenId == null) continue;
-      if (!tokenMark.has(n.tokenId)) {
-        seq += 1;
-        tokenMark.set(n.tokenId, markerFor(seq, markerStyle, { separator: markerSeparator != null ? markerSeparator : '.' }));
-      }
-      if (n.marker !== tokenMark.get(n.tokenId)) anyChange = true;
+      if (!n || n.marker == null || own(n) || n.isContinuation || n.mode === 'split-rest') continue; // המשך — הסמן של תחילת ההערה
+      const series = n.series || 1, old = String(n.marker);
+      if (seriesOf.has(old) && seriesOf.get(old) !== series) return skip('series-marker-collision', old);
+      if (oldToNew.has(old)) continue;
+      seriesOf.set(old, series);
+      seq[series] = (seq[series] || 0) + 1;
+      const nm = markerFor(seq[series], series === 1 ? markerStyle : secondStyle, { separator });
+      oldToNew.set(old, nm);
+      if (nm !== old) anyChange = true;
     }
   }
   if (!anyChange) return { renumbered: 0, skipped: null };
 
-  // שלב ב: מפת סמן-ישן→סמן-חדש (הסמנים הישנים ייחודיים — הקצאה רציפה).
   // הבדיקה קודמת לכל מוטציה: התנגשות עם סמן מותאם ⇒ דילוג מלא ונקי.
-  const oldToNew = new Map();
-  for (const [tokenId, assigns] of (markersByToken || new Map())) {
-    const nm = tokenMark.get(tokenId);
-    if (nm == null) continue;
-    for (const a of assigns) {
-      if (a.marker !== nm) oldToNew.set(a.marker, nm);
-    }
-  }
-  for (const oldM of oldToNew.keys()) {
-    if (customMarks && customMarks.has(oldM)) {
-      if (eventLog) eventLog.emit('notes', 'fn-renumber-page-skip', { reason: 'custom-marker-collision', marker: oldM });
-      return { renumbered: 0, skipped: 'custom-marker-collision' };
-    }
-  }
-  if (!oldToNew.size) return { renumbered: 0, skipped: null };
+  for (const [oldM, nm] of oldToNew) if (nm !== oldM && customMarks && customMarks.has(oldM)) return skip('custom-marker-collision', oldM);
 
-  // שלב ג (החלה): מרזב — כל מופע/שבר/הצגה-חוזרת מקבל את סמן המופע הראשון
+  // שלב ב (החלה): מרזב — כל מופע/שבר/הצגה-חוזרת מקבל את סמן המופע הראשון
   let renumbered = 0;
   for (const pg of pages) {
     for (const n of (pg.footnotes || [])) {
-      if (!n || n.tokenId == null) continue;
-      const nm = tokenMark.get(n.tokenId);
+      if (!n || n.marker == null || own(n)) continue;
+      const nm = oldToNew.get(String(n.marker));
       if (nm != null && n.marker !== nm) { n.marker = nm; renumbered++; }
     }
   }
 
-  // שלב ד: החלפה בגוף המסמך — שתי תבניות מילה:
+  // שלב ג: החלפה בגוף המסמך — שתי תבניות מילה:
   //   (1) סמן מתויג (D-53): …\uE102סמן (לפני NBSP או בסוף המילה)
   //   (2) הערה שנדחתה לגוף: סמן\uE000טקסט (בראש המילה)
-  const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const res = [];
-  for (const [oldM, newM] of oldToNew) {
-    res.push([new RegExp('\\uE102' + esc(oldM) + '(?=\\u00A0|$)', 'g'), '\uE102' + newM]);
-    res.push([new RegExp('^' + esc(oldM) + '\\uE000'), newM + '\uE000']);
-  }
+  const swap = (all, lead, old, tail) => (oldToNew.has(old) ? lead + oldToNew.get(old) + tail : all);
   let touchedWords = 0;
   for (const pg of pages) {
     for (const col of (pg.columns || [])) {
@@ -196,22 +187,22 @@ function renumberPageScopedMarkers(pages, opts) {
         if (!Array.isArray(ln.words)) continue;
         for (let wi = 0; wi < ln.words.length; wi++) {
           const w = ln.words[wi];
-          if (typeof w !== 'string') continue;
-          let out = w;
-          for (const [re, to] of res) out = out.replace(re, to);
+          if (typeof w !== 'string' || (!w.includes('\uE102') && !w.includes('\uE000'))) continue;
+          const out = w.replace(/(\uE102)([^\u00A0\uE102]+)(\u00A0|$)/g, swap).replace(/^()([^\uE000]+)(\uE000)/, swap);
           if (out !== w) { ln.words[wi] = out; touchedWords++; }
         }
       }
     }
   }
 
-  // שלב ה: עדכון הרישומים (noteAssignments/rejectedNotes של הבלוקים) — אמת-דיווח
+  // שלב ד: עדכון הרישומים (noteAssignments/rejectedNotes של הבלוקים) — אמת-דיווח
   for (const [, assigns] of (markersByToken || new Map())) {
     for (const a of assigns) {
       const nm = oldToNew.get(a.marker);
       if (nm != null) a.marker = nm;
     }
   }
+  for (const [tokenId, mark] of (customFootnoteMarkers || new Map())) if (oldToNew.has(mark)) customFootnoteMarkers.set(tokenId, oldToNew.get(mark));
   for (const b of (blocks || [])) {
     for (const n of (b.rejectedNotes || [])) {
       const nm = oldToNew.get(n.marker);

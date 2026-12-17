@@ -2,6 +2,7 @@
 'use strict';
 
 const { assignFootnoteLanes } = require('./footnote-lanes'); // **שלב 5 (חילוץ שורש מ-PR #16):** מקור-אמת יחיד לחלוקת נתיבי המרזב
+const { seriesGroups, runsOn, placingOrder, seriesGapPx } = require('../notes/series'); // מערכת הערות שנייה
 const NM = require('./notes-model'); // **שלב 6 פרוסה 2:** ליבת השבירה/החותמת האחידה + SSOT פקטורי הגופן
 // **D-12ג / D-156(4):** אריסת run-on — אותה פונקציה לתקציב ולהקרנה (גובה = דיו)
 
@@ -139,7 +140,13 @@ function bodyFirstStartsFloorPx(pageNotes, settings, measure) {
     if (!isCont) lastFresh = i;
   }
   if (lastFresh < 0) return 0;
-  if (settings['footnote-run-on'] === true) {
+  if (seriesGroups(pageNotes, settings).length > 1) { // שתי מערכות: הקצרה בשלמותה, ומהארוכה עד תחילת האחרונה
+    const heightOf = (n) => (n.heightPx != null ? n.heightPx : noteHeight(n, settings, measure));
+    const { order, short } = placingOrder(pageNotes, settings, heightOf), list = order.map((i) => pageNotes[i]);
+    return getFootnotesReservedHeight(list.slice(0, short), settings, measure) + seriesGapPx(lineH)
+      + (bodyFirstStartsFloorPx(list.slice(short), settings, measure) || lineH);
+  }
+  if (runsOn(pageNotes[0], settings)) {
     // מודל חד-נתיבי שמרני — כמו החישוב ההיסטורי (הרצפה חלה גם במרזב דו-טורי)
     const rep = NM.repackNoteLane(pageNotes, laneWidth(settings));
     const it = rep.items[lastFresh];
@@ -192,8 +199,12 @@ function bodyFirstBudgetPx(pageNotes, settings, measure, usableHeightPx, bodyLin
 function getFootnotesReservedHeight(pageNotes, settings, measure) {
   if (!settings['footnotes-enabled']) return 0;
   if (!pageNotes || !pageNotes.length) return 0;
+  const groups = seriesGroups(pageNotes, settings);
+  if (groups.length > 1) { // כל מערכת בפני עצמה, ורווח ביניהן
+    return groups.reduce((s, g) => s + getFootnotesReservedHeight(g, settings, measure), seriesGapPx(noteMetrics(settings).lineHeightPx));
+  }
   const cols = settings['footnote-columns'];
-  if (settings['footnote-run-on'] === true) {
+  if (runsOn(pageNotes[0], settings)) {
     const laneW = laneWidth(settings);
     if (cols === 1) return NM.repackNoteLane(pageNotes, laneW).totalHeightPx;
     const heights = pageNotes.map(n => n.heightPx != null ? n.heightPx : noteHeight(n, settings, measure));
