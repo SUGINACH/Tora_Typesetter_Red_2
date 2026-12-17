@@ -364,6 +364,16 @@ function capHeightEmOf(font) {
   return (font.ascender / font.unitsPerEm) * 0.7;
 }
 
+/** גובה אות עברית (ה) ב־em, מקו הבסיס עד ראש האות; null = הגופן אינו נושא קווי TrueType. */
+function hebrewHeightEmOf(font) {
+  const glyf = font.tables.glyf, loca = font.tables.loca, g = glyphIdOf(font, 'ה');
+  if (!glyf || !loca || !g) return null;
+  const at = (i) => (font.indexToLocFormat ? u32(font.bytes, loca.offset + i * 4) : u16(font.bytes, loca.offset + i * 2) * 2);
+  if (at(g + 1) <= at(g)) return null;
+  const top = s16(font.bytes, glyf.offset + at(g) + 8); // yMax בכותרת הצורה
+  return top > 0 ? top / font.unitsPerEm : null;
+}
+
 /** האם תו הוא סימן מאפס־רוחב (ניקוד/טעמים): ממופה עם advance=0. */
 function isZeroAdvanceMark(font, ch) {
   const g = glyphIdOf(font, ch);
@@ -372,5 +382,5 @@ function isZeroAdvanceMark(font, ch) {
 
 module.exports = {
   parseFont, glyphIdOf, advanceUnitsOf, advanceEmOf, kernUnitsOf,
-  capHeightEmOf, isZeroAdvanceMark, setMissingGlyphFallbackFont, missingGlyphFallbackEm
+  capHeightEmOf, hebrewHeightEmOf, isZeroAdvanceMark, setMissingGlyphFallbackFont, missingGlyphFallbackEm
 };

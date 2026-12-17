@@ -2834,6 +2834,39 @@ const BINDINGS = [
     "note": null
   },
   {
+    "id": "side-note-anchor",
+    "control": "sel-snote-anchor",
+    "panel": "הערות שוליים וסיום",
+    "panelKey": "NOTES",
+    "labelHe": "גובה כותרת הצד מול הפסקה",
+    "type": "enum",
+    "def": "top",
+    "enum": [
+      "top",
+      "middle",
+      "bottom",
+      "line-box"
+    ],
+    "min": null,
+    "max": null,
+    "step": null,
+    "note": "ראש מול ראש, מרכז מול מרכז או תחתית מול תחתית, לפי האותיות שרואים"
+  },
+  {
+    "id": "side-note-offset-mm",
+    "control": "rng-snote-offset",
+    "panel": "הערות שוליים וסיום",
+    "panelKey": "NOTES",
+    "labelHe": "הזזת כותרת הצד (מ״מ; מינוס = למעלה)",
+    "type": "number",
+    "def": 0,
+    "enum": null,
+    "min": -30,
+    "max": 30,
+    "step": 0.5,
+    "note": "הזזה מנקודת העיגון: מספר חיובי = למטה, שלילי = למעלה"
+  },
+  {
     "id": "f-note-body-color",
     "control": "inp-fnote-body-color",
     "panel": "הערות שוליים וסיום",

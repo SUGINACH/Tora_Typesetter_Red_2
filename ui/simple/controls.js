@@ -18,6 +18,7 @@ const HEADING_FONTS = [0, 1, 2, 3, 4, 5, 6].map((n) => `heading-${n}-font`).conc
 const on = (key) => (s) => s[key] === true;
 const opensWithWord = (s) => s['first-word-mode'] === 'drop' || s['first-word-mode'] === 'inline';
 const hasIndex = (s) => s['index-sources-enabled'] === true || s['index-subjects-enabled'] === true;
+const anchored = (s) => s['heading-7-mode'] === 'side-note';
 const hasPageNum = (s) => s['page-num-position'] !== 'none';
 
 const SECTIONS = [
@@ -51,6 +52,8 @@ const SECTIONS = [
     { key: 'heading-1-size-pt', label: 'גודל שם החלק', unit: 'נק׳', step: 0.5 },
     { key: 'heading-2-size-pt', label: 'גודל שם הסימן', unit: 'נק׳', step: 0.5 },
     { key: 'heading-3-size-pt', label: 'גודל כותרת המשנה', unit: 'נק׳', step: 0.5 },
+    { key: 'side-note-anchor', label: 'כותרת הצד עומדת מול', when: anchored, options: { top: 'ראש הפסקה', middle: 'אמצע הפסקה', bottom: 'סוף הפסקה' } },
+    { key: 'side-note-offset-mm', label: 'הזזת כותרת הצד (מינוס = למעלה)', unit: 'מ״מ', step: 0.5, when: anchored },
     { key: 'siman-enabled', label: 'המילה «סימן» ומספרו מעל הכותרת' },
     { key: 'siman-size-pt', label: 'גודל שורת הסימן', unit: 'נק׳', step: 0.5, when: on('siman-enabled') },
     { key: 'siman-reset-on-part', label: 'הסימנים מתחילים מא׳ בכל חלק', when: on('siman-enabled') },

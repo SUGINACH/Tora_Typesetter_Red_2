@@ -418,6 +418,8 @@ const EN = {
   'יישור כותרות-הצד (ממורזן/לפי הטור)': 'Side-note headings alignment',
   'יישור מילה ראשונה לקו בסיס גוף': 'Align first word cap to body baseline',
   'יישור שורה אחרונה בפסקה': 'Last line alignment in a paragraph',
+  'גובה כותרת הצד מול הפסקה': 'Side heading height against its paragraph',
+  'הזזת כותרת הצד (מ״מ; מינוס = למעלה)': 'Side heading offset (mm; minus = up)',
   'מילוי שורה אחרונה: הרווח הגדול ביותר בין מילים (%)': 'Last-line fill: widest space between words (%)',
   'מילוי שורה אחרונה: הרווח הקטן ביותר בין מילים (%)': 'Last-line fill: narrowest space between words (%)',
   'מילוי שורה אחרונה: יישור שורה שאי אפשר למלא': 'Last-line fill: alignment of a line that cannot be filled',

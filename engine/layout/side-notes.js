@@ -54,6 +54,47 @@ function lineYTop(page, colIdx, lineIdx) {
   return y;
 }
 
+const LETTER_EM = 0.55; // גובה אות עברית כשאין גופן רשום (בגופני הספר: 0.53–0.60)
+
+/** גובה האותיות של משפחה, ב-em */
+function letterEm(family) {
+  const { registeredFonts } = require('../typography/measure-api');
+  const { hebrewHeightEmOf } = require('../typography/font-metrics');
+  const font = family ? registeredFonts.get(family) : null;
+  return (font && hebrewHeightEmOf(font)) || LETTER_EM;
+}
+
+/**
+ * הגובה שבו כותרת הצד עומדת מול הפסקה שלה (side-note-anchor): ראש מול ראש, מרכז מול מרכז
+ * או תחתית מול תחתית. הגבולות הם האותיות שרואים ולא תיבת השורה: ראש האותיות בשורה הראשונה
+ * (או ראש המילה המוגדלת), וקו הבסיס של האחרונה. פסקה שממשיכה לטור או לעמוד הבא נמדדת לפי
+ * החלק שבטור שבו היא נפתחת.
+ * @returns {{yTop:number, inset:number}} — inset: המרחק מראש התיבה של הכותרת עד ראש האותיות שלה
+ */
+function anchoredTop(page, anchor, sn, settings, measure) {
+  const PT = 96 / 72, asc = measure.ascentEm(), desc = measure.descentEm();
+  // אותו קו בסיס כמו בציור (attachBaselines, projectStampedRows)
+  const base = (h, px) => Math.max(0, (h - (asc + desc) * px) / 2) + asc * px;
+  const bodyPt = settings['body-font-size-pt'];
+  const col = page.columns[anchor.colIdx], tokOf = (l) => (l.tokenId != null ? l.tokenId : (l.meta && l.meta.tokenId));
+  let end = anchor.lineIdx;
+  while (end + 1 < col.length && tokOf(col[end + 1]) === tokOf(col[anchor.lineIdx])) end++;
+  const baseOf = (i) => lineYTop(page, anchor.colIdx, i) + (col[i].gapBeforePx || 0)
+    + base((col[i].heightPx || 0) * (col[i].aqStretch || 1), (col[i].sizePt || bodyPt) * PT);
+  const first = col[anchor.lineIdx], firstBase = baseOf(anchor.lineIdx), firstPt = first.sizePt || bodyPt;
+  let top = firstBase - letterEm(settings['body-font']) * firstPt * PT;
+  if (first.windowWords && first.windowWords.length) { // המילה המוגדלת יושבת 2px מתחת לקו הבסיס
+    top = Math.min(top, firstBase + 2 - letterEm(settings['first-word-font']) * firstPt * (Number(settings['first-word-size-em']) || 1.5) * PT);
+  }
+  const bottom = baseOf(end);
+  const notePx = ((sn.stampCtx && Number(sn.stampCtx.sizePt)) || bodyPt * 0.75) * PT, noteBase = base(sn.lineH, notePx);
+  const inset = noteBase - letterEm(sn.stampCtx && sn.stampCtx.fontName) * notePx;
+  const last = sn.heightPx - sn.lineH + noteBase; // קו הבסיס של השורה האחרונה בכותרת
+  const mode = settings['side-note-anchor'];
+  const y = mode === 'bottom' ? bottom - last : mode === 'middle' ? (top + bottom - inset - last) / 2 : top - inset;
+  return { yTop: y + (Number(settings['side-note-offset-mm']) || 0) * 96 / 25.4, inset };
+}
+
 /** מציאת שורת האנקור הראשונה בעמוד → (colIdx, lineIdx) או null. */
 function findAnchorLine(page, anchorToken) {
   for (let c = 0; c < page.columns.length; c++) {
@@ -115,6 +156,8 @@ function placeSideNotes(pages, settings, measureFn, hooks = {}) {
     // 514/596 עמודי-הערות משתמשים בשני השוליים גם יחד. מפל הדחיקה
     // (push-down) נשאר פר-צד — שני השוליים זורמים בלתי-תלויים.
     const lastBottomBySide = { right: -1, left: -1 };
+    const limit = page.template.contentBox.bottom + CONTAINMENT_PX;
+    const onSide = { right: [], left: [] }; // הכותרות שכבר הוצבו, לפי צד
 
     for (let i = 0; i < queue.length; i++) {
       const sn = queue[i];
@@ -141,6 +184,29 @@ function placeSideNotes(pages, settings, measureFn, hooks = {}) {
         : (page.isRecto !== false ? 'left' : 'right');
       sn.side = side;
       let yTop = anchorY;
+      if (hooks.measure && anchor && sn.itemKind !== 'info-box' && settings['side-note-anchor'] !== 'line-box') {
+        const at = anchoredTop(page, anchor, sn, settings, hooks.measure);
+        yTop = Math.max(page.template.contentBox.top - CONTAINMENT_PX, at.yTop);
+        // אין מקום עד תחתית העמוד: הכותרת וקודמותיה עולות, ולא עוברות לעמוד שהפסקה אינה בו
+        const prev = onSide[side], makeRoom = (top) => {
+          let t = Math.min(top, limit - h);
+          const moved = [];
+          for (let k = prev.length - 1; k >= 0 && prev[k].yTop + prev[k].heightPx + STACK_GAP_PX > t; k--) {
+            if (prev[k].itemKind === 'info-box') return null;
+            t = t - STACK_GAP_PX - prev[k].heightPx; moved.push([prev[k], t]);
+          }
+          return t >= page.template.contentBox.top - at.inset - 0.01 ? moved : null;
+        };
+        const pushed = lastBottomBySide[side] >= 0 ? Math.max(yTop, lastBottomBySide[side] + STACK_GAP_PX) : yTop;
+        if (pushed + h > limit) {
+          const moved = makeRoom(pushed);
+          if (moved) {
+            for (const [r, t] of moved) r.yTop = t;
+            yTop = limit - h;
+            if (prev.length) lastBottomBySide[side] = prev[prev.length - 1].yTop + prev[prev.length - 1].heightPx;
+          }
+        }
+      }
       // push-down cascade (פר-צד): אין לחפוף את ההערה הקודמת באותו השוליים
       if (lastBottomBySide[side] >= 0 && yTop < lastBottomBySide[side] + STACK_GAP_PX) yTop = lastBottomBySide[side] + STACK_GAP_PX;
       if (trace) trace.emit(page.index, 'side-note-allocated', {
@@ -171,6 +237,7 @@ function placeSideNotes(pages, settings, measureFn, hooks = {}) {
       };
       placed.push(rec);
       page.sideNotes.push(rec); // מה שמוקם בפועל בעמוד זה (נרנדר)
+      onSide[side].push(rec);
       lastBottomBySide[side] = yTop + h;
     }
   }

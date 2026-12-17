@@ -194,6 +194,7 @@ const EN_LABELS = {
   'f-note-body-font': 'Footnote body font',
   's-note-body-font': 'Side-note body font',
   'side-note-align': 'Side-note headings alignment',
+  'side-note-anchor': 'Side heading height against its paragraph', 'side-note-offset-mm': 'Side heading offset (mm; minus = up)',
   'f-note-body-color': 'Footnote body color',
   's-note-body-color': 'Side-note body color',
   'fn-bar-max-height-px': 'Footnote bar max height (px)',
@@ -602,6 +603,10 @@ const OPT_HELP = {
   'table': { he: 'טבלאות מכוילות — מדידה לפי טבלת רוחבים (מהיר, קירוב).', en: 'Tables — measurement via width tables (fast, approximate).' },
   'font-metrics': { he: 'מדדי גופן — מדידה מטבלאות הגופן עצמו.', en: 'Font metrics — measurement from the font’s own tables.' },
   'shaped': { he: 'מעוצב — מדידת HarfBuzz מלאה (מדויקת ביותר, כולל קירנינג וניקוד).', en: 'Shaped — full HarfBuzz measurement (most accurate, incl. kerning and niqqud).' },
+  'top@side-note-anchor': { he: 'ראש הכותרת מול ראש הפסקה.', en: 'Top of the heading at the top of the paragraph.' },
+  'middle@side-note-anchor': { he: 'מרכז הכותרת מול מרכז הפסקה.', en: 'Center of the heading at the center of the paragraph.' },
+  'bottom@side-note-anchor': { he: 'תחתית הכותרת מול תחתית הפסקה.', en: 'Bottom of the heading at the bottom of the paragraph.' },
+  'line-box@side-note-anchor': { he: 'המיקום הקודם: מעט מעל ראש הפסקה.', en: 'The previous position: slightly above the top of the paragraph.' },
   // side-note-align
   'column': { he: 'לפי הטור — יישור כלפי טור ההערות.', en: 'Column — aligned toward the notes column.' },
   // first-word-length
@@ -828,6 +833,14 @@ const ID_HELP = {
   'body-last-line-align': {
     he: { what: 'יישור השורה האחרונה בפסקה.', body: 'בטקסט מיושר השורה האחרונה נשארת חופשית: «מרכז» — אופן מסורתי בספרי קודש (כמו סיום פסוק); «ימין» — פתיחה רגילה; «מתיחה» — השורה נפרשת על כל הטור, גם אם נשארה בה מילה אחת; «מילוי» — הרווחים בכל הפסקה משתנים מעט, כך שהשורה האחרונה מתמלאת או נבלעת בשורות שלפניה. פסקה שאי אפשר למלא בלי רווחים מוגזמים נשארת ממורכזת.' },
     en: { what: 'Alignment of the last line in a paragraph.', body: 'In justified text the last line stays free: “center” — the traditional sacred-book ending (like a verse end); “right” — the normal opening; “stretch” — the line spreads across the column even if one word is left; “fill” — the spaces of the whole paragraph change slightly, so the last line is filled or absorbed by the lines before it. A paragraph that cannot be filled without excessive spaces stays centered.' }
+  },
+  'side-note-anchor': {
+    he: { what: 'מול איזה חלק של הפסקה עומדת כותרת הצד.', body: 'המדידה היא לפי האותיות: ראש האותיות בשורה הראשונה (או ראש המילה המוגדלת) ותחתית השורה האחרונה. פסקה שממשיכה לטור או לעמוד הבא נמדדת לפי החלק שבטור שבו היא נפתחת. כותרות שהיו עולות זו על זו מתרחקות, וכותרת שאין לה מקום עד תחתית העמוד עולה מעט.' },
+    en: { what: 'Which part of the paragraph the side heading is level with.', body: 'Measured by the letters: the top of the first line (or of the enlarged first word) and the bottom of the last line. A paragraph that continues in the next column or page is measured by the part in the column where it opens. Headings that would overlap move apart, and a heading with no room before the page bottom moves up a little.' }
+  },
+  'side-note-offset-mm': {
+    he: { what: 'הזזת כותרת הצד מנקודת העיגון, במילימטרים.', body: 'מספר חיובי מוריד את הכותרת, ומספר שלילי מעלה אותה. 0 = בדיוק מול הנקודה שנבחרה.' },
+    en: { what: 'Moves the side heading from its anchor point, in millimeters.', body: 'A positive number moves the heading down, a negative number moves it up. 0 = exactly at the chosen point.' }
   },
   'last-line-fill-max-gap': {
     he: { what: 'עד כמה מותר לרווח בין מילים לגדול כדי למלא שורה אחרונה.', body: 'באחוזים מהרווח הרגיל, ורק כשיישור השורה האחרונה הוא «מילוי». ערך גבוה ממלא יותר פסקאות, והרווחים בהן גדולים יותר. ב-250 מתמלאת בערך מחצית מהפסקאות.' },

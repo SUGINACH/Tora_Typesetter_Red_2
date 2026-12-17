@@ -1774,6 +1774,26 @@ const HELP = {
    "body": "Pick one of 2 options; every option and its meaning is listed below, with the active one marked. An unsupported value falls back gracefully to the default and is reported."
   }
  },
+ "side-note-anchor": {
+  "he": {
+   "what": "מול איזה חלק של הפסקה עומדת כותרת הצד.",
+   "body": "המדידה היא לפי האותיות: ראש האותיות בשורה הראשונה (או ראש המילה המוגדלת) ותחתית השורה האחרונה. פסקה שממשיכה לטור או לעמוד הבא נמדדת לפי החלק שבטור שבו היא נפתחת. כותרות שהיו עולות זו על זו מתרחקות, וכותרת שאין לה מקום עד תחתית העמוד עולה מעט."
+  },
+  "en": {
+   "what": "Which part of the paragraph the side heading is level with.",
+   "body": "Measured by the letters: the top of the first line (or of the enlarged first word) and the bottom of the last line. A paragraph that continues in the next column or page is measured by the part in the column where it opens. Headings that would overlap move apart, and a heading with no room before the page bottom moves up a little."
+  }
+ },
+ "side-note-offset-mm": {
+  "he": {
+   "what": "הזזת כותרת הצד מנקודת העיגון, במילימטרים.",
+   "body": "מספר חיובי מוריד את הכותרת, ומספר שלילי מעלה אותה. 0 = בדיוק מול הנקודה שנבחרה."
+  },
+  "en": {
+   "what": "Moves the side heading from its anchor point, in millimeters.",
+   "body": "A positive number moves the heading down, a negative number moves it up. 0 = exactly at the chosen point."
+  }
+ },
  "f-note-body-color": {
   "he": {
    "what": "«צבע גוף הערת־שוליים» — מערכת ההערות — הערות שוליים, הערות סיום והערות צד.",
@@ -4157,6 +4177,22 @@ const OPT_HELP = {
   "he": "מעוצב — מדידת HarfBuzz מלאה (מדויקת ביותר, כולל קירנינג וניקוד).",
   "en": "Shaped — full HarfBuzz measurement (most accurate, incl. kerning and niqqud)."
  },
+ "top@side-note-anchor": {
+  "he": "ראש הכותרת מול ראש הפסקה.",
+  "en": "Top of the heading at the top of the paragraph."
+ },
+ "middle@side-note-anchor": {
+  "he": "מרכז הכותרת מול מרכז הפסקה.",
+  "en": "Center of the heading at the center of the paragraph."
+ },
+ "bottom@side-note-anchor": {
+  "he": "תחתית הכותרת מול תחתית הפסקה.",
+  "en": "Bottom of the heading at the bottom of the paragraph."
+ },
+ "line-box@side-note-anchor": {
+  "he": "המיקום הקודם: מעט מעל ראש הפסקה.",
+  "en": "The previous position: slightly above the top of the paragraph."
+ },
  "column": {
   "he": "לפי הטור — יישור כלפי טור ההערות.",
   "en": "Column — aligned toward the notes column."
@@ -4374,6 +4410,8 @@ const EN_LABELS = {
  "f-note-body-font": "Footnote body font",
  "s-note-body-font": "Side-note body font",
  "side-note-align": "Side-note headings alignment",
+ "side-note-anchor": "Side heading height against its paragraph",
+ "side-note-offset-mm": "Side heading offset (mm; minus = up)",
  "f-note-body-color": "Footnote body color",
  "s-note-body-color": "Side-note body color",
  "fn-bar-max-height-px": "Footnote bar max height (px)",

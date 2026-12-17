@@ -259,6 +259,9 @@ const registry = [
   // ימינה. ההכרעה במנוע (materialize — מיקומי מילים אבסולוטיים) ומוקרנת ללא
   // חישוב חדש; אין לבלבל עם D-120 (כותרות עליונות).
   K('side-note-align', 'enum', 'center', P.NOTES, 'sel-snote-align', ['core/materialize'], 'fx:snote-align', { enum: ['center', 'column'] }),
+  // הגובה של כותרת הצד מול הפסקה שלה. line-box = המיקום של RED המקורי, מעט מעל הפסקה (השער הרשמי מעביר אותו).
+  K('side-note-anchor', 'enum', 'top', P.NOTES, 'sel-snote-anchor', ['layout/side-notes'], 'fx:snote-anchor', { enum: ['top', 'middle', 'bottom', 'line-box'], note: 'ראש מול ראש, מרכז מול מרכז או תחתית מול תחתית, לפי האותיות שרואים' }),
+  K('side-note-offset-mm', 'number', 0, P.NOTES, 'rng-snote-offset', ['layout/side-notes'], 'fx:snote-offset', { min: -30, max: 30, step: 0.5, note: 'הזזה מנקודת העיגון: מספר חיובי = למטה, שלילי = למעלה' }),
   // **S73 (צבע פר-גופן — הערות):** ברירת מחדל שחורה (בקשת משתמש מפורשת:
   // "ברירת המחדל של כל הגופנים ללא יוצא מן הכלל = שחור"). האפור הקבוע
   // (#404040) של הערות-הצד הוחלף בהגדרה.
