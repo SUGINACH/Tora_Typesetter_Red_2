@@ -162,13 +162,13 @@ function buildShaarBlocks(page, settings, metadata) {
         // ההמשך ב-David Libre המכויל (כמו ההקשחה במורשת — הייחוס בגופן זה);
         // **Iteration-003 (parity משקל):** בייחוס רגיל (ToraEx4="David Libre
         // Regular"), לא מודגש — המפתח המילולי בחותמת מביא את הקובץ הרגיל.
-        B.push({ cls: 'book-subtitle', text: titleSub, sizePt: num(settings['shaar-subtitle-size-pt']), bold: false, yTop: PT(469.7), followGap: 40.8, fontFamily: 'David Libre' });
+        B.push({ cls: 'book-subtitle', text: titleSub, sizePt: num(settings['shaar-sub-subtitle-size-pt'] ?? 21), bold: false, yTop: PT(469.7), followGap: 40.8, fontFamily: 'David Libre' });
       }
     } else {
       B.push({ cls: 'book-title-main', text: titleMain, sizePt: 36 });
       if (titleSub) {
         B.push({ cls: 'shaar-crown', text: '', sizePt: 0, graphic: 'crown-sub' });
-        B.push({ cls: 'book-subtitle', text: titleSub, sizePt: num(settings['shaar-subtitle-size-pt']), bold: true });
+        B.push({ cls: 'book-subtitle', text: titleSub, sizePt: num(settings['shaar-sub-subtitle-size-pt'] ?? 21), bold: true });
       }
     }
   } else {
@@ -185,11 +185,11 @@ function buildShaarBlocks(page, settings, metadata) {
       String(value).split('\n').map(l => l.trim()).filter(Boolean)
         .forEach(l => B.push({ cls: 'back-shaar-text-line', text: l, sizePt, ...(imudProf && yTop != null ? { yTop } : {}) }));
     };
-    if (copyright) B.push({ cls: 'back-shaar-copyright-header', text: 'כל הזכויות שמורות', sizePt: 13.5, bold: !imudProf, ...(imudProf ? { yTop: PT(191.8) } : {}) });
-    pushSection(copyright, 10, PT(216.4));
-    pushSection(publisher, 11, PT(357.3));
-    pushSection(contact, 10, PT(500.9));
-    pushSection(extra, 9.5, PT(644.3));
+    if (copyright) B.push({ cls: 'back-shaar-copyright-header', text: 'כל הזכויות שמורות', sizePt: num(settings['shaar-back-header-size-pt'] ?? 13.5), bold: !imudProf, ...(imudProf ? { yTop: PT(191.8) } : {}) });
+    pushSection(copyright, num(settings['shaar-back-copyright-size-pt'] ?? 10), PT(216.4));
+    pushSection(publisher, num(settings['shaar-back-publishing-size-pt'] ?? 11), PT(357.3));
+    pushSection(contact, num(settings['shaar-back-contact-size-pt'] ?? 10), PT(500.9));
+    pushSection(extra, num(settings['shaar-back-extra-size-pt'] ?? 9.5), PT(644.3));
   }
   return { mode: box.mode, box, blocks: B.filter(b => String(b.text || '').length || b.graphic) };
 }

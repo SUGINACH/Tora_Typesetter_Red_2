@@ -103,7 +103,7 @@ function boot() {
   const mount = document.getElementById('app');
   if (!mount) return;
   injectPageBaseCss();
-  const ASSET_VERSION = '2026-12-17-d34'; // cache-busting: מנע גרסה מיושנת מהמטמון אחרי פריסה
+  const ASSET_VERSION = '2026-12-17-d35'; // cache-busting: מנע גרסה מיושנת מהמטמון אחרי פריסה
   // **S5.2:** התעבורה מקבלת מפעל () => new Worker(url) במקום מופע קיים —
   // cancel/קריסה (terminate) נטרלו בעבר את המנוע לצמיתות; עכשיו הפוסט הבא
   // בונה מופע חדש מאותו URL (כולל ?v=). בלי זה כל בקשה אחרי ביטול הוחברה
@@ -274,6 +274,7 @@ function boot() {
     // ההפרש השמור של המשתמש (אם קיים) לפני עימוד האתחול. כך ברירות המחדל
     // מוחלות תמיד (כלל הברזל) ובחירות המשתמש שורדות ריענון (SRS §17.1).
     const restored = app.restorePersistedSettings();
+    app.refitShaarText().catch(() => { /* ספריית השערים לא זמינה: הגדלים נשארים */ });
     if (restored && restored.restored > 0) {
       app.status.setNotice(i18n.tF('הוחלו {restored.restored} הגדרות שמורות מהסשן הקודם.', { 'restored.restored': restored.restored }));
     }

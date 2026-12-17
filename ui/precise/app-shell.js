@@ -14,7 +14,8 @@ const i18n = require('./i18n'); // **D-193:** תרגום ממשק
 
 const { getDefaultSettings, findKey, getSettingDefs, PANELS: REG_PANELS } = require('../../engine/core/settings-registry');
 const { sectionsOf, readSummaries, reconcile } = require('../../engine/decoration/toc-summaries');
-const { migrate, mergeWithDefaults } = require('../../engine/output/project-io');
+const { scaleOf, rescale, untouched } = require('../store/shaar-text-scale');
+const { migrate, splitSubtitleSize, mergeWithDefaults } = require('../../engine/output/project-io');
 const { buildStatusStrip } = require('./status-strip');
 const { createAppearanceManager, createUiIcon } = require('./appearance-manager');
 const { generateTestDocument } = require('./test-doc-generator'); // **פער 1 (S6.1):** מסמכי בדיקה קבוע/רנדומלי — נושא 16 + SRS §16.1/§20.1
@@ -34,7 +35,7 @@ const { createProfiles, createProfileStorage } = require('../store/profiles');
 const { attachSimpleSettings } = require('../simple');
 const { lexDocument } = require('../../engine/parser/dfa-lexer');
 const { BINDINGS } = require('./bindings.generated');
-const BOOK_KEYS = ['_proofAccepted', '_tocSummaries', '_tocSummaryDrafts', '_edition', '_profile']; // של ספר אחד: נמחקים כשנפתח ספר אחר ואינם נכנסים לתבנית
+const BOOK_KEYS = ['_shaarTextScale', '_proofAccepted', '_tocSummaries', '_tocSummaryDrafts', '_edition', '_profile']; // של ספר אחד: נמחקים כשנפתח ספר אחר ואינם נכנסים לתבנית
 const { buildEditGoal } = require('./edit-goal');
 const { WorkerEngineClient, RESTART_ERROR } = require('./worker-client');
 const { classifyChange, getDebounceMs } = require('./retypeset-policy'); // **D-186:** policyTable ירד — עזרת «מדיניות עדכון» נמחקה מהממשק
@@ -380,7 +381,7 @@ function createApp(doc, opts = {}) {
     if (!persist) return { restored: 0, skipped: [] };
     const diff = persist.load();
     if (!diff) return { restored: 0, skipped: [] };
-    const { rejected } = store.setMany(diff, 'restore');
+    const { rejected } = store.setMany(splitSubtitleSize(diff), 'restore');
     const invalid = rejected.filter((r) => r.reason !== 'unregistered').map((r) => r.key);
     const skipped = rejected.map((r) => (r.reason === 'unregistered' ? r.key : r.key + ':invalid-value'));
     const applied = Object.keys(diff).length - rejected.length;
@@ -1248,7 +1249,8 @@ function createApp(doc, opts = {}) {
     }
     if (!keys.length) return;
     // **F-07b (ערכת שערים — אושר לתיקון 02.12):** הערכה מוחלת מיד — שלושת השערים.
-    for (const role of ['main', 'sub', 'back']) if (changes['imud-shaar-' + role]) forgetShaarBoxes([role]);
+    const roles = ['main', 'sub', 'back'].filter((r) => changes['imud-shaar-' + r]);
+    if (roles.length) { forgetShaarBoxes(roles); fitShaarText(roles, Object.fromEntries(roles.map((r) => [r, changes['imud-shaar-' + r].from]))); }
     if (changes['imud-theme-set']) {
       applyThemeSetChange(changes['imud-theme-set'].from, changes['imud-theme-set'].to).catch(() => { /* הודעה בתוך הפונקציה */ });
     }
@@ -1332,6 +1334,41 @@ function createApp(doc, opts = {}) {
   }
 
   /**
+   * התאמת גודל הטקסט לתיבה של הציור שנבחר (ui/store/shaar-text-scale.js). הגדלים החדשים נכתבים
+   * להגדרות, ולכן הפקדים מראים את הגודל שיודפס. `_shaarTextScale` זוכר באיזה יחס הם עכשיו.
+   * @param {string[]} roles  @param {Object<string,string>} before הציור הקודם של כל תפקיד
+   * @param {boolean} [quiet] בעלייה: רק תיבה שהשתנתה בספרייה, או בחירה שקדמה ליכולת הזאת
+   */
+  async function fitShaarText(roles, before, quiet) {
+    const lib = opts.imudLibrary;
+    if (!lib || typeof lib.listDesigns !== 'function') return;
+    const patch = {}, done = [];
+    for (const role of roles) {
+      let items;
+      try { items = await lib.listDesigns('shaar-' + role); } catch (e) { continue; }
+      const ref = settings['imud-shaar-' + role] || '', old = before[role] || '', all = settings._shaarTextScale || {};
+      const known = all[role] && all[role].ref === old ? all[role].scale : null;
+      // השם של החלק מודפס כאן רק כשיש שער משנה; בלעדיו זה גודל של כותרת רגילה
+      if (role === 'sub' && settings['shaar-sub-enabled'] === false && settings['heading-1-mode'] !== 'sub-shaar') continue;
+      const to = scaleOf(items, ref);
+      if (quiet && (known == null ? !untouched(role, settings, findKey) : known === to)) continue;
+      Object.assign(patch, rescale(role, settings, known != null ? known : scaleOf(items, old), to, findKey));
+      patch._shaarTextScale = { ...all, ...(patch._shaarTextScale || {}), [role]: { ref, scale: to } };
+      const item = items.find((i) => ref.endsWith(':' + i.id));
+      if (item) done.push({ name: item.name, pct: Math.round(to * 100) });
+    }
+    if (!Object.keys(patch).length) return;
+    const { keys } = store.setMany(patch, 'theme-set');
+    if (!keys.some((k) => k !== '_shaarTextScale')) return;
+    markHeavyDirty();
+    if (!quiet) scheduleApplyRefresh('shaar-title-size-pt');
+    if (done.length === 1) status.setNotice(i18n.tF('גודל הטקסט בשער הותאם לתיבה של «{name}»: {pct}% מהגודל בסט המקורי. הגדלים מעודכנים בלוח.', done[0]));
+  }
+
+  /** בעלייה: תיבה ששונתה בדף העורך מעדכנת את הגדלים של הציור שכבר נבחר. */
+  const refitShaarText = () => fitShaarText(['main', 'sub', 'back'], Object.fromEntries(['main', 'sub', 'back'].map((r) => [r, settings['imud-shaar-' + r]])), true);
+
+  /**
    * **F-07b (ערכת שערים):** החלת ערכת השערים n על שלושת תפקידי השער (ראשי/משנה/
    * אחורי) — אותו ensureThemeSet של העלייה (העיצובים נרשמים לתצוגה ול-Worker).
    * תפקיד שאין בערכה ⇒ בלי עיצוב (לא נשארת שארית מהערכה הקודמת). עיצוב שהמשתמש
@@ -1366,13 +1403,16 @@ function createApp(doc, opts = {}) {
         return;
       }
     }
+    const before = { main: settings['imud-shaar-main'], sub: settings['imud-shaar-sub'], back: settings['imud-shaar-back'] };
     store.setMany(updates, 'theme-set');
     forgetShaarBoxes(['main', 'sub', 'back']);
+    await fitShaarText(['main', 'sub', 'back'], before);
+    const setName = n > 0 ? ((await lib.listDesigns('shaar-main')).find((i) => i.id.startsWith(`ext_${n}_`)) || { name: String(n) }).name : '';
     markHeavyDirty();
     scheduleApplyRefresh('imud-shaar-main');
     const missing = n > 0 ? ROLE_KEYS.filter(k => !next[k]).map(k => ROLE_HE[k]) : [];
     status.setNotice(n > 0
-      ? i18n.tF('ערכת השערים {n} הוחלה{note}. ⚡ לעימוד.', { n, note: missing.length === ROLE_KEYS.length ? i18n.t(' — אך לא נמצאו בה עיצובים (השערים בלי רקע)') : (missing.length ? i18n.tF(' (בערכה אין: {list})', { list: missing.join(', ') }) : '') })
+      ? i18n.tF('ערכת השערים «{name}» הוחלה{note}. ⚡ לעימוד.', { name: setName, note: missing.length === ROLE_KEYS.length ? i18n.t(' — אך לא נמצאו בה עיצובים (השערים בלי רקע)') : (missing.length ? i18n.tF(' (בערכה אין: {list})', { list: missing.join(', ') }) : '') })
       : 'ערכת השערים הוסרה — השערים בלי רקע מעוצב. ⚡ לעימוד.');
   }
 
@@ -2023,7 +2063,7 @@ function createApp(doc, opts = {}) {
     // **S6.1 — פער 1:** הזרקת מסמכי בדיקה (קבוע/רנדומלי) — נתיב מסמך מפורש
     onGenerateTestDocument,
     // **S6.1 — פער 2:** השתמרות הגדרות (SRS §17.1) — נקודות כניסה ל-boot ולבדיקות
-    captureSettingsBaseline, restorePersistedSettings, persistSettingsNow,
+    captureSettingsBaseline, restorePersistedSettings, refitShaarText, persistSettingsNow,
     clearPersistedSettings: () => (persist ? persist.clear() : false)
   };
 }

@@ -3267,11 +3267,11 @@ const HELP = {
  "shaar-title-size-pt": {
   "he": {
    "what": "«שער — גודל כותרת הספר (pt)» — ערכות הנושא — שערים, רקעים, עיצובים מוכנים מספריית IMUD וטקסטים קבועים.",
-   "body": "ערך מספרי — הטווח החוקי 20–90. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
+   "body": "ערך מספרי — הטווח החוקי 8–90. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
   },
   "en": {
    "what": "“Title page — book title size (pt)” — theme sets — title pages, backgrounds, ready-made IMUD designs and fixed texts.",
-   "body": "A numeric value — legal range 20–90. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
+   "body": "A numeric value — legal range 8–90. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
   }
  },
  "shaar-subtitle-font": {
@@ -3297,11 +3297,21 @@ const HELP = {
  "shaar-subtitle-size-pt": {
   "he": {
    "what": "«שער — גודל כותרת־משנה (pt)» — ערכות הנושא — שערים, רקעים, עיצובים מוכנים מספריית IMUD וטקסטים קבועים.",
-   "body": "ערך מספרי — הטווח החוקי 10–40. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
+   "body": "ערך מספרי — הטווח החוקי 4–40. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
   },
   "en": {
    "what": "“Title page — subtitle size (pt)” — theme sets — title pages, backgrounds, ready-made IMUD designs and fixed texts.",
-   "body": "A numeric value — legal range 10–40. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
+   "body": "A numeric value — legal range 4–40. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
+  }
+ },
+ "shaar-sub-subtitle-size-pt": {
+  "he": {
+   "what": "«שער משנה — גודל שורת ההמשך (pt)» — ערכות הנושא — שערים, רקעים, עיצובים מוכנים מספריית IMUD וטקסטים קבועים.",
+   "body": "ערך מספרי — הטווח החוקי 4–40. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
+  },
+  "en": {
+   "what": "“Part title page — second line size (pt)” — theme sets — title pages, backgrounds, ready-made IMUD designs and fixed texts.",
+   "body": "A numeric value — legal range 4–40. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
   }
  },
  "shaar-desc-font": {
@@ -3327,11 +3337,11 @@ const HELP = {
  "shaar-desc-size-pt": {
   "he": {
    "what": "«שער — גודל התיאור (pt)» — ערכות הנושא — שערים, רקעים, עיצובים מוכנים מספריית IMUD וטקסטים קבועים.",
-   "body": "ערך מספרי — הטווח החוקי 8–20. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
+   "body": "ערך מספרי — הטווח החוקי 4–20. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
   },
   "en": {
    "what": "“Title page — description size (pt)” — theme sets — title pages, backgrounds, ready-made IMUD designs and fixed texts.",
-   "body": "A numeric value — legal range 8–20. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
+   "body": "A numeric value — legal range 4–20. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
   }
  },
  "shaar-sections-font": {
@@ -3357,11 +3367,11 @@ const HELP = {
  "shaar-sections-size-pt": {
   "he": {
    "what": "«שער — גודל פרטי מהדורא (pt)» — ערכות הנושא — שערים, רקעים, עיצובים מוכנים מספריית IMUD וטקסטים קבועים.",
-   "body": "ערך מספרי — הטווח החוקי 8–20. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
+   "body": "ערך מספרי — הטווח החוקי 4–20. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
   },
   "en": {
    "what": "“Title page — edition details size (pt)” — theme sets — title pages, backgrounds, ready-made IMUD designs and fixed texts.",
-   "body": "A numeric value — legal range 8–20. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
+   "body": "A numeric value — legal range 4–20. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
   }
  },
  "shaar-author-font": {
@@ -3387,11 +3397,11 @@ const HELP = {
  "shaar-author-size-pt": {
   "he": {
    "what": "«שער — גודל שם המחבר (pt)» — ערכות הנושא — שערים, רקעים, עיצובים מוכנים מספריית IMUD וטקסטים קבועים.",
-   "body": "ערך מספרי — הטווח החוקי 8–24. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
+   "body": "ערך מספרי — הטווח החוקי 4–24. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
   },
   "en": {
    "what": "“Title page — author name size (pt)” — theme sets — title pages, backgrounds, ready-made IMUD designs and fixed texts.",
-   "body": "A numeric value — legal range 8–24. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
+   "body": "A numeric value — legal range 4–24. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
   }
  },
  "shaar-year-font": {
@@ -3417,11 +3427,61 @@ const HELP = {
  "shaar-year-size-pt": {
   "he": {
    "what": "«שער — גודל מקום ושנה (pt)» — ערכות הנושא — שערים, רקעים, עיצובים מוכנים מספריית IMUD וטקסטים קבועים.",
-   "body": "ערך מספרי — הטווח החוקי 8–20. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
+   "body": "ערך מספרי — הטווח החוקי 4–20. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
   },
   "en": {
    "what": "“Title page — place & year size (pt)” — theme sets — title pages, backgrounds, ready-made IMUD designs and fixed texts.",
-   "body": "A numeric value — legal range 8–20. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
+   "body": "A numeric value — legal range 4–20. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
+  }
+ },
+ "shaar-back-header-size-pt": {
+  "he": {
+   "what": "«שער אחורי — גודל «כל הזכויות שמורות» (pt)» — ערכות הנושא — שערים, רקעים, עיצובים מוכנים מספריית IMUD וטקסטים קבועים.",
+   "body": "ערך מספרי — הטווח החוקי 4–30. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
+  },
+  "en": {
+   "what": "“Back title page — “All rights reserved” size (pt)” — theme sets — title pages, backgrounds, ready-made IMUD designs and fixed texts.",
+   "body": "A numeric value — legal range 4–30. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
+  }
+ },
+ "shaar-back-copyright-size-pt": {
+  "he": {
+   "what": "«שער אחורי — גודל פרטי הזכויות (pt)» — ערכות הנושא — שערים, רקעים, עיצובים מוכנים מספריית IMUD וטקסטים קבועים.",
+   "body": "ערך מספרי — הטווח החוקי 4–30. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
+  },
+  "en": {
+   "what": "“Back title page — rights details size (pt)” — theme sets — title pages, backgrounds, ready-made IMUD designs and fixed texts.",
+   "body": "A numeric value — legal range 4–30. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
+  }
+ },
+ "shaar-back-publishing-size-pt": {
+  "he": {
+   "what": "«שער אחורי — גודל פרטי ההוצאה (pt)» — ערכות הנושא — שערים, רקעים, עיצובים מוכנים מספריית IMUD וטקסטים קבועים.",
+   "body": "ערך מספרי — הטווח החוקי 4–30. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
+  },
+  "en": {
+   "what": "“Back title page — publisher size (pt)” — theme sets — title pages, backgrounds, ready-made IMUD designs and fixed texts.",
+   "body": "A numeric value — legal range 4–30. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
+  }
+ },
+ "shaar-back-contact-size-pt": {
+  "he": {
+   "what": "«שער אחורי — גודל פרטי הקשר (pt)» — ערכות הנושא — שערים, רקעים, עיצובים מוכנים מספריית IMUD וטקסטים קבועים.",
+   "body": "ערך מספרי — הטווח החוקי 4–30. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
+  },
+  "en": {
+   "what": "“Back title page — contact size (pt)” — theme sets — title pages, backgrounds, ready-made IMUD designs and fixed texts.",
+   "body": "A numeric value — legal range 4–30. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
+  }
+ },
+ "shaar-back-extra-size-pt": {
+  "he": {
+   "what": "«שער אחורי — גודל פרטים נוספים (pt)» — ערכות הנושא — שערים, רקעים, עיצובים מוכנים מספריית IMUD וטקסטים קבועים.",
+   "body": "ערך מספרי — הטווח החוקי 4–30. ערכים מוצמדים אוטומטית לטווח; שדה מרוקן מבטל את השינוי ומשאיר את הערך הקודם. שינוי מפעיל עימוד מחדש לפי מדיניות השינויים."
+  },
+  "en": {
+   "what": "“Back title page — extra details size (pt)” — theme sets — title pages, backgrounds, ready-made IMUD designs and fixed texts.",
+   "body": "A numeric value — legal range 4–30. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
   }
  },
  "shaar-back-text-font": {
@@ -4582,6 +4642,12 @@ const EN_LABELS = {
  "shaar-year-font": "Title page — place & year font",
  "shaar-year-color": "Title page — place & year color",
  "shaar-year-size-pt": "Title page — place & year size (pt)",
+ "shaar-sub-subtitle-size-pt": "Part title page — second line size (pt)",
+ "shaar-back-header-size-pt": "Back title page — “All rights reserved” size (pt)",
+ "shaar-back-copyright-size-pt": "Back title page — rights details size (pt)",
+ "shaar-back-publishing-size-pt": "Back title page — publisher size (pt)",
+ "shaar-back-contact-size-pt": "Back title page — contact size (pt)",
+ "shaar-back-extra-size-pt": "Back title page — extra details size (pt)",
  "shaar-back-text-font": "Back title page — text font",
  "shaar-back-text-color": "Back title page — text color",
  "imud-book-desc": "Description (title page — detailed subject)",
