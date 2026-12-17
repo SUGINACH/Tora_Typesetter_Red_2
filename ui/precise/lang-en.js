@@ -1101,6 +1101,21 @@ const EN = {
   'תוכן מורחב — כל סימן עם תקציר': "Extended TOC — summaries",
   'תוכן מורחב — גודל התקציר (pt)': "Extended TOC — summary size (pt)",
   'עיטורים כגופן (במקום SVG)': 'Ornaments as a font (instead of SVG)',
+  'השמירה נכשלה: {err}': 'Saving failed: {err}',
+  'נשמר: {path}': 'Saved: {path}',
+  'השמירה בוטלה.': 'Saving was cancelled.',
+  'השמירה האוטומטית לשחזור נכשלה: {err}': 'Automatic recovery save failed: {err}',
+  'הספר מהפעם הקודמת': 'the book from last time',
+  'גופנים: {n} הוחלפו': 'Fonts: {n} replaced',
+  'גופנים שאינם מותקנים במחשב זה, והתחליף שלהם:': 'Fonts not installed on this computer, and their substitutes:',
+  'אין תחליף': 'no substitute',
+  ' · הגופנים במחשב זה אינם אלה שבהם עומד הספר, והעימוד עשוי להשתנות: {list}': ' · Fonts on this computer differ from those the book was typeset with; the layout may change: {list}',
+  'מפתח Gemini': 'Gemini key',
+  'שמירת המפתח': 'Save key',
+  'מחיקת המפתח': 'Delete key',
+  'מפתח Gemini שמור במנהל האישורים של Windows.': 'A Gemini key is stored in Windows Credential Manager.',
+  'לניסוח ב-AI נדרש מפתח Gemini. הוא יישמר במנהל האישורים של Windows, ולא בקובץ הספר.': 'AI drafting needs a Gemini key. It is stored in Windows Credential Manager, not in the book file.',
+  'השליחה היא לשירות Gemini של Google, במפתח שלך.': 'Text is sent to Google Gemini, using your key.',
 };
 
 module.exports = EN;

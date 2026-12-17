@@ -1,43 +1,13 @@
 {
-  "_comment": "טבלת החלפת גופנים ל-Windows. שני מעברים לכל גופן ריפו: (1) חבילת הגופנים של MS Word (אם מותקנת), (2) גופנים המגיעים עם כל Windows. עריכה קלה: הוסף/שנה מועמדים ב-candidates לפי הסדר. source: msword | windows. אם אין מועמד מותקן — הגופן נשאר כפי שהוא ומדווח ביומן (אין נפילה שקטה).",
-  "repoFamilies": {
-    "Frank Ruhl Libre": [
-      { "family": "FrankRuehl", "source": "msword" },
-      { "family": "David", "source": "msword" },
-      { "family": "Miriam", "source": "windows" },
-      { "family": "Narkisim", "source": "windows" }
-    ],
-    "FrankReal": [
-      { "family": "FrankRuehl", "source": "msword" },
-      { "family": "David", "source": "msword" },
-      { "family": "Miriam", "source": "windows" }
-    ],
-    "David Libre": [
-      { "family": "David", "source": "msword" },
-      { "family": "FrankRuehl", "source": "msword" },
-      { "family": "Miriam", "source": "windows" }
-    ],
-    "DavidLibre": [
-      { "family": "David", "source": "msword" },
-      { "family": "FrankRuehl", "source": "msword" }
-    ],
-    "Guttman Rashi": [
-      { "family": "Guttman", "source": "msword" },
-      { "family": "David", "source": "msword" },
-      { "family": "Miriam", "source": "windows" }
-    ],
-    "Lia Sgula": [
-      { "family": "Guttman", "source": "msword" },
-      { "family": "David", "source": "msword" }
-    ],
-    "Livorna": [
-      { "family": "David", "source": "msword" },
-      { "family": "FrankRuehl", "source": "msword" }
-    ]
+  "_comment": "תחליפים לגופן שאינו מותקן ב-Windows, לפי סדר העדיפות. גופן שמותקן בשמו אינו מוחלף. fallback — לכל גופן אחר. ההחלפה מדווחת בפס המצב ואינה משנה את ההגדרות של הספר.",
+  "families": {
+    "Frank Ruhl Libre": ["FrankRuehl", "David", "Miriam", "Narkisim"],
+    "FrankReal": ["FrankRuehl", "David", "Miriam"],
+    "David Libre": ["David", "FrankRuehl", "Miriam"],
+    "DavidLibre": ["David", "FrankRuehl"],
+    "Guttman Rashi": ["Guttman", "David", "Miriam"],
+    "Lia Sgula": ["Guttman", "David"],
+    "Livorna": ["David", "FrankRuehl"]
   },
-  "fallback": {
-    "_comment": "אם גופן בהגדרות אינו בטבלה — נפילה מוצהרת לגופן Windows עברי בסיסי (עם דיווח).",
-    "family": "David",
-    "source": "msword"
-  }
+  "fallback": ["David", "FrankRuehl", "Times New Roman", "Arial"]
 }

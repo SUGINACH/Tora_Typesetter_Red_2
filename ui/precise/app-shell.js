@@ -152,6 +152,7 @@ function createApp(doc, opts = {}) {
     for (const r of projectLocalFontRefs) {
       if (r && used.has(r.family) && !localFonts.has(r.family)) out.push(r);
     }
+    if (opts.imudLibrary && opts.imudLibrary.systemFontRefs) out.push(...opts.imudLibrary.systemFontRefs(used));
     return out; // הנרמול והמיון — במנוע (normalizeLocalFontRefs)
   }
   /** **F-04:** סך הבתים של תמונות המסמך הרשומות (לתקרת ההעברה ל-Worker). */
@@ -285,10 +286,19 @@ function createApp(doc, opts = {}) {
       }
       // **F-02 (D-05):** הפניות הגופנים המקומיים של הפרויקט — חסר בדפדפן הזה ⇒ מוצהר
       projectLocalFontRefs = Array.isArray(res.localFonts) ? res.localFonts.slice() : [];
+      // במעטפת רשומה גם טביעת הקובץ של גופני Windows: גרסה אחרת של הגופן עלולה לשנות את העימוד
+      const windowsRefs = projectLocalFontRefs.filter(r => r && r.hash);
+      projectLocalFontRefs = projectLocalFontRefs.filter(r => r && !r.hash);
+      let fontChanges = [];
+      if (windowsRefs.length && opts.imudLibrary && opts.imudLibrary.systemFontRefs) {
+        await loadFontsForCurrentSettings();
+        const here = new Map(opts.imudLibrary.systemFontRefs(windowsRefs.map(r => r.family)).map(r => [r.family, r.hash]));
+        fontChanges = windowsRefs.filter(r => here.get(r.family) !== r.hash).map(r => `«${r.family}»`);
+      }
       const missingLocal = projectLocalFontRefs.filter(r => r && r.family && !localFonts.has(r.family)).map(r => `«${r.family}»`);
       const fontNote = missingLocal.length
         ? i18n.tF(' · גופנים מקומיים שאינם מותקנים בדפדפן זה: {list} — יוצגו בגופן חלופי עד שיתווספו (הגדרות ← גופנים מקומיים)', { list: missingLocal.join(', ') })
-        : '';
+        : fontChanges.length ? i18n.tF(' · הגופנים במחשב זה אינם אלה שבהם עומד הספר, והעימוד עשוי להשתנות: {list}', { list: fontChanges.join(', ') }) : '';
       // מסמך — נתיב מפורש
       text = String(res.text != null ? res.text : '');
       editor.setText(text);
@@ -1630,43 +1640,26 @@ function createApp(doc, opts = {}) {
     }
   }
 
+  /** חבילת הפרויקט. תמונות המסמך נכנסות אליה באותם בתים שהועברו לעימוד (**29.11 — §7.4.1**). */
+  async function buildProjectZip() {
+    const docAssets = [];
+    for (const [p, b] of docAssetBytes) docAssets.push({ path: p, bytes: b });
+    const localFontRefs = computeLocalFontRefs(); // **F-02 (D-05)**
+    return (await engine.requestExport({ kind: 'zip', text, settings, extensions: extensions.getBundle ? extensions.getBundle() : null, ...(docAssets.length ? { docAssets } : {}), ...(localFontRefs.length ? { localFonts: localFontRefs } : {}) })).bytes;
+  }
+
   async function runRemoteZipExport() {
     try {
-      // **29.11 (השלמת D-121 — §7.4.1):** נכסי תמונות המסמך נשמרים כעת בחבילה
-      // (assets/<path>) — אותם בתים שהועברו לעימוד/הוצגו/הוטמעו. מערך
-      // {path,bytes} — structured-clone ל-Worker, בלי מצב משותף.
-      const docAssets = [];
-      for (const [p, b] of docAssetBytes) docAssets.push({ path: p, bytes: b });
-      const localFontRefs = computeLocalFontRefs(); // **F-02 (D-05)**
-      const res = await engine.requestExport({ kind: 'zip', text, settings, extensions: extensions.getBundle ? extensions.getBundle() : null, ...(docAssets.length ? { docAssets } : {}), ...(localFontRefs.length ? { localFonts: localFontRefs } : {}) });
-      if (opts.onExportFile) opts.onExportFile('zip', res.bytes, 'book-project.zip');
-      status.setNotice(docAssets.length
-        ? i18n.tF('יוצאה חבילת פרויקט ZIP (מסמך+הגדרות+הרחבות+ערכה+{docAssets.length} תמונות).', { 'docAssets.length': docAssets.length })
+      const bytes = await buildProjectZip();
+      if (opts.onExportFile) opts.onExportFile('zip', bytes, 'book-project.zip');
+      status.setNotice(docAssetBytes.size
+        ? i18n.tF('יוצאה חבילת פרויקט ZIP (מסמך+הגדרות+הרחבות+ערכה+{docAssets.length} תמונות).', { 'docAssets.length': docAssetBytes.size })
         : 'יוצאה חבילת פרויקט ZIP (מסמך+הגדרות+הרחבות+ערכה).');
-      return { ok: true, kind: 'zip', data: res.bytes };
+      return { ok: true, kind: 'zip', data: bytes };
     } catch (e) {
       status.setNotice('ייצוא ZIP נכשל: ' + (e && e.message ? e.message : String(e)));
       return { ok: false, error: String(e && e.message || e) };
     }
-  }
-
-  /** **M6 (13.12 — Windows):** החלת טבלת החלפת הגופנים על כל הגדרות הגופן.
-   *  הטבלה מגיעה מה-preload (גופני מערכת מותקנים); כל ערך font שמכיל
-   *  משפחת-ריפו מוחלף במשפחה המותקנת. אין נפילה שקטה — המפה מדווחת. */
-  function applyFontReplacements(map) {
-    if (!map || typeof map !== 'object') return 0;
-    let n = 0;
-    for (const key of Object.keys(settings)) {
-      const def = findKey(key);
-      if (!def || def.type !== 'font') continue;
-      const v = settings[key];
-      if (typeof v !== 'string' || !v) continue;
-      let nv = v;
-      for (const [from, to] of Object.entries(map)) nv = nv.split(from).join(to);
-      if (nv !== v) { settings[key] = nv; n++; }
-    }
-    try { settingsPanel.refreshValues && settingsPanel.refreshValues(); } catch (e) { /* best-effort */ }
-    return n;
   }
 
   function onExportRequest(kind, proof) {
@@ -1992,7 +1985,7 @@ function createApp(doc, opts = {}) {
     openProjectZipFile, // **29.11 (§7.4.1):** פתיחת פרויקט ZIP (מסמך+הגדרות+הרחבות+תמונות)
     hasOpenedProject: () => userOpenedProject, // **D-176 (BOOT-RACE-01)**
     exportRequest: onExportRequest, // **S12:** ייצוא (html/pdf/zip) — קריאה בלבד
-    applyFontReplacements, // **M6:** החלפת גופנים ל-Windows
+    buildProjectZip, documentStamp: () => JSON.stringify(settings) + '|' + [...docAssetBytes.keys()].join('|'), // לשחזור הספר אחרי סגירה
     refreshFontCatalog: (families) => { // **03.11 + ‏D-05:** הבוררים מקבלים את הספרייה המוטמעת + הגופנים המקומיים
       catalogFontFamilies = Array.isArray(families) ? families.slice() : [];
       settingsPanel.refreshFontCatalog && settingsPanel.refreshFontCatalog(catalogFontFamilies.concat(localFonts.entries()));

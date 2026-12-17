@@ -1,13 +1,14 @@
 [package]
-name = "tora-book-typesetter-tauri"
+name = "imudify"
 version = "1.0.0"
-description = "Tora Book Typesetter — Windows desktop (Tauri)"
+description = "Imudify — Torah book typesetting"
 authors = ["SUGINACH"]
 license = "UNLICENSED"
 edition = "2021"
+rust-version = "1.80"
 
 [lib]
-name = "tora_book_typesetter_tauri_lib"
+name = "imudify_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
@@ -15,7 +16,19 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-ttf-parser = "0.24"
-dirs = "5"
+percent-encoding = "2"
+# מנהל האישורים של Windows
+keyring = { version = "3", features = ["windows-native"] }
+# native-tls: בודק אישורים מול מאגר Windows, ולכן עובד גם ברשת מסוננת שיש לה אישור משלה
+ureq = { version = "2", default-features = false, features = ["json", "native-tls"] }
+native-tls = "0.2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

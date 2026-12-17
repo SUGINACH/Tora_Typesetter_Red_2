@@ -181,8 +181,16 @@ function buildStatusStrip(doc, opts) {
       offline.chip.classList.toggle('chip--warn', !active);
     },
     setFonts(fstate) {
+      if (fstate === 'ready' && fonts.chip.title) return; // דיווח על תחליפים נשאר
       const map = { loading: i18n.t('גופנים: נטענים…'), ready: i18n.t('גופנים: מוכנים'), error: i18n.t('גופנים: שגיאת טעינה') };
       fonts.txt.textContent = map[fstate] || map.ready;
+    },
+    /** גופנים שאינם מותקנים במחשב, והתחליף של כל אחד (במעטפת). @param {Map<string,string|null>} replaced */
+    setFontsReplaced(replaced) {
+      if (!replaced.size) return;
+      fonts.txt.textContent = i18n.tF('גופנים: {n} הוחלפו', { n: replaced.size });
+      fonts.chip.title = i18n.t('גופנים שאינם מותקנים במחשב זה, והתחליף שלהם:') + '\n' + [...replaced].map(([a, b]) => `${a} ← ${b || i18n.t('אין תחליף')}`).join('\n');
+      fonts.chip.classList.add('chip--warn');
     },
     setPages(n) { pages.txt.textContent = i18n.tF('{n} עמודים', { n: n }); },
     /** **S1-ה/U-2:** מידע הריצה שהושלמה — hash מקוצר + שימור + עמודים + זמן בצ'יפ;

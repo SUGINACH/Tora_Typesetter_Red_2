@@ -9,7 +9,8 @@ const STATES = { none: 'בלי תקציר', draft: 'טיוטה — לא יודפ
 /**
  * @param {Document} doc
  * @param {{getText:()=>string, read:()=>{saved:object, drafts:object, print:boolean}, write:(saved:object, drafts:object)=>void,
- *   setPrint:(on:boolean)=>void, ai?:{note:string, summarize:(section:{title:string,text:string})=>Promise<string>}|null}} o
+ *   setPrint:(on:boolean)=>void, ai?:{note:string, summarize:(section:{title:string,text:string})=>Promise<string>,
+ *     key?:{has:()=>Promise<boolean>, set:(k:string)=>Promise<void>, clear:()=>Promise<void>}}|null}} o
  *   saved = התקצירים שאושרו; drafts = נוסחים שעדיין לא אושרו, ואינם מגיעים למנוע
  */
 function buildSummariesPanel(doc, o) {
@@ -29,9 +30,29 @@ function buildSummariesPanel(doc, o) {
   const note = el('div', 'ref-picker-note');
   note.setAttribute('aria-live', 'polite');
   const list = el('div', 'summaries-list');
-  root.append(row, note, list);
+  const keyRow = o.ai && o.ai.key ? buildKeyRow(o.ai.key) : null;
+  root.append(row, ...(keyRow ? [keyRow.root] : []), note, list);
 
   let sections = [], saved = {}, drafts = {}, rows = new Map(), run = null, armed = null;
+
+  /** המפתח נשלח למעטפת ונשמר במנהל האישורים של Windows; אחרי השמירה אין דרך לקרוא אותו מכאן. */
+  function buildKeyRow(key) {
+    const box = el('div', 'ref-picker-row summaries-key'), state = el('span', 'ref-picker-note'), input = doc.createElement('input');
+    input.type = 'password'; input.autocomplete = 'off'; input.dir = 'ltr';
+    input.placeholder = i18n.t('מפתח Gemini');
+    input.setAttribute('aria-label', i18n.t('מפתח Gemini'));
+    const act = async (fn) => { try { await fn(); await show(); } catch (e) { state.textContent = (e && e.message) || String(e); } };
+    const save = button('שמירת המפתח', 'btn', () => act(async () => { await key.set(input.value); input.value = ''; }));
+    const drop = button('מחיקת המפתח', 'btn btn--ghost', () => act(() => key.clear()));
+    async function show() {
+      const has = await key.has();
+      input.hidden = save.hidden = has; drop.hidden = !has;
+      state.textContent = i18n.t(has ? 'מפתח Gemini שמור במנהל האישורים של Windows.' : 'לניסוח ב-AI נדרש מפתח Gemini. הוא יישמר במנהל האישורים של Windows, ולא בקובץ הספר.');
+    }
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') save.click(); });
+    box.append(input, save, drop, state);
+    return { root: box, show: () => act(async () => {}) };
+  }
 
   const stateOf = (s) => (drafts[s.key] != null ? 'draft' : !saved[s.key] ? 'none' : saved[s.key].hash !== s.hash ? 'changed' : 'approved');
   const commit = () => { o.write(saved, drafts); counts(); };
@@ -124,6 +145,7 @@ function buildSummariesPanel(doc, o) {
     if (r.moved) commit();
     rows = new Map(); list.textContent = ''; armed = null;
     all.hidden = !o.ai;
+    if (keyRow) keyRow.show();
     for (const s of sections) sectionRow(s);
     for (const k of r.lost) lostRow(k);
     counts();

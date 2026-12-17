@@ -34,11 +34,18 @@ const DESIGN_FILES = {
 // (אותה נוסחה כמו font-resolver ב-Worker) לבתים שנטענו בתהליך הראשי.
 const { sha256Hex } = require('../../engine/assets/hash256');
 
-function createImudLibrary(engine) {
+/** @param {object} [systemFonts] במעטפת: הגופנים של Windows (desktop-fonts.js). בלעדיו נקראים קובצי הגופן שב-assets. */
+function createImudLibrary(engine, systemFonts) {
   const fontCatalog = { loaded: false, loading: null, families: [], byFamily: new Map(), bytesB64: new Map(), bytesRaw: new Map(), faces: new Set(), extended: [], extendedByFamily: new Map() };
   const designs = new Map(); // collection → {loaded, items:[{id,name,box}], raw:Map|null, registered:Set}
   const designLoads = new Map(); // **P-1:** collection → Promise (משיכת הקובץ המלא — single-flight)
   const appliedFontsReady = new Map(); // family → Promise<ArrayBuffer|null>
+
+  async function fontFile(file, family, bold) {
+    if (systemFonts) return systemFonts.load(family, bold);
+    const r = await fetch(`${BASE}/fonts/${file}`);
+    return r.ok ? r.arrayBuffer() : null;
+  }
 
   async function fetchJson(path) {
     const r = await fetch(path);
@@ -76,6 +83,11 @@ function createImudLibrary(engine) {
           if (!fontCatalog.byFamily.has(e.family)) fontCatalog.byFamily.set(e.family, e.file);
         }
       } catch (e) { fontCatalog.extended = []; fontCatalog.extendedByFamily = new Map(); }
+      if (systemFonts) {
+        // ברשימת הבחירה: מה שמותקן במחשב. שמות הקטלוג נשארים מוכרים, כי ספר קיים עשוי לבקש אותם
+        fontCatalog.system = await systemFonts.families();
+        for (const f of fontCatalog.system) fontCatalog.byFamily.set(f, f);
+      }
       return catalogEntries();
     })();
     fontCatalog.loading = p;
@@ -89,6 +101,7 @@ function createImudLibrary(engine) {
   /** רשימת הפיקרים: מוטמעות ראשונות, אחר-כך הקטלוג המורחב — **S6.3:** קובצי
    * ה-WOFF2 יובאו, ולכן כל המשפחות מוטמעות ונטענות; embedded=true לכולן. */
   function catalogEntries() {
+    if (fontCatalog.system) return fontCatalog.system.map(f => ({ value: f, label: f, embedded: true }));
     const entries = fontCatalog.families.map(f => ({ value: f, label: f, embedded: true }));
     for (const f of fontCatalog.extended) {
       entries.push({ value: f, label: f, embedded: true });
@@ -112,14 +125,13 @@ function createImudLibrary(engine) {
     if (!file) return null; // פונן מחוץ לספרייה — המערכת תיפול לגופן מערכת (מתועד)
     if (appliedFontsReady.has(family)) return appliedFontsReady.get(family);
     const p = (async () => {
-      const r = await fetch(`${BASE}/fonts/${file}`);
-      if (!r.ok) return null;
-      const buf = await r.arrayBuffer();
+      const buf = await fontFile(file, family);
+      if (!buf) return null;
       // **שלב G:** בתים חיים לספק הגליפים של התצוגה/הייצוא — אותו אובייקט
       // לכל הקריאות (יציבות זהות למטמון ה-WeakMap של glyph-outlines).
       fontCatalog.bytesRaw.set(family, buf);
       // בסיס 64 לייצוא HTML העצמאי (@font-face data-URI) — מחושב פעם אחת בטעינה
-      try {
+      if (!systemFonts) try { // גופן מותקן אינו מועתק לקובץ ה-HTML
         const u8 = new Uint8Array(buf);
         let bin = '';
         const CH = 0x8000;
@@ -134,7 +146,7 @@ function createImudLibrary(engine) {
       // **S5.2:** רישום שמת עם ה-Worker (terminate/ביטול single-flight) — עדכון
       // במפורש: הגופן לא נרשם במנוע. בלי זה ההבטחה היתה נפתרת ב"הכל בסדר"
       // והמטמון (appliedFontsReady) היה מחזיר אותה לנצח ⇒ ייצוא תלוי/מדידה שגויה.
-      const isWoff2 = /\.woff2$/i.test(String(file || ''));
+      const isWoff2 = !systemFonts && /\.woff2$/i.test(String(file || ''));
       if (!isWoff2) {
         try {
           await engine.registerFont({ name: family, bytes: buf.slice(0) });
@@ -273,7 +285,7 @@ function createImudLibrary(engine) {
     if (previewFaces.has(family)) return previewFaces.get(family);
     const p = previewQueue.then(async () => {
       if (familyRenders(document, family)) return family; // מותקן במחשב או כבר נטען
-      const file = fontCatalog.byFamily.get(family);
+      const file = !systemFonts && fontCatalog.byFamily.get(family);
       if (!file) return null;
       try {
         const alias = `imud-preview-${previewFaces.size}`;
@@ -377,12 +389,11 @@ function createImudLibrary(engine) {
   async function loadWindowFont() {
     if (appliedFontsReady.has('FrankReal')) return appliedFontsReady.get('FrankReal');
     const p = (async () => {
-      const r = await fetch(`${BASE}/fonts/FrankReal-Bold.ttf`);
-      if (!r.ok) return null;
-      const buf = await r.arrayBuffer();
+      const buf = await fontFile('FrankReal-Bold.ttf', 'FrankReal', true);
+      if (!buf) return null;
       fontCatalog.bytesRaw.set('FrankReal', buf); // **שלב G:** בתים חיים לספק הגליפים
       const u8 = new Uint8Array(buf);
-      try {
+      if (!systemFonts) try {
         let bin = '';
         const CH = 0x8000;
         for (let i = 0; i < u8.length; i += CH) bin += String.fromCharCode.apply(null, u8.subarray(i, i + CH));
@@ -436,9 +447,8 @@ function createImudLibrary(engine) {
   async function loadHeadingFont() {
     if (appliedFontsReady.has('DavidLibre-Bold')) return appliedFontsReady.get('DavidLibre-Bold');
     const p = (async () => {
-      const r = await fetch(`${BASE}/fonts/DavidLibre-Bold.ttf`);
-      if (!r.ok) return null;
-      const buf = await r.arrayBuffer();
+      const buf = await fontFile('DavidLibre-Bold.ttf', 'DavidLibre-Bold');
+      if (!buf) return null;
       fontCatalog.bytesRaw.set('DavidLibre-Bold', buf); // **שלב G:** בתים חיים לספק הגליפים
       try {
         await engine.registerFont({ name: 'DavidLibre-Bold', bytes: buf.slice(0) });
@@ -469,7 +479,19 @@ function createImudLibrary(engine) {
       const fmt = /\.woff2$/i.test(String(fontCatalog.byFamily.get(family) || '')) ? 'woff2' : 'ttf';
       css += `@font-face{font-family:'${family}';src:url(data:font/${fmt};base64,${b64}) format('${fmt === 'woff2' ? 'woff2' : 'truetype'}');font-display:swap}\n`;
     }
+    for (const [family, from] of systemFonts ? systemFonts.replaced : []) {
+      if (from) css += `@font-face{font-family:'${family.replace(/'/g, '')}';src:local("${from.replace(/"/g, '')}")}\n`;
+    }
     return css;
+  }
+
+  /** הגופנים של Windows שהספר משתמש בהם, עם טביעת הקובץ: גרסה אחרת של אותו גופן עלולה לשנות את העימוד. */
+  function systemFontRefs(families) {
+    if (!systemFonts) return [];
+    indexFontIds();
+    return [...families].filter((f) => hashedFamilies.get(f)).map((f) => ({
+      family: f, ...(systemFonts.replaced.get(f) ? { installed: systemFonts.replaced.get(f) } : {}), hash: hashedFamilies.get(f).slice(0, 16)
+    }));
   }
 
   // ---- **TYP-SHAPING-01 שלב G (29.11): ספק גופנים מעוצבים למקרין הקנוני** ----
@@ -478,13 +500,14 @@ function createImudLibrary(engine) {
   // נרשם בהכרח גם כאן (נטען דרך loadFont לפני העימוד) — לכן זיהוי לפי
   // זהות תוכן הוא מדויק, ואי-התאמה sourceHash מדווחת ככשל מפורש (D-113).
   const fontIdIndex = new Map(); // fontId → { hash, buf }
-  const hashedFamilies = new Set();
+  const hashedFamilies = new Map(); // family → sha256
   function indexFontIds() {
     for (const [family, buf] of fontCatalog.bytesRaw) {
       if (hashedFamilies.has(family)) continue;
-      hashedFamilies.add(family);
+      hashedFamilies.set(family, null);
       try {
         const hash = sha256Hex(new Uint8Array(buf));
+        hashedFamilies.set(family, hash);
         fontIdIndex.set('fnt-' + hash.slice(0, 14), { hash, buf });
       } catch (e) { /* גופן שלא ניתן לחישוב זהות — פשוט לא באינדקס (המקרין ידווח) */ }
     }
@@ -542,7 +565,7 @@ function createImudLibrary(engine) {
   }
 
   return {
-    designImage, previewFont, loadFontCatalog, loadFont, loadDefaultExportFont, listDesigns, ensureDesign, ensureThemeSet, loadLegacyDefaults, loadBootFonts, loadHeadingFont, loadOrnamentFont, exportFontCss, resolveFamily, loadFontStack, catalogFamilies, listSettingSets, loadSettingSet, fontStatus, catalogEntries, shapedFontProvider };
+    designImage, previewFont, loadFontCatalog, loadFont, loadDefaultExportFont, listDesigns, ensureDesign, ensureThemeSet, loadLegacyDefaults, loadBootFonts, loadHeadingFont, loadOrnamentFont, systemFontRefs, exportFontCss, resolveFamily, loadFontStack, catalogFamilies, listSettingSets, loadSettingSet, fontStatus, catalogEntries, shapedFontProvider };
 }
 
 module.exports = { createImudLibrary, DESIGN_FILES };

@@ -2672,6 +2672,8 @@ input.ctl[type="color"] {
 .ref-picker-note { font-size: 0.84rem; color: var(--ui-ink-dim); }
 
 /* תקצירים לתוכן המורחב */
+.summaries-key { margin-top: 8px; }
+.summaries-key input { flex: 0 1 260px; background: transparent; color: inherit; border: 1px solid var(--ui-border); border-radius: 4px; padding: 5px 8px; }
 .summaries-print { display: inline-flex; align-items: center; gap: 6px; }
 .summaries-count { flex: 1; }
 .summaries-list { margin-top: 8px; max-height: min(60vh, 560px); overflow-y: auto; }

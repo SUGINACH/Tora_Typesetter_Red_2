@@ -1,0 +1,45 @@
+# בניית המתקין ל-Windows. רץ רק בלחיצה (Actions ← Run workflow) או בדחיפה לענף installer.
+name: Windows installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [installer]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: docs
+          path: .work/docs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Interface
+        run: node tools/build-tauri.js
+      - name: Rust tests
+        working-directory: shell/src-tauri
+        run: |
+          cargo test 2>&1 | tee test.log || { m=$(grep -aE -A14 '^error|panicked|FAILED' test.log | head -c 3500); echo "::error title=cargo test::${m//$'\n'/%0A}"; exit 1; }
+      - name: Installer
+        working-directory: shell
+        run: |
+          npm install --no-audit --no-fund
+          npx tauri build 2>&1 | tee build.log || { m=$(grep -aE -A14 '^error|Error' build.log | head -c 3500); echo "::error title=tauri build::${m//$'\n'/%0A}"; exit 1; }
+      - name: Start the built program
+        run: node .work/docs/tests/shell-smoke.js shell/src-tauri/target/release/imudify.exe smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: imudify-windows
+          path: |
+            shell/src-tauri/target/release/bundle/nsis/*.exe
+            shell/src-tauri/target/release/bundle/msi/*.msi
+            shell/src-tauri/Cargo.lock
+          if-no-files-found: error

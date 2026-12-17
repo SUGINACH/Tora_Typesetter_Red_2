@@ -733,7 +733,7 @@ function exportProjectZip(text, settings, extras = {}) {
  * @returns {{ok:boolean, error?:string, text?:string, settings?:object, extensions?:object, theme?:object, docAssets?:Array<{path:string,bytes:Uint8Array}>, unknownKeys?:Array, issues?:Array}}
  */
 /**
- * **F-02 (D-05):** נרמול רשימת ההפניות לגופנים מקומיים — {family, subfamily?}
+ * **F-02 (D-05):** נרמול רשימת ההפניות לגופנים מקומיים — {family, subfamily?, installed?, hash?}
  * בלבד (מחרוזות קצרות, בלי בתים), ייחודי לפי family, ממוין. אותה פונקציה
  * בייצוא ובייבוא — קלט זר/פגום מסונן ולא מפיל את הפתיחה.
  */
@@ -744,7 +744,9 @@ function normalizeLocalFontRefs(list) {
     const family = r && typeof r.family === 'string' ? r.family.trim().slice(0, 200) : '';
     if (!family || byFamily.has(family)) continue;
     const sub = r && typeof r.subfamily === 'string' && r.subfamily.trim() ? r.subfamily.trim().slice(0, 100) : null;
-    byFamily.set(family, sub ? { family, subfamily: sub } : { family });
+    const str = (v, re) => (typeof v === 'string' && re.test(v) ? v : null);
+    const hash = str(r.hash, /^[0-9a-f]{16}$/), installed = str(r.installed, /^[^\u0000-\u001f]{1,200}$/);
+    byFamily.set(family, { family, ...(sub ? { subfamily: sub } : {}), ...(installed ? { installed } : {}), ...(hash ? { hash } : {}) });
   }
   return Array.from(byFamily.values()).sort((a, b) => (a.family < b.family ? -1 : a.family > b.family ? 1 : 0));
 }

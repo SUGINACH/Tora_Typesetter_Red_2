@@ -12,6 +12,9 @@ const { createApp } = require('./app-shell');
 const { workerTransport } = require('./worker-client');
 const { WorkerEngineClient } = require('./worker-client');
 const { createImudLibrary } = require('./imud-library');
+const { createDesktopFonts } = require('./desktop-fonts');
+const { createSummaryAi } = require('./summary-ai');
+const { createRecovery } = require('./recovery');
 const { createSettingsPersistence } = require('./settings-persistence'); // **S6.1 (פער 2):** SRS §17.1
 const { BASE_CSS } = require('../../engine/output/html-export');
 const { getDefaultSettings } = require('../../engine/core/settings-registry'); // **C-09 / D-131:** ערכת השערים בעלייה
@@ -31,24 +34,22 @@ function injectPageBaseCss() {
   document.head.appendChild(st);
 }
 
-function downloadJson(name, json) {
-  const blob = new Blob([json], { type: 'application/json' });
+let onSaved = () => {}; // במעטפת: הודעה אחרי «שמירה בשם» (נקבע ב-boot)
+/** מסירת קובץ למשתמש: הורדה בדפדפן; במעטפת — «שמירה בשם» של Windows. @param {Blob|Uint8Array|string} data */
+function saveFile(name, data, mime) {
+  const blob = data instanceof Blob ? data : new Blob([data], { type: mime || 'text/plain' });
+  const desktop = window.__toraDesktop;
+  if (desktop) {
+    blob.arrayBuffer().then((b) => desktop.saveAs(name, b)).then((path) => onSaved(path, null), (e) => onSaved(null, e));
+    return;
+  }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
-
-/** הורדת פלט בינארי (PDF/ZIP) מהייצוא ב-Worker. */
-function downloadBytes(name, bytes, mime) {
-  const blob = new Blob([bytes], { type: mime });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-}
+const downloadJson = (name, json) => saveFile(name, json, 'application/json');
 
 function pickFile(accept, cb) {
   const inp = document.createElement('input');
@@ -108,7 +109,9 @@ function boot() {
   // בונה מופע חדש מאותו URL (כולל ?v=). בלי זה כל בקשה אחרי ביטול הוחברה
   // ל-Worker מת והאפליקציה נתקעה ב"מנוע: עמל…".
   const engine = new WorkerEngineClient(workerTransport(() => new Worker(`engine-worker.bundle.js?v=${ASSET_VERSION}`)));
-  const imud = createImudLibrary(engine);
+  const desktop = window.__toraDesktop || null; // המעטפת (shell/tauri-bridge.js)
+  let reportFonts = () => {};
+  const imud = createImudLibrary(engine, desktop ? createDesktopFonts(desktop, (r) => reportFonts(r)) : null);
   // **S6.1 (פער 2 — SRS §17.1):** השתמרות הגדרות ב-localStorage — מוגש רק כשיש
   // אחסון אמיתי (בדפדפן). בסביבות בלי אחסון המנגנון כבוי לגמרי (null).
   const settingsPersistence = (typeof window !== 'undefined' && window.localStorage)
@@ -131,9 +134,9 @@ function boot() {
     // **03.11:** ייצוא PDF/ZIP במנוע ה־Worker + הורדה בפועל בדפדפן
     remoteExport: true,
     onExportFile: (kind, data, name) => {
-      if (kind === 'html') downloadText(name || 'book.html', data, 'text/html');
-      else if (kind === 'pdf') downloadBytes(name || 'book.pdf', data, 'application/pdf');
-      else if (kind === 'zip') downloadBytes(name || 'book-project.zip', data, 'application/zip');
+      if (kind === 'html') saveFile(name || 'book.html', data, 'text/html');
+      else if (kind === 'pdf') saveFile(name || 'book.pdf', data, 'application/pdf');
+      else if (kind === 'zip') saveFile(name || 'book-project.zip', data, 'application/zip');
     },
     getExportFont: async (family) => {
       // **D-05 (השלמת השער):** גופן מקומי (IndexedDB) — הבתים מהמנהל המקומי
@@ -161,10 +164,11 @@ function boot() {
     getExportFontCss: () => imud.exportFontCss(),
     // **03.11:** ספריית העיצובים — לפיקרים בפאנל הבורר
     imudLibrary: imud,
+    summaryAi: desktop ? createSummaryAi(desktop.ai) : null,
     onRequestTxtImport: () => pickFile('.txt,text/plain', (text) => app.onDocumentAction('import-txt', text)),
     onRequestDocxImport: () => pickBinaryFile('.docx', (bytes, name) => app.importDocxFile(bytes, name)), // **S11**
     // **M6.1 (13.12):** הורדת הטקסט כפי שהוא בעורך (כולל תחיליות ייבוא Word) כקובץ TXT.
-    onDownloadText: () => downloadText('book.txt', '\uFEFF' + app.getText(), 'text/plain;charset=utf-8'),
+    onDownloadText: () => saveFile('book.txt', '\uFEFF' + app.getText(), 'text/plain;charset=utf-8'),
     // **29.11 (השלמת D-121 — §7.4.1):** פתיחת פרויקט ZIP — חבילה מלאה כולל
     // תמונות המסמך; הפענוח ב-Worker, ההחלה ב-app-shell.
     onRequestProjectImport: () => pickBinaryFile('.zip,application/zip', (bytes, name) => app.openProjectZipFile(bytes, name)),
@@ -189,32 +193,17 @@ function boot() {
     onOpenBuilder: () => { /* הבורר חי בפאנל ההגדרות (settings-panel) מאז 03.11 */ }
   });
   localFontsApi = app.localFonts || null; // **D-05:** לייצוא PDF בגופן גוף מקומי
-  // **M6 (13.12 — Windows/Electron):** גופני מערכת בלי לחיצה — ה-preload מספק
-  // את רשימת המשפחות ואת טבלת ההחלפה; רושמים את הגופנים הנבחרים במנהל
-  // המקומי (מדידה אמיתית ב-Worker) ומחילים את ההחלפה על ההגדרות.
-  if (window.__toraDesktop && typeof window.__toraDesktop.getFonts === 'function') {
-    (async () => {
-      try {
-        const env = await window.__toraDesktop.getFonts();
-        if (env && env.replacements) {
-          for (const [from, to] of Object.entries(env.replacements)) {
-            const bytes = await window.__toraDesktop.readFont(to.family);
-            if (bytes && localFontsApi) {
-              await localFontsApi.addBytes(new Uint8Array(bytes), to.family, { quiet: true });
-            }
-          }
-          const map = {};
-          for (const [from, to] of Object.entries(env.replacements)) map[from] = to.family;
-          const n = app.applyFontReplacements(map);
-          if (n > 0) app.status.setNotice('גופני Windows הוחלו על ' + n + ' הגדרות (טבלת החלפה דו-שלבית).');
-          if (Array.isArray(env.missing) && env.missing.length) {
-            app.status.setNotice('גופנים ללא חלופה מותקנת: ' + env.missing.join(', ') + ' — הם נשארו כפי שהם.');
-          }
-        }
-      } catch (e) {
-        app.status.setNotice('טעינת גופני המערכת נכשלה: ' + (e && e.message ? e.message : String(e)));
-      }
-    })();
+  let recovery = null;
+  if (desktop) {
+    reportFonts = (replaced) => app.status.setFontsReplaced(replaced);
+    onSaved = (path, e) => app.status.setNotice(e ? i18n.tF('השמירה נכשלה: {err}', { err: (e && e.message) || String(e) }) : path ? i18n.tF('נשמר: {path}', { path }) : i18n.t('השמירה בוטלה.'));
+    recovery = createRecovery(desktop, {
+      getState: () => ({ text: app.getText() || '', stamp: app.documentStamp() }),
+      isBusy: () => engine.busy,
+      buildZip: () => app.buildProjectZip(),
+      isSample: (t) => t === DEMO_DOCUMENT,
+      onError: (e) => app.status.setNotice(i18n.tF('השמירה האוטומטית לשחזור נכשלה: {err}', { err: (e && e.message) || String(e) }))
+    });
   }
   mount.appendChild(app.root);
   // **S5.2:** נתיב כשל טעינה של ה-Worker — בעבר לא היה כלל: הסטטוס היה תקוע
@@ -286,7 +275,7 @@ function boot() {
     if (restored && restored.restored > 0) {
       app.status.setNotice(i18n.tF('הוחלו {restored.restored} הגדרות שמורות מהסשן הקודם.', { 'restored.restored': restored.restored }));
     }
-  }).then(() => {
+  }).then(async () => {
     if (typeof app.hasOpenedProject === 'function' && app.hasOpenedProject()) return;
     // **D-193 (04.12):** שחזור handoff החלפת שפה — המסמך שהיה בעורך בעת
     // ההחלפה מוחזר ומתעמד מחדש (ההגדרות שוחזרו כבר מה-localStorage).
@@ -314,6 +303,11 @@ function boot() {
         }
       }
     } catch (e) { /* sessionStorage חסום — עלייה רגילה (מתועד) */ }
+    // במעטפת: הספר שהיה פתוח כשהתוכנה נסגרה
+    if (recovery) {
+      const bytes = await recovery.load().catch(() => null);
+      if (bytes && !(app.getText() || '').trim() && await app.openProjectZipFile(bytes, i18n.t('הספר מהפעם הקודמת'))) return;
+    }
     // **D-10 / X-20:** פתיחת העורך — empty (ברירת המחדל, כמו היום) או sample:
     // מסמך הבדיקה הקבוע נטען ומתעמד מיד בעלייה (פעולת מסמך מפורשת — נתיב F-06).
     if (String(app.getSettings()['editor-startup']) === 'sample' && !(app.getText() || '').trim()) {
@@ -323,23 +317,11 @@ function boot() {
     }
     // עימוד מפורש רק אם כבר יש טקסט בעורך (עלייה עם מסמך שמור)
     if (app.getText && app.getText().trim()) retypesetWhenIdle();
-  }).catch(() => { /* נכסים לא זמינים — ברירות RED, מתועד */ });
+  }).catch(() => { /* נכסים לא זמינים — ברירות RED, מתועד */ }).then(() => { if (recovery) recovery.start(); });
   if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => app.status.setFonts('ready'));
   }
   if (typeof window !== 'undefined') window.__toraApp = app; // לניפוי ידני
-}
-
-function downloadText(name, text, mime) {
-  // **M1.2 (13.12):** ייצוא HTML גדול מגיע כ-Blob מוכן (גושים) — אין העתקה נוספת.
-  const blob = (typeof Blob !== 'undefined' && text instanceof Blob)
-    ? text
-    : new Blob([text], { type: mime || 'text/plain' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {
