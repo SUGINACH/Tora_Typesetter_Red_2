@@ -14,9 +14,9 @@ const i18n = require('./i18n'); // **D-193:** תרגום ממשק
  * ב-Worker (מדידת font-metrics) + הבתים נשמרים לייצוא PDF.
  */
 
-const { registerAssets } = require('../engine/decoration/asset-registry');
-const { importImudSettings } = require('../engine/core/legacy-settings-map');
-const { getSettingDefs } = require('../engine/core/settings-registry');
+const { registerAssets } = require('../../engine/decoration/asset-registry');
+const { importImudSettings } = require('../../engine/core/legacy-settings-map');
+const { getSettingDefs } = require('../../engine/core/settings-registry');
 
 const BASE = 'assets/imud';
 const DESIGN_FILES = {
@@ -31,7 +31,7 @@ const DESIGN_FILES = {
 
 // **TYP-SHAPING-01 שלב G (29.11):** זהות תוכן לגופנים — מפתח מ-fnt-<sha256[:14]>
 // (אותה נוסחה כמו font-resolver ב-Worker) לבתים שנטענו בתהליך הראשי.
-const { sha256Hex } = require('../engine/assets/hash256');
+const { sha256Hex } = require('../../engine/assets/hash256');
 
 function createImudLibrary(engine) {
   const fontCatalog = { loaded: false, loading: null, families: [], byFamily: new Map(), bytesB64: new Map(), bytesRaw: new Map(), faces: new Set(), extended: [], extendedByFamily: new Map() };

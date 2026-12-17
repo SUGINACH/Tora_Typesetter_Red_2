@@ -1,0 +1,13 @@
+{
+  "name": "tora-typesetter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tora Typesetter — RED engine, one Tauri shell",
+  "scripts": {
+    "build": "node tools/build-worker-bundle.js",
+    "build:shell": "node tools/build-tauri.js",
+    "gen": "node tools/gen-ui-bindings.js && node tools/gen-ui-help.js"
+  },
+  "license": "UNLICENSED",
+  "engines": { "node": ">=18" }
+}

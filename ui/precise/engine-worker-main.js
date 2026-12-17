@@ -10,9 +10,9 @@
  * (הלקוח אחראי). כאן — סימון העבודה כמבוטלת וזריקת התוצאה (לא נשלחת).
  */
 
-const { typeset: defaultTypeset } = require('../engine/core/pipeline');
+const { typeset: defaultTypeset } = require('../../engine/core/pipeline');
 const { serializeTypesetResult, validateRequest, validateTypographyRuntimeInitRequest, progressMessage } = require('./worker-protocol');
-const { loadProductionTypographyRuntime } = require('../engine/typography/production-typography-runtime');
+const { loadProductionTypographyRuntime } = require('../../engine/typography/production-typography-runtime');
 
 let cancelledJobs = new Set();
 
@@ -58,7 +58,7 @@ function _resolverForAssets(assetsMsg) {
       _sameTransportBytesAsCache(assetsMsg, _docAssetsCache.resolver)) {
     return _docAssetsCache.resolver;
   }
-  const { AssetResolver } = require('../engine/assets/asset-resolver');
+  const { AssetResolver } = require('../../engine/assets/asset-resolver');
   const resolver = AssetResolver.fromTransport(assetsMsg);
   if (resolver.transportReport && resolver.transportReport.ok === false) {
     // פער הובלה אינו נבלע בשקט: נרשם לאבחון (הדחיות יצופו בדחיית מדידה מפורשת
@@ -84,7 +84,7 @@ let _lastDocAssets = null; // D-121: נכסי המסמך של הריצה האח�
 
 function handleRegisterFont(msg, post) {
   try {
-    const fontResolver = require('../engine/typography/font-resolver');
+    const fontResolver = require('../../engine/typography/font-resolver');
     const u8 = msg.bytes instanceof ArrayBuffer ? new Uint8Array(msg.bytes) : new Uint8Array(msg.bytes.buffer, msg.bytes.byteOffset, msg.bytes.length);
     const reg = fontResolver.registerFont(msg.name, u8, { source: 'worker-register-font' });
     if (reg.ok) {
@@ -101,7 +101,7 @@ function handleRegisterFont(msg, post) {
 /** טיפול register-assets (03.11): אוסף עיצובים לרישום המנוע — חיטוי SVG בפנים. */
 function handleRegisterAssets(msg, post) {
   try {
-    const { registerAssets } = require('../engine/decoration/asset-registry');
+    const { registerAssets } = require('../../engine/decoration/asset-registry');
     const res = registerAssets(msg.collection, msg.items);
     post({ type: 'register-assets-result', jobId: msg.jobId, collection: msg.collection, registered: res.registered, rejected: res.rejected });
   } catch (e) {
@@ -113,7 +113,7 @@ function handleRegisterAssets(msg, post) {
  * הפלט מועתק ל-Uint8Array טהור (בלי byteOffset) — structured-clone/transfer בטוחים. */
 async function handleExportRequest(msg, post) {
   try {
-    const { exportPdfFromModel, exportProjectZip } = require('../engine/output/export-api');
+    const { exportPdfFromModel, exportProjectZip } = require('../../engine/output/export-api');
     if (msg.kind === 'pdf') {
       if (msg.fontBytes == null) {
         post({ type: 'export-result', jobId: msg.jobId, kind: 'pdf', ok: false, error: 'no-embedded-font' });
@@ -131,7 +131,7 @@ async function handleExportRequest(msg, post) {
       // (Node) ⇒ מפה ריקה ⇒ הנתיב הווקטורי הקיים (מתועד; אין נפילה שקטה).
       let rasters = null;
       try {
-        const { rasterizeModelDecorations } = require('../engine/output/svg-raster');
+        const { rasterizeModelDecorations } = require('../../engine/output/svg-raster');
         rasters = await rasterizeModelDecorations(_lastTypesetResult.pageModel);
       } catch (e) { /* ריסטוריזציה כשלה — ייצוא וקטורי כמו קודם */ }
       // **W-8 (29.11):** מיזוג רסטרים שחושבו בתהליך הראשי — רקעי עמודים מסוג
@@ -151,7 +151,7 @@ async function handleExportRequest(msg, post) {
       // והתמונות החסרות מדווחות ב-info.w8 — אין השלמה שקטה.
       let docImages = null;
       try {
-        const { buildDocumentImageRasters } = require('../engine/output/document-image-raster');
+        const { buildDocumentImageRasters } = require('../../engine/output/document-image-raster');
         docImages = await buildDocumentImageRasters(_lastTypesetResult.pageModel, _lastDocAssets);
       } catch (e) { docImages = null; }
       const res = exportPdfFromModel(_lastTypesetResult.pageModel, msg.settings, u8, msg.fontName,
@@ -191,7 +191,7 @@ async function handleExportRequest(msg, post) {
  * הראשי — החלת ההגדרות/הטקסט/הנכסים היא שם (UI), לא כאן. */
 function handleImportProjectZip(msg, post) {
   try {
-    const { importProjectZip } = require('../engine/output/export-api');
+    const { importProjectZip } = require('../../engine/output/export-api');
     const u8 = msg.bytes instanceof ArrayBuffer ? new Uint8Array(msg.bytes) : (msg.bytes && msg.bytes.byteLength != null
       ? new Uint8Array(msg.bytes.buffer, msg.bytes.byteOffset, msg.bytes.length) : null);
     if (!u8 || !u8.length) {
@@ -243,7 +243,7 @@ async function handleRecommendationsRequest(msg, post, getTypographyRuntime, ens
     }
     const runner = typeof computeRecs === 'function'
       ? computeRecs
-      : require('../engine/audit/editing-recommendations').computeEditingRecommendationsAsync;
+      : require('../../engine/audit/editing-recommendations').computeEditingRecommendationsAsync;
     const recs = await runner(
       snapInput.text,
       snapInput.settings || {},

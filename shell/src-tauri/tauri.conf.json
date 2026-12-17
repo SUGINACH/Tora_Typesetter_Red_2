@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "identifier": "il.suginach.imudify",
   "build": {
-    "frontendDist": "../../desktop/app",
+    "frontendDist": "../app",
     "beforeBuildCommand": "node ../tools/build-tauri.js",
     "devUrl": "http://localhost:8123"
   },

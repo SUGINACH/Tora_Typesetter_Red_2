@@ -2,7 +2,7 @@
 // tools/deps.js — מפת תלויות חיה: מדפיס את גרף ה־require בפועל מתוך src.
 'use strict';
 const fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '..', 'red-build', 'src');
+const ROOT = path.resolve(__dirname, '..');
 const files = [];
 (function walk(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

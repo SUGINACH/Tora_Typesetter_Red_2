@@ -86,7 +86,7 @@ function estimateJsonBytes(value) {
 
 /** סריאליזציית תוצאת מנוע → plain JSON עובר structured-clone (D-65). */
 function serializeTypesetResult(result) {
-  const { buildReport } = require('../audit/report-schema');
+  const { buildReport } = require('../../audit/report-schema');
   const report = buildReport(result);
   return {
     schema: 'ui-result-v1',

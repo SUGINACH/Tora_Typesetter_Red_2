@@ -5,8 +5,8 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const SRC = path.join(ROOT, 'red-build', 'ui');
-const DEST = path.join(ROOT, 'desktop', 'app');
+const SRC = path.join(ROOT, 'ui', 'public');
+const DEST = path.join(ROOT, 'shell', 'app');
 const FONT_EXT = /\.(ttf|otf|ttc|woff2?|eot)$/i;
 
 function isFont(p) {
@@ -41,7 +41,7 @@ const count = (function countFiles(dir) {
   }
   return n;
 })(DEST);
-console.log('desktop/app built:', count, 'files; 0 font files');
+console.log('shell/app built:', count, 'files; 0 font files');
 
 // **13.12 — שער שלמות נכסי ה-runtime (טעינת Tauri):** בנייה שנעשתה מעץ שעבר
 // המרת LF→CRLF ב-checkout של Windows (core.autocrlf) הפיקה חבילת התקנה שנכשלה

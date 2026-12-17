@@ -29,7 +29,7 @@ struct SystemFonts {
     missing: Vec<String>,
 }
 
-const FONT_TABLE: &str = include_str!("../../../desktop/font-replacements.json");
+const FONT_TABLE: &str = include_str!("../../font-replacements.json");
 
 fn font_dirs() -> Vec<PathBuf> {
     let mut dirs = Vec::new();

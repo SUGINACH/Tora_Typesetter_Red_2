@@ -11,7 +11,7 @@ const i18n = require('./i18n'); // **D-193:** תרגום ממשק
  * שני. חסר-מודל = שגיאת פרופיל מפורשת (ב-setResult) — לא נפילה שקטה.
  */
 
-const { renderModelPage } = require('../engine/output/pagemodel-dom-renderer');
+const { renderModelPage } = require('../../engine/output/pagemodel-dom-renderer');
 const { createUiIcon } = require('./appearance-manager');
 
 /** פענוח מספר עברי (גימטריה) — עבור "קפיצה לפי מספר עברי". */

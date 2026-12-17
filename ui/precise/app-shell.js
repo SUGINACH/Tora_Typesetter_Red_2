@@ -12,8 +12,8 @@ const i18n = require('./i18n'); // **D-193:** תרגום ממשק
  * קלים ⇒ רינדור־מחדש מרוכז (בלי מנוע); כבדים ⇒ סימון המתנה + ⚡ מהבהב.
  */
 
-const { getDefaultSettings, findKey, getSettingDefs, PANELS: REG_PANELS } = require('../engine/core/settings-registry');
-const { migrate, mergeWithDefaults } = require('../engine/output/project-io');
+const { getDefaultSettings, findKey, getSettingDefs, PANELS: REG_PANELS } = require('../../engine/core/settings-registry');
+const { migrate, mergeWithDefaults } = require('../../engine/output/project-io');
 const { buildStatusStrip } = require('./status-strip');
 const { createAppearanceManager, createUiIcon } = require('./appearance-manager');
 const { generateTestDocument } = require('./test-doc-generator'); // **פער 1 (S6.1):** מסמכי בדיקה קבוע/רנדומלי — נושא 16 + SRS §16.1/§20.1
@@ -21,8 +21,8 @@ const { diffSettings } = require('./settings-persistence'); // **פער 2 (S6.1)
 const { buildEditorTab } = require('./editor-tab');
 const { buildSettingsTab } = require('./settings-panel');
 const { buildExtensionsPanel } = require('./extensions-panel');
-const { importDocx } = require('../engine/import/docx-import');
-const { applyEdit } = require('../engine/audit/text-edits'); // **S11:** מקור יחיד טהור — בלי pipeline
+const { importDocx } = require('../../engine/import/docx-import');
+const { applyEdit } = require('../../engine/audit/text-edits'); // **S11:** מקור יחיד טהור — בלי pipeline
 const { buildPreviewTab } = require('./preview-tab');
 // **D-03 (G-3/D-124ד):** עורך תיבות השער בתצוגה — גרירה/8 ידיות/איפוס; שמירה בהגדרות
 const { createShaarBoxEditor } = require('./shaar-box-editor');
@@ -32,16 +32,16 @@ const { classifyChange, getDebounceMs } = require('./retypeset-policy'); // **D-
 const { receivePageModel } = require('./page-model-transport'); // **שלב 8 פרוסה 2 (§4.3):** קליטת PageModel מעבר לגבול ה-Worker
 // **D-10 / X-07 + X-09:** מקורות האמת של פרופיל האיזון ותבנית הכותרות — המנוע
 // (stageBounds/buildHeader) והמילוי בלוח קוראים מאותן טבלאות (אין עותק שני).
-const { SPEC_BOUNDS } = require('../engine/layout/balancing');
-const { HEADER_PRESET_SOURCES } = require('../engine/decoration/headers-builder');
+const { SPEC_BOUNDS } = require('../../engine/layout/balancing');
+const { HEADER_PRESET_SOURCES } = require('../../engine/decoration/headers-builder');
 // **D-05 (U-9):** גופנים מקומיים — קבצים/מערכת ← IndexedDB ← רישום דו-צדדי; ללא רשת.
 const { createLocalFonts } = require('./local-fonts');
 const { buildCaretMap } = require('./caret-map');
 // **D-121 (הכרעות #4+#5 — תמונות מסמך):** נכסי התמונות שהוסיף המשתמש
 // חיים בתהליך הראשי (מקור בתים אחד) ומועברים לעימוד/ייצוא דרך ה-resolver
 // הקנוני (transport מאומת זהות-תוכן; זהה נכס = אותו assetId במודל וב-PDF).
-const { AssetResolver } = require('../engine/assets/asset-resolver');
-const { admitDocumentImage } = require('../engine/assets/document-image-admission'); // **F-04:** שער קבלה אחד לתמונות המסמך
+const { AssetResolver } = require('../../engine/assets/asset-resolver');
+const { admitDocumentImage } = require('../../engine/assets/document-image-admission'); // **F-04:** שער קבלה אחד לתמונות המסמך
 
 const TABS = [
   { id: 'editor', label: 'עורך', icon: 'editor' },
@@ -359,7 +359,7 @@ function createApp(doc, opts = {}) {
     if (!persist) return { restored: 0, skipped: [] };
     const diff = persist.load();
     if (!diff) return { restored: 0, skipped: [] };
-    const { getSettingDefs } = require('../engine/core/settings-registry');
+    const { getSettingDefs } = require('../../engine/core/settings-registry');
     const defs = getSettingDefs();
     const regKeys = new Set(defs.map(r => r.id));
     const defById = new Map(defs.map(r => [r.id, r]));
@@ -1485,7 +1485,7 @@ function createApp(doc, opts = {}) {
       const bgFailures = [];
       if (pageModelObj) {
         try {
-          const { rasterizeSvgBackgroundInks } = require('../engine/output/svg-raster');
+          const { rasterizeSvgBackgroundInks } = require('../../engine/output/svg-raster');
           svgRasters = await rasterizeSvgBackgroundInks(pageModelObj, {
             onFailure: (f) => { if (bgFailures.length < 20) bgFailures.push(f); }
           });
@@ -1564,7 +1564,7 @@ function createApp(doc, opts = {}) {
     }
     // **W-2 (השלמת 9c.4):** exportHtml של המורשת הוסר מה-destructure — ה-HTML
     // נוצר מה-PageModel בלבד (exportHtmlFromModel).
-    const { exportHtmlFromModel, exportProjectZip } = require('../engine/output/export-api');
+    const { exportHtmlFromModel, exportProjectZip } = require('../../engine/output/export-api');
     try {
       if (kind === 'html') {
         const fontCss = (typeof opts.getExportFontCss === 'function' && opts.getExportFontCss()) || '';
@@ -1617,7 +1617,7 @@ function createApp(doc, opts = {}) {
           status.setNotice(i18n.t('ייצוא PDF דורש PageModel — אין נתיב חלופי (הפעילו עימוד קודם).'));
           return { ok: false, kind, reason: 'no-page-model' };
         }
-        const { exportPdfFromModel } = require('../engine/output/export-api');
+        const { exportPdfFromModel } = require('../../engine/output/export-api');
         const res = exportPdfFromModel(pageModelObj, settings, opts.embeddedFont);
         if (!res.ok) { status.setNotice('ייצוא PDF נכשל: ' + res.error); return res; }
         if (opts.onExportFile) opts.onExportFile('pdf', res.bytes, 'book.pdf');
@@ -1733,12 +1733,12 @@ function createApp(doc, opts = {}) {
     // **S4.6 (ביקורת 3) — חיבור מיגרציית המדור הקודם למסלול הטעינה בפועל:**
     // מפתחות שאינם ברישום RED עוברים דרך importImudSettings (טבלת ה-disposition)
     // במקום להישאר "לא מוכרים". ערכי ui-state נשמרים ב-_legacy-ui-state (לא אובדם).
-    const { getSettingDefs } = require('../engine/core/settings-registry');
+    const { getSettingDefs } = require('../../engine/core/settings-registry');
     // **W-3 (27.11) — שחזור החסר מ-2ae45b9:** הסרת המנוע המאוחד (9c.4) מחקה בטעות
     // גם את קריאת ה-adapter הזו; legacy-settings-map.js נשאר כמתאם ייבוא הגדרות
     // בלבד (חוזה התכנית §0.1/§13.4) והסרת הקריאה כאן שברה את טעינת תבניות
     // המדור הקודם — מפתחות IMUD הושמטו בשקט (s10-ui/S4.6 אדום מאז). הוחזר כמו שהיה.
-    const { importImudSettings } = require('../engine/core/legacy-settings-map');
+    const { importImudSettings } = require('../../engine/core/legacy-settings-map');
     const migrated = migrate(raw.settings || {});
     const regKeys = new Set(getSettingDefs().map(r => r.id));
     const known = {};
@@ -1763,7 +1763,7 @@ function createApp(doc, opts = {}) {
     // **F-J1 (W-5, 27.11):** sanitize בנתיב הייבוא — ערך בלתי-חוקי (enum/טווח)
     // מתורגם דרך ה-disposition (ערך מעידן המקור) או חוזר לברירת המחדל; הפעולה
     // מתועדת ב-issues. הערך הבלתי-חוקי אינו מגיע למנוע בשקט (נתיב אחד לכל קלט).
-    const { translateLegacyValue } = require('../engine/core/legacy-settings-map');
+    const { translateLegacyValue } = require('../../engine/core/legacy-settings-map');
     const { merged, unknownKeys, issues } = mergeWithDefaults({ ...legacySettings, ...known }, { sanitizeIllegal: true, translateValue: translateLegacyValue });
     const unsupportedUnifiedKeys = [];
     if (branchProfile === 'unified') {
@@ -1790,7 +1790,7 @@ function createApp(doc, opts = {}) {
    * במיפוי מדור קודם (h2-top-distance). נפילה ל-1040 (A4) אם אין גיאומטריה. */
   function currentContentHeightPx() {
     try {
-      const { buildPageTemplate } = require('../engine/layout/page-templates');
+      const { buildPageTemplate } = require('../../engine/layout/page-templates');
       const t = buildPageTemplate('regular', settings, true);
       if (t && t.contentBox && Number(t.contentBox.height) > 0) return Number(t.contentBox.height);
     } catch (e) { /* תבנית לא זמינה — ברירת המחדל בהמשך */ }

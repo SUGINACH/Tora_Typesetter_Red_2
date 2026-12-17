@@ -13,8 +13,8 @@ const { workerTransport } = require('./worker-client');
 const { WorkerEngineClient } = require('./worker-client');
 const { createImudLibrary } = require('./imud-library');
 const { createSettingsPersistence } = require('./settings-persistence'); // **S6.1 (פער 2):** SRS §17.1
-const { BASE_CSS } = require('../engine/output/html-export');
-const { getDefaultSettings } = require('../engine/core/settings-registry'); // **C-09 / D-131:** ערכת השערים בעלייה
+const { BASE_CSS } = require('../../engine/output/html-export');
+const { getDefaultSettings } = require('../../engine/core/settings-registry'); // **C-09 / D-131:** ערכת השערים בעלייה
 const { DEMO_DOCUMENT } = require('./demo-document'); // מסמך ההדגמה הקבוע לעלייה
 
 /** **03.11(ג) תיקון קטסטרופת התצוגה:** הזרקת BASE_CSS — מקור הכללים של העמודים

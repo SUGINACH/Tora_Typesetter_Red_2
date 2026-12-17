@@ -2,4 +2,4 @@
 # עץ ה-runtime הנעול (Unicode 18 + HarfBuzz) נבדק בגדלים/SHA-256 בזמן ריצה;
 # המרת LF→CRLF ב-checkout של Windows (core.autocrlf) הוסיפה ביית \r לכל שורה
 # ושברה את הפין (harfbuzz.js: 32099→32101). על כן העץ כולו מוגש בתים-כבתים.
-red-build/ui/assets/shaping-runtime/** binary
+ui/public/assets/shaping-runtime/** binary

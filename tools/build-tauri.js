@@ -15,8 +15,8 @@ execFileSync(process.execPath, [path.join(ROOT, 'tools', 'build-worker-bundle.js
 execFileSync(process.execPath, [path.join(ROOT, 'tools', 'build-desktop.js')], { stdio: 'inherit' });
 
 // 3) גשר Tauri + הזרקה לפני הבאנדל
-const appDir = path.join(ROOT, 'desktop', 'app');
-fs.copyFileSync(path.join(ROOT, 'desktop-tauri', 'tauri-bridge.js'), path.join(appDir, 'tauri-bridge.js'));
+const appDir = path.join(ROOT, 'shell', 'app');
+fs.copyFileSync(path.join(ROOT, 'shell', 'tauri-bridge.js'), path.join(appDir, 'tauri-bridge.js'));
 const idx = path.join(appDir, 'index.html');
 let html = fs.readFileSync(idx, 'utf8');
 if (!html.includes('tauri-bridge.js')) {

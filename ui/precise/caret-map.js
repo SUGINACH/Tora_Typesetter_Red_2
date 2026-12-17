@@ -11,7 +11,7 @@
  * של dfa-lexer (שורה ריקה/כותרת/הערת־סיום סוגרות את הפתיח).
  */
 
-const { lexDocument, HEADING_RE, ENDNOTE_PREFIX } = require('../engine/parser/dfa-lexer');
+const { lexDocument, HEADING_RE, ENDNOTE_PREFIX } = require('../../engine/parser/dfa-lexer');
 
 /** קווי המקור: מיקומי התחלה של כל שורה. */
 function lineStarts(text) {

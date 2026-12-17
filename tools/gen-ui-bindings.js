@@ -8,8 +8,8 @@
 const path = require('path');
 const fs = require('fs');
 
-const RED = path.resolve(__dirname, '..', 'red-build');
-const { registry, PANELS } = require(path.join(RED, 'src', 'engine', 'core', 'settings-registry'));
+const RED = path.resolve(__dirname, '..');
+const { registry, PANELS } = require(path.join(RED, 'engine', 'core', 'settings-registry'));
 
 // ---------- תוויות עבריות (מקור החיפוש — REQ-UI-07: "חיפוש לפי שם עברי") ----------
 const L = {
@@ -252,7 +252,7 @@ const PANELS = ${JSON.stringify(PANEL_ORDER, null, 2)};
 module.exports = { BINDINGS, PANELS };
 `;
 
-const outPath = path.join(RED, 'src', 'ui', 'bindings.generated.js');
+const outPath = path.join(RED, 'ui', 'precise', 'bindings.generated.js');
 fs.writeFileSync(outPath, out, 'utf8');
 console.log(`gen-ui-bindings: ${bindings.length} bindings, ${PANEL_ORDER.length} panels → ${path.relative(process.cwd(), outPath)}`);
 if (internal.length) console.log(`internal (no-control, engine-only): ${internal.join(', ')}`);

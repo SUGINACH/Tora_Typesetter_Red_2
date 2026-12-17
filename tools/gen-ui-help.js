@@ -14,8 +14,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const RED = path.resolve(__dirname, '..', 'red-build');
-const { BINDINGS, PANELS } = require(path.join(RED, 'src/ui/bindings.generated'));
+const RED = path.resolve(__dirname, '..');
+const { BINDINGS, PANELS } = require(path.join(RED, 'ui/precise/bindings.generated'));
 
 // ---------------------------------------------------------------------------
 // 1) תוויות אנגלית לכל מזהה (D-193 — ערכת השפה). מפתח = מזהה ההגדרה.
@@ -1029,7 +1029,7 @@ function render() {
 }
 
 if (require.main === module) {
-  const dest = path.join(RED, 'src/ui/help-registry.js');
+  const dest = path.join(RED, 'ui/precise/help-registry.js');
   fs.writeFileSync(dest, render());
   const reg = require(dest);
   const missing = BINDINGS.filter((b) => !reg.HELP[b.id]).map((b) => b.id);

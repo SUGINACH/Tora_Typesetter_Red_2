@@ -16,8 +16,8 @@ const i18n = require('./i18n'); // **D-193:** תרגום ממשק
  *  - גיאומטריה טהורה מהמנוע (decoration/shaar-boxes) — מקור יחיד; מזהה השער
  *    מ-shaar-content (shaarIdOf) — מקור יחיד.
  */
-const { clampShaarBox, normalizeBox } = require('../engine/decoration/shaar-boxes');
-const { shaarIdOf } = require('../engine/output/shaar-content');
+const { clampShaarBox, normalizeBox } = require('../../engine/decoration/shaar-boxes');
+const { shaarIdOf } = require('../../engine/output/shaar-content');
 
 const HANDLES = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
 

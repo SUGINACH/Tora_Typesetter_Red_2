@@ -11,7 +11,7 @@ const i18n = require('./i18n'); // **D-193:** תרגום ממשק
  * בלי חלונות שגיאה אוטומטיים — הודעה עברית ברורה בלבד).
  */
 
-const { toHebrewNumber } = require('../engine/decoration/folio');
+const { toHebrewNumber } = require('../../engine/decoration/folio');
 // **D-191 (04.12 — אימוץ החלפות הסמלים):** האימוג'י של סרגל הפעולות הוחלף
 // בסמלי SVG מקומיים (שפה אחידה, לא-צבעוניים, stroke=currentColor).
 const { createUiIcon } = require('./appearance-manager');

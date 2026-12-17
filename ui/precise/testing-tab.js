@@ -13,9 +13,9 @@ const i18n = require('./i18n'); // **D-193:** תרגום ממשק
  * הממצאים בעברית מ־GEOM_KIND_NAMES (כלל 1 — מקור יחיד).
  */
 
-const { GEOM_KIND_NAMES, SEVERITY_HE, SEVERITY_ORDER, severityOf } = require('../audit/report-schema');
-const { analyzeOutputFindings } = require('../audit/output-findings');
-const { LIFECYCLE_STATES } = require('../engine/core/ledger');
+const { GEOM_KIND_NAMES, SEVERITY_HE, SEVERITY_ORDER, severityOf } = require('../../audit/report-schema');
+const { analyzeOutputFindings } = require('../../audit/output-findings');
+const { LIFECYCLE_STATES } = require('../../engine/core/ledger');
 // **D-191 (04.12 — אימוץ החלפות הסמלים):** ⬇→html, ✔→check — סמלי SVG
 // מקומיים (שפה אחידה, לא-צבעוניים).
 const { createUiIcon } = require('./appearance-manager');

@@ -8,7 +8,7 @@ const i18n = require('./i18n'); // **D-193:** תרגום ממשק
  * אין עימוד אוטומטי משינוי הרחבות (F-06): השינוי מסומן ככבד — ⚡ בלבד.
  */
 
-const { importExtensions, exportExtensions, shareSummary } = require('../engine/extensions/extensions-io');
+const { importExtensions, exportExtensions, shareSummary } = require('../../engine/extensions/extensions-io');
 // **D-191 (04.12 — אימוץ החלפות הסמלים):** ⬆→import, ⬇→exportAll, 🔗→link,
 // 🗑→trash — סמלי SVG מקומיים (שפה אחידה, לא-צבעוניים).
 const { createUiIcon } = require('./appearance-manager');
