@@ -3,6 +3,14 @@
 
 const { lexDocument, HEADING_RE } = require('../../engine/parser/dfa-lexer');
 const { tokenizeDetailed } = require('../../engine/parser/block-tokenizer');
+const { parseMarks } = require('../../engine/core/cross-refs');
+
+/** סימוני ההפניות מוחלפים ברווחים באותו אורך: שמם אינו מודפס, ועוגן לבדו בשורה אינו פסקה. */
+function blankMarks(text) {
+  let out = text;
+  for (const m of parseMarks(text)) out = out.slice(0, m.start) + (m.kind === 'anchor' ? ' '.repeat(m.end - m.start) : ('ה' + ' '.repeat(m.end - m.start - 1))) + out.slice(m.end);
+  return out;
+}
 
 /** רמת כותרת שפותחת פרק (0–2), או null. «חלק» = 1, «הקדמה» = 0 כמו במפענח. */
 function chapterLevel(line) {
@@ -80,7 +88,8 @@ function bodyLetters(text, from, to, open, close) {
  * האות הראשונה מאותרת לפי תוכן השורה, בסמוך למספר האותיות שכבר הודפסו מאותה פסקה.
  * @returns {Array<number|null>} היסט בתוך text לכל עמוד; null = עמוד בלי גוף (שער, תוכן, ריק)
  */
-function pageStarts(text, pages, tokenBase, opts = {}) {
+function pageStarts(source, pages, tokenBase, opts = {}) {
+  const text = blankMarks(source);
   const open = opts.fnOpen != null ? String(opts.fnOpen).trim() : '[';
   const close = opts.fnClose != null ? String(opts.fnClose).trim() : ']';
   const lines = text.split('\n');

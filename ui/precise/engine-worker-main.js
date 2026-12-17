@@ -258,7 +258,8 @@ async function handleRecommendationsRequest(msg, post, getTypographyRuntime, ens
         },
         env: {
           typographyRuntime: getTypographyRuntime() || null,
-          assets: snapAssets || null
+          assets: snapAssets || null,
+          refSeed: refSeedOf(snapResult)
         }
       }
     );
@@ -370,7 +371,8 @@ function createEngineWorkerMain(post, options = {}) {
           if (!cancelledJobs.has(jobId)) post(progressMessage(jobId, info));
         },
         assets: docAssets,
-        typographyRuntime
+        typographyRuntime,
+        refSeed: refSeedOf(_lastTypesetResult) // ההפניות מתחילות מהמספרים האחרונים, ובדרך כלל די בסבב אחד
       });
       if (cancelledJobs.has(jobId)) {
         cancelledJobs.delete(jobId); // העבודה בוטלה — התוצאה נזרקת בזמן שנותרה מסומנת
@@ -428,6 +430,8 @@ function createEngineWorkerMain(post, options = {}) {
     runTypesetJob();
   };
 }
+
+const refSeedOf = (r) => (r && r.chapterStates && r.chapterStates[0] && r.chapterStates[0].refs) || null;
 
 /** הרכבה עצמאית לסביבת Worker אמיתית (self.onmessage). */
 function bootWorkerContext(ctx, options = {}) {

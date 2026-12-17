@@ -93,6 +93,7 @@ function createProofRunner({ text, result, settings, env, typeset, abbreviations
       let to = nx ? lineStart[map.tokenLineIdx.get(nx.id) - skip] : ch.text.length;
       if (from == null || to == null) return null;
       while (to > from && /\s/.test(ch.text[to - 1])) to--;
+      if (ch.text.slice(from, to).includes('{{')) return null; // סימון הפניה: הטקסט המודפס אינו הטקסט שבעורך
       return { from, to };
     };
     const cands = { add: [], del: [] };

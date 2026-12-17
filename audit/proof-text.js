@@ -9,6 +9,7 @@
 const { lexDocument, HEADING_RE, ENDNOTE_CLASS_RE, compileEndnotePrefix, DEFAULT_ENDNOTE_PREFIX } = require('../engine/parser/dfa-lexer');
 const { hasUnclosedNote } = require('../engine/parser/block-tokenizer');
 const { scanBrackets } = require('../engine/parser/bracket-scanner');
+const { checkRefs, strayMarks, MARK } = require('../engine/core/cross-refs');
 const { gematria001999, gematriaBare } = require('../engine/core/gematria');
 
 /** סוג → שם לתצוגה וחומרה. stop = עוצר את העימוד כולו. */
@@ -20,6 +21,9 @@ const PROOF_KINDS = {
   'paren-open': { he: 'סוגריים שלא נסגרו', severity: 'severe' },
   'paren-close': { he: 'סוגר מיותר', severity: 'severe' },
   'ref-missing': { he: 'הפניה לסימן שלא קיים', severity: 'severe' },
+  'xref-missing': { he: 'הפניה ליעד שלא נמצא', severity: 'severe' },
+  'xref-many': { he: 'הפניה לשם שחוזר בספר', severity: 'severe' },
+  'xref-form': { he: 'סימון הפניה שאינו מוכר', severity: 'severe' },
   'seq-missing': { he: 'חסר ברצף', severity: 'severe' },
   'seq-duplicate': { he: 'כפול ברצף', severity: 'severe' },
   'seq-order': { he: 'סדר הפוך', severity: 'medium' },
@@ -73,8 +77,8 @@ function shortHash(s) {
 }
 
 const blank = (s) => ' '.repeat(s.length);
-/** מה שלא נדפס כטקסט (הערת עורך ##…##, תמונה #images/…#) מוחלף בתו אטום באותו אורך. */
-const mask = (s) => s.replace(/##.+?##|#images\/[^#\n]*#/g, (m) => '\uE001'.repeat(m.length));
+/** מה שלא נדפס כטקסט (הערת עורך ##…##, תמונה #images/…#, סימון הפניה) מוחלף בתו אטום באותו אורך. */
+const mask = (s) => s.replace(/##.+?##|#images\/[^#\n]*#/g, (m) => '\uE001'.repeat(m.length)).replace(MARK, (m) => '\uE001'.repeat(m.length));
 
 /**
  * @param {string} source טקסט העורך
@@ -171,6 +175,12 @@ function checkText(source, opts = {}) {
   flushParens(openParens, 'הקטע');
   checkSequences();
   checkReferences();
+  for (const r of checkRefs(src, { 'fn-delim-open': open, 'fn-delim-close': close, 'en-line-prefix': endnotePrefix })) {
+    add(r.problem === 'many' ? 'xref-many' : 'xref-missing', r.start, r.end, r.problem === 'many'
+      ? `יש בספר כמה כותרות בשם «${r.name}». יש לסמן עוגן במקום הנכון.`
+      : `אין בספר כותרת או עוגן בשם «${r.name}».`, { keyText: r.raw });
+  }
+  for (const s of strayMarks(src)) add('xref-form', s.start, s.end, 'הסימון אינו מוכר ויודפס כמות שהוא. הצורה הנכונה: {{לקמן סימן: שם הכותרת}}.', { keyText: src.slice(s.start, s.end) });
 
   findings.sort((a, b) => a.start - b.start || SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
   let row = 0;

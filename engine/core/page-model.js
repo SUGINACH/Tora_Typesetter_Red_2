@@ -529,6 +529,8 @@ function buildPageModel(result, opts = {}) {
     }
   }
 
+  if (result.refPlan) tocLinks.push(...require('./cross-refs').refLinks(modelPages, result.refPlan));
+
   const model = {
     schema: PAGE_MODEL_SCHEMA,
     document: {

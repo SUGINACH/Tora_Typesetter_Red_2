@@ -100,6 +100,7 @@ function serializeTypesetResult(result) {
     modelHash: result.modelHash || null,
     plannedLayoutHash: result.plannedLayoutHash,
     chapterStates: result.chapterStates || null, // עריכה מיידית: מצב המונים בפתיחת כל פרק
+    crossRefs: result.crossRefs || null, // הפניות בתוך הספר: כמה, ומה לא נפתר
     contentHashIn: result.contentHashIn,
     contentPreserved: result.contentPreserved,
     geometryNeutralVerified: result.geometryNeutralVerified,

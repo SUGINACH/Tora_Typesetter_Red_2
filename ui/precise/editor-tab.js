@@ -14,6 +14,7 @@ const i18n = require('./i18n'); // **D-193:** תרגום ממשק
 // **D-191 (04.12 — אימוץ החלפות הסמלים):** האימוג'י של סרגל הפעולות הוחלף
 // בסמלי SVG מקומיים (שפה אחידה, לא-צבעוניים, stroke=currentColor).
 const { createUiIcon } = require('./appearance-manager');
+const { buildRefPicker } = require('./ref-picker');
 
 function buildEditorTab(doc, opts) {
   const root = doc.createElement('section');
@@ -72,6 +73,12 @@ function buildEditorTab(doc, opts) {
   });
   btnImg.addEventListener('click', () => fileImg.click());
   btnImg.appendChild(fileImg);
+  const btnRef = doc.createElement('button');
+  btnRef.type = 'button'; btnRef.className = 'btn btn--icon'; btnRef.appendChild(createUiIcon(doc, 'link', 16));
+  btnRef.title = i18n.t('הוספת הפניה — «לקמן סימן לז» או «לעיל עמוד קכג»: בוחרים כותרת, והמספר נקבע בעימוד');
+  btnRef.setAttribute('aria-label', i18n.t('הוספת הפניה'));
+  const picker = buildRefPicker(doc, { getText: () => area.value || '', insert: (s) => insertInline(s) });
+  btnRef.addEventListener('click', () => picker.toggle());
   // **29.11 (השלמת D-121 — §7.4.1):** פתיחת פרויקט ZIP — חבילה מלאה
   // (מסמך+הגדרות+הרחבות+ערכה+תמונות המסמך). F-06: הכפתור קורא callback
   // בלבד; בחירת הקובץ ב-boot, הפענוח ב-Worker וההחלה ב-app-shell.
@@ -85,8 +92,9 @@ function buildEditorTab(doc, opts) {
   btnClear.title = i18n.t('נקה — ניקוי העורך');
   btnClear.setAttribute('aria-label', i18n.t('ניקוי העורך'));
   btnClear.addEventListener('click', () => opts.onClearDocument && opts.onClearDocument());
-  bar.appendChild(btnTxt); bar.appendChild(btnDocx); bar.appendChild(btnDownloadTxt); bar.appendChild(btnImg); bar.appendChild(btnProj); bar.appendChild(btnClear);
+  bar.appendChild(btnTxt); bar.appendChild(btnDocx); bar.appendChild(btnDownloadTxt); bar.appendChild(btnImg); bar.appendChild(btnRef); bar.appendChild(btnProj); bar.appendChild(btnClear);
   root.appendChild(bar);
+  root.appendChild(picker.root);
 
   // ---- מונים (תווים/מילים/שורות/פסקאות) — חי ----
   const counters = doc.createElement('div');
@@ -350,6 +358,21 @@ function buildEditorTab(doc, opts) {
     updateCounters();
   }
   function getText() { return area.value; } // מקור נקי — סמנים אינם חלק ממנו (F-01)
+
+  /** הכנסת סימון באמצע שורה, עם רווח משני צדדיו לפי הצורך. בחירה קיימת אינה נמחקת. */
+  function insertInline(s) {
+    const v = area.value || '';
+    let at = Number.isFinite(area.selectionEnd) ? area.selectionEnd : v.length;
+    if (at > 0 && /\S/.test(v[at - 1])) while (at < v.length && /[א-ת"'״׳]/.test(v[at])) at++; // לא באמצע מילה
+    const body = (at > 0 && !/[\s([]/.test(v[at - 1]) ? ' ' : '') + s + (at < v.length && !/[\s.,:;)\]]/.test(v[at]) ? ' ' : '');
+    area.value = v.slice(0, at) + body + v.slice(at);
+    const caret = at + body.length;
+    if (area.focus) area.focus();
+    area.setSelectionRange(caret, caret);
+    updateCounters();
+    opts.onTextChange && opts.onTextChange(area.value);
+    fireCaret();
+  }
 
   /** **D-121 (הכרעה #5):** הזרקת טקסט במקום הסמן (תמונות) — בסוף אם אין סמן.
    *  מדלג על בחירה קיימת (החלפה תמורת הוספה) ומקפיץ את הסמן אחרי הטקסט

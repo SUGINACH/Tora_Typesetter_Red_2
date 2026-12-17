@@ -108,6 +108,11 @@ function offsetInSpans(at, spans) {
  *   אסור לו לגעת בפריסה — no-op proof נאכף בבדיקה (hash זהה עם ובלי המזליף).
  */
 function typeset(rawText, settingsIn, env = {}) {
+  // הפניות בתוך הספר: הסימונים מוחלפים במספרים, והספר מתעמד עד שהם מתייצבים.
+  if (!(env && env._refsDone) && typeof rawText === 'string' && rawText.includes('{{')) {
+    const refs = require('./cross-refs');
+    if (refs.hasMarks(rawText)) return refs.typesetWithRefs(typeset, rawText, settingsIn, env || {});
+  }
   const { setVerifyImmutability: setMeasureVerifyImm, getVerifyImmutability: getMeasureVerifyImm } = require('../typography/measure-api');
   const { setVerifyImmutability: setShapedVerifyImm, getVerifyImmutability: getShapedVerifyImm } = require('../typography/shaped-run');
   const { setVerifyImmutability: setPmVerifyImm, getVerifyImmutability: getPmVerifyImm } = require('./page-model');
@@ -2102,7 +2107,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
   const resolvedAssetIds = (docAssets && typeof docAssets.resolvedAssetIds === 'function')
     ? new Set(docAssets.resolvedAssetIds()) : null;
   const pageModelResult = buildPageModel({
-    pages, tokens, settings, contentHashIn: hashIn
+    pages, tokens, settings, contentHashIn: hashIn, refPlan: (env && env.refPlan) || null
   }, {
     measure: api,
     measureFor,

@@ -1069,6 +1069,12 @@ function createApp(doc, opts = {}) {
           }
         }
       } catch (eFr) { /* תצוגה בלבד — אין הפלה */ }
+      const xr = result.crossRefs;
+      if (xr && (xr.problems.length || xr.unsettled.length)) {
+        status.setNotice(xr.problems.length
+          ? i18n.tF('{n} הפניות לא נפתרו ומודפסות כ-??. הפירוט בלשונית ההגהה.', { n: xr.problems.length })
+          : i18n.tF('{n} הפניות לא התייצבו, ומספר העמוד שלהן עלול לסטות באחד. ראשונה: {raw}', { n: xr.unsettled.length, raw: xr.unsettled[0].raw }));
+      }
     }).catch((e) => {
       const msg = e && e.message ? e.message : String(e);
       // **S5.2:** בקשה שהוחלפה/בוטלה (single-flight) — ה-Worker הוזרם מחדש והבקשה
