@@ -1,0 +1,58 @@
+# בדיקת לוח ההגדרות: כל הגדרה במנוע ודרך הממשק, על פרק הדוגמה של מדריך המשתמש.
+# רץ בלחיצה (Actions ← Settings test ← Run workflow) או בדחיפה לענף settings-test.
+# הקוד של הבדיקה בענף docs (settings-test/). התוצאה: artifact בשם settings-test-visual (report.html ותמונות).
+name: Settings test
+on:
+  workflow_dispatch:
+  push:
+    branches: [settings-test]
+permissions:
+  contents: read
+jobs:
+  settings:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: docs
+          path: .work/docs
+      - uses: actions/checkout@v4
+        with:
+          repository: SUGINACH/Tora_Book_Typesetter_Red_Work_2
+          ref: 7b2cde8e6b1f6e72d979293a23fbd9f7e1403c0f
+          path: .work/deps/R2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pymupdf pillow
+      - name: Build the interface
+        run: node tools/build-worker-bundle.js
+      - name: Settings test
+        run: node .work/docs/settings-test/run.js . .work/deps/R2 .work/out/settings-test
+      - name: Gate
+        if: always()
+        run: |
+          if [ -d .work/deps/kit ]; then bash .work/docs/tests/gate.sh . .work/deps/R2 .work/deps/kit .work/out/gate; else echo "::notice::השער לא הורץ: .work/deps/kit אינו זמין בשרת"; echo "השער לא הורץ בשרת (חסר .work/deps/kit)." >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: settings-test-visual
+          path: .work/out/settings-test/visual
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: settings-test-work
+          path: |
+            .work/out/settings-test/engine.json
+            .work/out/settings-test/ui.json
+            .work/out/settings-test/summary.md
+          if-no-files-found: warn
