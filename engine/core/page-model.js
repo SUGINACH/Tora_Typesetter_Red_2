@@ -599,6 +599,7 @@ function placeLine(pl, srcLine, where) {
     part: srcLine && srcLine.part != null ? srcLine.part : null,
     seq: srcLine && srcLine.seq != null ? srcLine.seq : null,
     kind: pl.kind || 'paragraph',
+    ...(srcLine && srcLine.chapterNote ? { chapterNote: srcLine.chapterNote } : {}), // הערות סיום בסוף פרק: 'title' | 'note'
     // **Iteration-001 (legacy parity):** דגל פס-H3 באמצע עמוד — גיאומטריית
     // עמוד (המקרינים מציבים אותו ברמת העמוד, לא בתוך קופסת טור).
     ...(pl.midBand ? { midBand: true } : {}),
@@ -624,6 +625,7 @@ function placeLine(pl, srcLine, where) {
       ...(wd.baselineY != null ? { baselineY: r2(wd.baselineY) } : {}),
       ...(wd.color != null ? { color: wd.color } : {}),
       ...(wd.mk ? { mk: true } : {}),
+      ...(wd.label ? { label: true } : {}), // האות שבתחילת הערת פרק
       ...(wd.win ? { win: true } : {}), // מילה פותחת בגופן שאינו FrankReal
       // **P1 (D-107ג — מילת-תמונה):** הדגל עולה למודל — המקרינים (DOM/PDF/
       // HTML) מדלגים על ציור הטקסט; הדיו הוא התמונה עצמה. המילה נשמרת

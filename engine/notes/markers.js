@@ -84,7 +84,8 @@ function markerFor(index1Based, style, opts) {
  *  - continuous: מונה כלל־מסמך אחד.
  *  - page:       איפוס בכל עמוד (מרזב).
  *  - section/part: איפוס בכל חלק (H1) — ברירת מחדל לעמודי הערות; shaar-sub ייתמך ב‑S8.
- * מחזיר פונקציית next() שמקבלת הקשר {page, part} ומנפיקה מספור 1‑based.
+ *  - chapter:    איפוס בכל פרק (כותרת ברמה 0–2); ההקשר נושא את מספר הפרק ב-ctx.chapter.
+ * מחזיר פונקציית next() שמקבלת הקשר {page, part, chapter} ומנפיקה מספור 1‑based.
  */
 function makeCounter(policy, start = 0, startKey = null) {
   let counter = start;
@@ -94,12 +95,13 @@ function makeCounter(policy, start = 0, startKey = null) {
       case 'page': return `p${ctx && ctx.page != null ? ctx.page : '?'}`;
       case 'section':
       case 'part': return `b${ctx && ctx.part != null ? ctx.part : '?'}`;
+      case 'chapter': return `c${ctx && ctx.chapter != null ? ctx.chapter : '?'}`;
       default: return 'doc'; // continuous
     }
   };
   const next = function next(ctx = {}) {
     const key = scopeKey(ctx);
-    if (policy === 'page' || policy === 'section' || policy === 'part') {
+    if (policy === 'page' || policy === 'section' || policy === 'part' || policy === 'chapter') {
       if (lastKey !== null && key !== lastKey) counter = 0; // איפוס בהחלפת היקף
     }
     lastKey = key;

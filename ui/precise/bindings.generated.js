@@ -2563,12 +2563,13 @@ const BINDINGS = [
       "continuous",
       "page",
       "section",
-      "part"
+      "part",
+      "chapter"
     ],
     "min": null,
     "max": null,
     "step": null,
-    "note": "S4.26 (דיווח משתמש 05.11): ברירת המחדל איפוס פר-פרק (section/siman) — לא פר-עמוד"
+    "note": "S4.26 (דיווח משתמש 05.11): ברירת המחדל איפוס פר-פרק (section/siman) — לא פר-עמוד. בפועל section ו-part מאפסים בכל חלק (כותרת 1); chapter מאפס בכל פרק (כותרת ברמה 0–2)"
   },
   {
     "id": "footnote-columns",
@@ -2864,6 +2865,23 @@ const BINDINGS = [
     "max": null,
     "step": null,
     "note": "S7.1.1: טור אחד או שניים בעמודי הערות"
+  },
+  {
+    "id": "endnote-scope",
+    "control": "sel-endnote-scope",
+    "panel": "הערות שוליים וסיום",
+    "panelKey": "NOTES",
+    "labelHe": "מקום הערות הסיום",
+    "type": "enum",
+    "def": "book",
+    "enum": [
+      "book",
+      "chapter"
+    ],
+    "min": null,
+    "max": null,
+    "step": null,
+    "note": "היכן נדפסות הערות הסיום. book: עמודי הערות בסוף הספר, כמו תמיד. chapter: ההערות של כל פרק נדפסות בגוף, מיד אחרי הטקסט שלו ולפני הכותרת הבאה ברמה 0–2. פועל רק כש-note-placement-mode = endnotes"
   },
   {
     "id": "f-note-body-font",
@@ -5807,7 +5825,7 @@ const BINDINGS = [
     "control": "chk-crop-marks",
     "panel": "מתקדם/מנוע",
     "panelKey": "ADVANCED",
-    "labelHe": "pdf-crop-marks",
+    "labelHe": "סימני חיתוך ב-PDF",
     "type": "bool",
     "def": false,
     "enum": null,
@@ -5821,7 +5839,7 @@ const BINDINGS = [
     "control": "rng-bleed-mm",
     "panel": "מתקדם/מנוע",
     "panelKey": "ADVANCED",
-    "labelHe": "export-bleed-mm",
+    "labelHe": "גלישה מעבר לקו החיתוך (מ״מ)",
     "type": "number",
     "def": 3,
     "enum": null,

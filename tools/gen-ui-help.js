@@ -197,6 +197,7 @@ const EN_LABELS = {
   'fn-placement-mode': 'Where a note starts',
   'endnote-title-text': 'Endnote pages title',
   'endnote-columns': 'Endnote columns',
+  'endnote-scope': 'Where end notes are printed',
   'f-note-body-font': 'Footnote body font',
   's-note-body-font': 'Side-note body font',
   'side-note-align': 'Side-note headings alignment',
@@ -391,8 +392,8 @@ const EN_LABELS = {
   'ui-panels-default': 'Settings panels on startup (collapsed / open)',
   'editor-startup': 'Editor startup (empty / sample document)',
   'measure-impl': 'Measurement implementation (internal)',
-  'pdf-crop-marks': 'PDF crop marks (internal)',
-  'export-bleed-mm': 'Export bleed (mm) (internal)',
+  'pdf-crop-marks': 'Crop marks in the PDF',
+  'export-bleed-mm': 'Bleed beyond the trim line (mm)',
   'export-html-page-rules': 'Standalone HTML page rules (internal)'
 };
 
@@ -546,6 +547,9 @@ const OPT_HELP = {
   'footnotes': { he: 'הערות שוליים — בתחתית העמוד שבו הסמן מופיע.', en: 'Footnotes — at the bottom of the page holding the marker.' },
   'endnotes': { he: 'הערות סיום — בסוף הספר (עמודי הערות ייעודיים).', en: 'Endnotes — at the end of the book (dedicated note pages).' },
   'inline': { he: 'בתוך הטקסט — ההערה מוצגת מיד אחרי הסמן (קונטרס).', en: 'Inline — the note appears right after the marker (pamphlet style).' },
+  // endnote-scope
+  'book@endnote-scope': { he: 'בסוף הספר — עמודי הערות נפרדים, אחרי כל הטקסט.', en: 'End of the book — separate note pages after all the text.' },
+  'chapter@endnote-scope': { he: 'בסוף כל פרק — ההערות של הפרק מיד אחרי הטקסט שלו.', en: 'End of each chapter — the chapter’s notes right after its text.' },
   // footnote-marker-style
   'hebrew-geresh': { he: 'אותיות עם גרש (א׳, י״א).', en: 'Hebrew letters with geresh marks (א׳, י״א).' },
   'asterisk': { he: 'כוכביות — *, **, ***…', en: 'Asterisks — *, **, ***…' },
@@ -554,6 +558,7 @@ const OPT_HELP = {
   'page': { he: 'איפוס בכל עמוד.', en: 'Reset on every page.' },
   'section': { he: 'איפוס בכל חלק (H1).', en: 'Reset on every part (H1).' },
   'part': { he: 'כמו «איפוס בכל חלק» — שתי האפשרויות עושות אותו דבר.', en: 'Same as “Reset on every part” — the two options do the same thing.' },
+  'chapter@footnote-reset-policy': { he: 'איפוס בכל פרק — בכל כותרת 2, וכן בכותרת 1 ובהקדמה.', en: 'Reset on every chapter — at each heading 2, and also at a heading 1 and an introduction.' },
   // footnote-separator-rule
   'regular@footnote-separator-rule': { he: 'קו הפרדה רגיל מעל סרגל ההערות.', en: 'A regular separator line above the note bar.' },
   'regular@fn2-separator-rule': { he: 'קו רגיל מעל המערכת השנייה.', en: 'A regular line above the second series.' },
@@ -943,8 +948,8 @@ const ID_HELP = {
     en: { what: 'The note marker style in body and list.', body: '“Hebrew” (Alef, Bet, Gimel) is the convention in sacred books; “Hebrew-parenthesis” tones the marker down; “Asterisk” and “Decimal” suit academic projects.' }
   },
   'footnote-reset-policy': {
-    he: { what: 'מתי מונה ההערות מתאפס.', body: 'ברירת המחדל — ההערות נספרות מחדש בכל חלק (H1), ולא בכל סימן; «בכל עמוד» — המספרים נשארים נמוכים; «מונה רציף» — מספור אחד לכל הספר.' },
-    en: { what: 'When the note counter resets.', body: 'By default notes renumber at every part (H1), not at every siman; “every page” keeps the numbers small; “continuous” uses one counter for the whole book.' }
+    he: { what: 'מתי מונה ההערות מתאפס.', body: 'ברירת המחדל — ההערות נספרות מחדש בכל חלק (H1), ולא בכל סימן; «בכל פרק» — ההערות נספרות מחדש בכל סימן (כותרת 2), וזה מתאים במיוחד להערות סיום שנדפסות בסוף כל פרק; «בכל עמוד» — המספרים נשארים נמוכים; «מונה רציף» — מספור אחד לכל הספר.' },
+    en: { what: 'When the note counter resets.', body: 'By default notes renumber at every part (H1), not at every siman; “every chapter” renumbers at every siman (heading 2), which suits end notes printed at the end of each chapter; “every page” keeps the numbers small; “continuous” uses one counter for the whole book.' }
   },
   'footnote-columns': {
     he: { what: 'מספר הטורים בסרגל הערות השוליים.', body: 'טור אחד — קריא ופשוט; שני טורים — מאוורר יותר וחוסך גובה בעמודים עמוסי הערות (סגנון מקראות גדולות).' },
@@ -1001,6 +1006,18 @@ const ID_HELP = {
   'long-footnote-policy': {
     he: { what: 'מדיניות המנוע להערה שאינה נכנסת במלואה בעמוד.', body: '«פיצול» (ברירת המחדל) — ההערה נחצית בין העמודים בהמשך טבעי; «העברה שלמה» — כולה עוברת לעמוד הבא (משאיר חלל); «דחייה לגוף» — חוזרת לטקסט הראשי, כמצב קונטרס.' },
     en: { what: 'The engine policy for a note that cannot fully fit on the page.', body: '“Split” (the default) — the note divides across pages at a natural break; “Move whole” — it moves entirely to the next page (leaving a gap); “Reject to body” — it returns to the main text, pamphlet-style.' }
+  },
+  'endnote-scope': {
+    he: { what: 'היכן נדפסות הערות הסיום: בסוף הספר או בסוף כל פרק.', body: '«בסוף הספר» — כל ההערות נדפסות בעמודי הערות נפרדים, אחרי הטקסט כולו. «בסוף כל פרק» — ההערות של כל פרק נדפסות מיד אחרי הטקסט שלו, באותה זרימה של העמוד, ולפני הפרק הבא. פרק הוא כל מה שתחת כותרת 2 (וכן כותרת 1 או הקדמה). ההגדרה פועלת רק כשאופן הצבת ההערות הוא «הערות סיום».' },
+    en: { what: 'Where end notes are printed: at the end of the book or at the end of each chapter.', body: '“End of the book” — all notes are printed on separate note pages, after the whole text. “End of each chapter” — each chapter’s notes are printed right after its text, in the same page flow, before the next chapter. A chapter is everything under a heading 2 (also a heading 1 or an introduction). This setting applies only when note placement is “Endnotes”.' }
+  },
+  'pdf-crop-marks': {
+    he: { what: 'קווים קצרים בפינות הדף, שמראים לבית הדפוס היכן לחתוך.', body: 'הסימנים נדפסים מחוץ לשטח הספר, ולכן הדף ב-PDF גדול במעט מגודל הספר. הם נחוצים כשבית הדפוס מדפיס על גיליון גדול וחותך, ובמיוחד כשרקע, תמונה או עיטור מגיעים עד שפת הדף. יש לשאול את בית הדפוס אם הוא רוצה אותם. ההגדרה משפיעה על קובץ ה-PDF בלבד, ולא על העימוד.' },
+    en: { what: 'Short lines at the page corners that show the printer where to cut.', body: 'The marks are printed outside the book area, so the PDF page is slightly larger than the book. They are needed when the printer prints on a larger sheet and trims it, especially when a background, an image or an ornament reaches the page edge. Ask your printer whether they want them. This setting affects the PDF file only, not the layout.' }
+  },
+  'export-bleed-mm': {
+    he: { what: 'כמה מילימטרים הדף ב-PDF גולש מעבר לקו החיתוך, מכל צד.', body: 'רקע או תמונה שמגיעים עד שפת הדף צריכים להימשך מעט מעבר לקו החיתוך, כדי שלא יישאר פס לבן אם החיתוך סוטה במעט. המקובל הוא 3 מ״מ; 0 מבטל את הגלישה. ההגדרה משפיעה על קובץ ה-PDF בלבד, ולא על העימוד.' },
+    en: { what: 'How many millimetres the PDF page extends beyond the trim line, on each side.', body: 'A background or an image that reaches the page edge should continue slightly past the trim line, so that no white strip remains if the cut is slightly off. 3 mm is customary; 0 turns the bleed off. This setting affects the PDF file only, not the layout.' }
   },
   'endnote-title-text': {
     he: { what: 'הכותרת שבראש עמודי הערות-הסיום.', body: 'למשל «הערות», «ביאורים» או «הערות וציונים». ריק — ברירת המחדל «הערות» בסגנון כותרת המקור. מוצג רק במצב «הערות סיום».' },

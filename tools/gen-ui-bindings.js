@@ -72,6 +72,7 @@ const L = {
   'fn-layout-mode': 'אופן פריסת הערות (בלוק/רציף)',
   'fn-placement-mode': 'היכן נפתחת הערה',
   'endnote-title-text': 'כותרת עמודי הערות', 'endnote-columns': 'מספר טורי הערות־סיום',
+  'endnote-scope': 'מקום הערות הסיום',
   'f-note-body-font': 'גופן גוף הערת־שוליים', 's-note-body-font': 'גופן גוף הערת־צד',
   // **P1 (29.11):** יישור כותרות-הצד — ממורזן (ברירת מחדל) או לפי הטור המארח.
   'side-note-align': 'יישור כותרות-הצד (ממורזן/לפי הטור)',
@@ -153,6 +154,7 @@ const L = {
   'trace-verbosity': 'רמת תיעוד מסלול (trace)', 'diagnostics-enabled': 'אבחון מופעל',
   'audit-stage-snapshots': 'צילומי-מצב בנקודות הביקורת (אבחון סיבתי)',
   'offline-guard': 'שומר נתק־מהרשת (exit 7)', 'debounce-light-change-ms': 'השהיית שינויים קלים (ms)',
+  'pdf-crop-marks': 'סימני חיתוך ב-PDF', 'export-bleed-mm': 'גלישה מעבר לקו החיתוך (מ״מ)',
   // **S4.5/EXT-14 (03.11):** נכסי IMUD + מזהי טקסט מוגדרים
   'imud-shaar-main': 'עיצוב שער ראשי (ספריית IMUD)', 'imud-shaar-sub': 'עיצוב שער משנה (ספריית IMUD)',
   'imud-shaar-back': 'עיצוב שער אחורי (ספריית IMUD)', 'imud-orn-top': 'עיטור עליון H2 (IMUD)',

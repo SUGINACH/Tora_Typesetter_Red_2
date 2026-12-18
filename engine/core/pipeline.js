@@ -69,6 +69,7 @@ const { applyHeadingModes } = require('../layout/headings-escort');
 // **S5.2 (תיקון 11):** splitPlaceholder הוסר מ-markers — קוד מת מלכודתי
 // (פיצול על ':' היה מבתק שעות כמו 12:30; ה-placeholder האמיתי משתמש ב-U+E000).
 const { markerFor, markerForSettings, makeCounter, MARK_TAG } = require('../notes/markers');
+const { chapterNotesOn, buildChapterNoteBlocks } = require('../notes/chapter-notes');
 const { twoSeries, tagSecondSeries, secondSettings } = require('../notes/series');
 // **מקטע ב׳:** רווח אטומי (E000) — מפריד placeholder סמן טקסט בחשבונאות שימור התוכן (D-30). במנוע השורות הקינוני ה-placeholder
 // סונזז בגשר עם אותו מפריד — התוכן זהה לביט.
@@ -491,6 +492,21 @@ function _typesetCore(rawText, settingsIn, env = {}) {
   let fwCount = 0;
   const markerStyle = settings['footnote-marker-style'];
   const resetPolicy = settings['footnote-reset-policy'];
+  // מספר הפרק (כותרת ברמה 0–2) — למספור שמתחיל מחדש בכל פרק (footnote-reset-policy = chapter)
+  let chapterNo = chapterCtx ? (chapterCtx.chapter || 0) : 0;
+  const noteCtx = () => ({ page: null, part: currentPart || 1, chapter: chapterNo });
+  // **הערות סיום בסוף כל פרק (endnote-scope = chapter, notes/chapter-notes.js):** ההערות נאספות לפי סדר
+  // ההופעה ונשפכות כבלוקי פסקה לפני כל כותרת ברמה 0–2 ובסוף הספר. עמודי ההערות אינם נבנים.
+  const chapterNotes = chapterNotesOn(settings);
+  const pendingChapterNotes = [], chapterNoteTokens = [];
+  const enSink = chapterNotes ? pendingChapterNotes : endnoteTokens;
+  const chapterNoteTitleByPart = new Map(); // כמו endnoteTitleByPart, אבל ידוע מראש: הוראה שנכתבה אחרי הפרק הראשון של החלק חלה גם עליו
+  if (chapterNotes) {
+    let p = currentPart;
+    for (const t of tokens) { if (t.type === 'heading' && t.level === 1) p++; else if (t.type === 'endnote-class') chapterNoteTitleByPart.set(p || 1, t.title); }
+    // עימוד פרק יחיד: הכותרת של החלק כפי שנקבעה בספר השלם (הוראה שנכתבה בפרק אחר)
+    if (chapterCtx && chapterCtx.noteTitle) chapterNoteTitleByPart.set(currentPart || 1, chapterCtx.noteTitle);
+  }
   const nextMarkerNum = chapterCtx && chapterCtx.note
     ? makeCounter(resetPolicy, chapterCtx.note.counter, chapterCtx.note.lastKey)
     : makeCounter(resetPolicy); // מדיניות איפוס (D-41)
@@ -499,7 +515,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
   const nextMarkerNum2 = twoNotes
     ? (chapterCtx && chapterCtx.note2 ? makeCounter(resetPolicy, chapterCtx.note2.counter, chapterCtx.note2.lastKey) : makeCounter(resetPolicy)) : null;
   const refMarkerOf = (t, p) => {
-    const ctx = { page: null, part: currentPart || 1 };
+    const ctx = noteCtx();
     return nextMarkerNum2 && t.noteSeries && t.noteSeries[p.noteIndex]
       ? markerForSettings(nextMarkerNum2(ctx), settings2) : markerForSettings(nextMarkerNum(ctx), settings);
   };
@@ -511,12 +527,26 @@ function _typesetCore(rawText, settingsIn, env = {}) {
   // של המורשת (isH0Body ⇒ SINGLE_W). עד כאן נמדד ברוחב טור רגיל (269px)
   // ⇒ שורות הקדמה קצרות וגלישת עמודים. הגופן של גוף ההקדמה — מקטע 2.
   let lastHeadingLevel = null;
+  /** הערות הפרק שנאסף עד כאן — בלוקי פסקה בסוף הפרק (notes/chapter-notes.js). בהקדמה (כותרת 0) ברוחב ההקדמה. */
+  function flushChapterNotes() {
+    if (!pendingChapterNotes.length) return;
+    const part = currentPart || 1;
+    const widthPx = lastHeadingLevel === 0 && isImudProfile(settings) ? fullWidthWidth(settings) : columnWidthFor({ kind: 'paragraph' }, settings);
+    const built = buildChapterNoteBlocks(pendingChapterNotes.splice(0), {
+      settings, widthPx, api, part,
+      title: chapterNoteTitleByPart.get(part) || settings['endnote-title-text'] || 'הערות',
+      measureCtx: { assetResolver: docAssets, measure: api, shapingProvider }
+    });
+    for (const b of built.blocks) blocks.push(b);
+    for (const tk of built.tokens) chapterNoteTokens.push(tk);
+  }
   for (const t of tokens) {
     if (t.type === 'editorial') continue;
     if (twoNotes) tagSecondSeries(t, settings);
     if (!chapterStates.length || (t.type === 'heading' && t.level <= 2)) {
       chapterStates.push({
-        tokenId: t.id, level: t.type === 'heading' ? t.level : null, part: currentPart,
+        tokenId: t.id, level: t.type === 'heading' ? t.level : null, part: currentPart, chapter: chapterNo,
+        ...(chapterNotes && chapterNoteTitleByPart.has((t.type === 'heading' && t.level === 1 ? currentPart + 1 : currentPart) || 1) ? { noteTitle: chapterNoteTitleByPart.get((t.type === 'heading' && t.level === 1 ? currentPart + 1 : currentPart) || 1) } : {}),
         note: nextMarkerNum.state(), ...(nextMarkerNum2 ? { note2: nextMarkerNum2.state() } : {}), custom: [...counters.state].map(([k, v]) => [k, { ...v }])
       });
     }
@@ -530,6 +560,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
     }
 
     if (t.type === 'heading') {
+      if (t.level <= 2) { if (chapterNotes) flushChapterNotes(); chapterNo++; }
       if (t.level === 1) currentPart++;
       const hSize = settings[`heading-${t.level}-size-pt`];
       const hFont = settings[`heading-${t.level}-font`];
@@ -625,7 +656,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
       // markerFor(num, style)); מצבים אחרים ⇒ בלוק פסקה בגוף (הטקסט בלבד;
       // המספר במקור הוא עוגן סמן — פריט קישור, לא תוכן — D-30).
       if (notesMode === 'endnotes') {
-        endnoteTokens.push({ tokenId: t.id, text: t.text, part: currentPart || 1, num: t.num != null ? t.num : null, lines: [] });
+        enSink.push({ tokenId: t.id, text: t.text, part: currentPart || 1, num: t.num != null ? t.num : null, lines: [] });
         continue;
       }
       const w = columnWidthFor({ kind: 'paragraph' }, settings);
@@ -843,7 +874,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
       const mark = counters.nextMark(csBlock.style, { part: currentPart || 1, page: null });
       const embeddedRefs = (t.parts || []).filter(p => p.kind === 'note-ref');
       if (embeddedRefs.length === 0) {
-        endnoteTokens.push({ tokenId: t.id, text: flatBody, part: currentPart || 1, customStyle: csBlock.style.id, ...(mark ? { marker: mark } : {}), lines: [] });
+        enSink.push({ tokenId: t.id, text: flatBody, part: currentPart || 1, customStyle: csBlock.style.id, ...(mark ? { marker: mark } : {}), lines: [] });
       } else {
         const inlineAssigns = [];
         const companionNotes = [];
@@ -858,7 +889,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
               pieces.push(it.sourceText);
             } else if (it.kind === 'noteMarker' && refIdx < embeddedRefs.length) {
               const p = embeddedRefs[refIdx++];
-              const refMark = markerForSettings(nextMarkerNum({ page: null, part: currentPart || 1 }), settings);
+              const refMark = markerForSettings(nextMarkerNum(noteCtx()), settings);
               inlineAssigns.push({ noteIndex: p.noteIndex, marker: refMark });
               pieces.push(refMark);
               companionNotes.push({
@@ -871,7 +902,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
         }
         while (refIdx < embeddedRefs.length) {
           const p = embeddedRefs[refIdx++];
-          const refMark = markerForSettings(nextMarkerNum({ page: null, part: currentPart || 1 }), settings);
+          const refMark = markerForSettings(nextMarkerNum(noteCtx()), settings);
           inlineAssigns.push({ noteIndex: p.noteIndex, marker: refMark });
           pieces.push(refMark);
           companionNotes.push({
@@ -881,8 +912,8 @@ function _typesetCore(rawText, settingsIn, env = {}) {
           });
         }
         markersByToken.set(t.id, inlineAssigns);
-        endnoteTokens.push({ tokenId: t.id, text: pieces.join(' '), part: currentPart || 1, customStyle: csBlock.style.id, ...(mark ? { marker: mark } : {}), lines: [] });
-        for (const cn of companionNotes) endnoteTokens.push(cn);
+        enSink.push({ tokenId: t.id, text: pieces.join(' '), part: currentPart || 1, customStyle: csBlock.style.id, ...(mark ? { marker: mark } : {}), lines: [] });
+        for (const cn of companionNotes) enSink.push(cn);
       }
       customEndnoteTokens.add(t.id); // הסמן (מוקצה בבניית עמודי ההערות) נספר במקור
       continue;
@@ -892,7 +923,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
     if (csBlock && csBlock.style.layoutMode === 'footnote' && notesMode === 'footnotes' && settings['footnotes-enabled']) {
       const mark = counters.nextMark(csBlock.style, { part: currentPart || 1, page: null });
       if (mark) ownCounterMarks.add(String(mark));
-      const fnMark = mark || markerForSettings(nextMarkerNum({ page: null, part: currentPart || 1 }), settings);
+      const fnMark = mark || markerForSettings(nextMarkerNum(noteCtx()), settings);
       const embeddedRefs = (t.parts || []).filter(p => p.kind === 'note-ref');
       const fnNotes = [{ text: flatBody, marker: fnMark, tokenId: t.id, part: currentPart || 1, customStyle: csBlock.style.id }];
       const fnBodyMarkers = [fnMark];
@@ -1025,6 +1056,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
         if (notesMode !== 'endnotes') stampNoteMetrics(noteRec, settings, measureWithImpl);
         notes.push(noteRec);
         bodyMarkers.push(marker);
+        if (chapterNotes) pendingChapterNotes.push({ tokenId: t.id, noteIndex: p.noteIndex, text: noteRec.text, part: currentPart || 1, marker, fromInline: true });
       }
     }
     markersByToken.set(t.id, noteAssignments);
@@ -1259,6 +1291,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
       clearItemMeasureCache();
     }
   }
+  if (chapterNotes) flushChapterNotes(); // הערות הפרק האחרון
 
   // תבנית ההחלטה המאוחדת של כותרות (D-09) — לפני ה‑DP; ה‑DP קורא דגלים בלבד
   applyHeadingModes(blocks, settings);
@@ -1494,7 +1527,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
   settings._endnoteTitleByPart = endnoteTitleByPart;
   settings._endnoteColCapPx = regTpl.contentBox.height;
   const endnoteBlocks = [...endnoteTokens];
-  if (notesMode === 'endnotes') {
+  if (notesMode === 'endnotes' && !chapterNotes) {
     for (const b of blocks) {
       if (b.kind !== 'paragraph' || !b.notes || !b.notes.length) continue;
       for (const n of b.notes) {
@@ -1503,7 +1536,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
     }
   }
   let endnotePagesInfo = { count: 0, pages: [] };
-  if (notesMode === 'endnotes' && endnoteBlocks.length) {
+  if (notesMode === 'endnotes' && !chapterNotes && endnoteBlocks.length) {
     const { buildEndnotePages } = require('../layout/endnote-pages');
     endnotePagesInfo = { count: 0, pages: buildEndnotePages(endnoteBlocks, settings, measureWithImpl, (s2) => api.lineHeightPx(s2), { ledger, eventLog }) };
     endnotePagesInfo.count = endnotePagesInfo.pages.length;
@@ -1826,6 +1859,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
     //    **FWD-1 (S8):** כולל שורות הפס החוצה־טורים — כותרות H2 חיות שם.
     for (const pg of pages) {
       for (const ln of pageLines(pg)) {
+        if (ln.chapterNote === 'title') continue; // כותרת «הערות» של פרק: אין לה מקור, כמו כותרת עמודי ההערות
         for (const w of (ln.words || [])) {
           if (w.includes(ATOMIC) || w.includes(MARK_TAG)) out.push(...explodePlaceholderWord(w));
           else out.push(...wordSeq(w));
@@ -1906,6 +1940,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
   for (const b of blocks) if (!blocksByToken.has(b.tokenId)) blocksByToken.set(b.tokenId, b);
   const placedSideAnchors = new Set(sideNotePlacement.placed.map(p => p.anchorToken));
   const endnoteRepresented = new Set(endnoteBlocks.map(e => e.tokenId));
+  for (const tk of chapterNoteTokens) if (blocksByToken.has(tk.id)) endnoteRepresented.add(tk.host); // שורת «הערת סיום» ופסקת סגנון שהודפסו בסוף הפרק
   for (const t of srcTokens) {
     const placedAsSide = placedSideAnchors.has(t.id);
     const representedElsewhere = endnoteRepresented.has(t.id);
@@ -1972,6 +2007,9 @@ function _typesetCore(rawText, settingsIn, env = {}) {
     if (settings['footnotes-enabled'] && notesMode !== 'endnotes') {
       for (const pg of pages) for (const n of pg.footnotes) if (n.marker && !n.isContinuation && n.mode !== 'split-rest') displayMarkers.push(n.marker); // continuation = repeat, not a separate anchor
     }
+    if (chapterNotes) {
+      for (const pg of pages) for (const ln of pageLines(pg)) if (ln.chapterNoteMarker) displayMarkers.push(ln.chapterNoteMarker);
+    }
     if (notesMode === 'endnotes') {
       for (const ep of (endnotePagesInfo.pages || [])) for (const n of ep.notes) {
         if (n.fromInline && !n.fromCustomEndnote && n.marker) displayMarkers.push(n.marker);
@@ -1989,7 +2027,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
       }
     }
     // \u05de\u05e7\u05d5\u05dd \u05d4\u05e6\u05d2\u05d4 \u05e0\u05e4\u05e8\u05d3: \u05d0\u05d5\u05ea\u05d5 \u05e1\u05de\u05df \u05d1\u05d3\u05d5\u05e7 (\u05e8\u05e7 \uu05d1\u05de\u05e6\u05d1\u05d9\u05dd \u05e2\u05dd \u05d4\u05e6\u05d2\u05d4 \u05e0\u05e4\u05e8\u05d3\u05ea — \u05dc\u05d0 placeholder)
-    if (displayMarkers.length || (notesMode !== 'inline' && settings['footnotes-enabled'])) {
+    if (displayMarkers.length || chapterNotes || (notesMode !== 'inline' && settings['footnotes-enabled'])) {
       const cdd = cnt(displayMarkers);
       const cad = cnt(assignedAll.filter(m => !rejectedMarkers.has(m)));
       for (const k of new Set([...Object.keys(cdd), ...Object.keys(cad)])) {
@@ -2171,7 +2209,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
   const resolvedAssetIds = (docAssets && typeof docAssets.resolvedAssetIds === 'function')
     ? new Set(docAssets.resolvedAssetIds()) : null;
   const pageModelResult = buildPageModel({
-    pages, tokens, settings, contentHashIn: hashIn, refPlan: (env && env.refPlan) || null
+    pages, tokens: chapterNoteTokens.length ? tokens.concat(chapterNoteTokens) : tokens, settings, contentHashIn: hashIn, refPlan: (env && env.refPlan) || null
   }, {
     measure: api,
     measureFor,

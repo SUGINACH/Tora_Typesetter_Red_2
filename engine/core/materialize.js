@@ -356,8 +356,8 @@ function projectPage(page, settings, apiOrOpts) {
         csLines.push({ cs: ln.customStyle && ln.customStyle.styleSpec ? ln.customStyle : null, token: ln.tokenId != null ? ln.tokenId : (ln.meta && ln.meta.tokenId), col: ci, x: col.x, w: col.w, y, h: (ln.heightPx || 0) * (ln.aqStretch || 1) });
         if (ln.csCounterMark && lnProj.words) { // מספר הכלל עומד במקום שנשמר לו בתחילת השורה
           const first = lnProj.words[0] || {}, pt = first.sizePt || lnProj.sizePt, text = `${ln.csCounterMark}${/[.)׳']$/.test(String(ln.csCounterMark)) ? '' : '.'}`;
-          const w = measure.measureTextWidth(text, pt, 0);
-          lnProj.words.unshift({ text, x: col.x + col.w - w, w, ...(first.sizePt ? { sizePt: first.sizePt } : {}), ...(first.fontKey ? { fontKey: first.fontKey } : {}), ...(first.color ? { color: first.color } : {}), ...(first.bold ? { bold: true } : {}) });
+          const w = Number.isFinite(ln.csCounterMarkW) ? ln.csCounterMarkW : measure.measureTextWidth(text, pt, 0); // הערת פרק: נמדד בגופן ההערה
+          lnProj.words.unshift({ text, x: col.x + col.w - w, w, ...(ln.chapterNote ? { label: true } : {}), ...(first.sizePt ? { sizePt: first.sizePt } : {}), ...(first.fontKey ? { fontKey: first.fontKey } : {}), ...(first.color ? { color: first.color } : {}), ...(first.bold ? { bold: true } : {}) });
         }
         if (ln.window && Number.isFinite(ln.windowW)) {
           lnProj.window = true;
@@ -1002,7 +1002,7 @@ function projectEndnotePage(page, settings, measure, out, production) {
         rec.lines.forEach((line) => {
           out.lines.push({
             x: col.x, y: line.y, w: col.w, h: pitch,
-            words: line.words.map(wd => ({ text: wd.text, x: wd.x, w: wd.w, sizePt: wd.sizePt, fontKey: wd.fontKey, ...(wd.color ? { color: wd.color } : {}) })),
+            words: line.words.map(wd => ({ text: wd.text, x: wd.x, w: wd.w, sizePt: wd.sizePt, fontKey: wd.fontKey, ...(wd.color && wd.color.some((v) => v) ? { color: wd.color } : {}) })), // צבע שנבחר להערות; שחור נשאר בירושה, כמו קודם
             align: 'right', kind: 'endnote-note', level: null, isLast: true, sizePt: notePt,
             baselineY: null, tokenId: n.tokenId != null ? n.tokenId : null
           });
@@ -1211,6 +1211,7 @@ function pushRuleDecoration(out, tpl, spec) {
  * ‏lastAlignOf→lineAlignOf — מאומץ כאן; ההשלמה: ניתוב הפס החוצה-טורים.) */
 function lineAlignOf(ln, settings) {
   if (ln && ln.kind === 'heading') return 'center';
+  if (ln && ln.chapterNote === 'title') return 'center'; // כותרת «הערות» בסוף פרק (notes/chapter-notes.js): שורה בראש בלוק, לא שורה אחרונה
   if (!ln.isLast && !ln.openLast) return 'justify';
   const mode = settings['body-last-line-align'] || 'center';
   // fill: שורה שהמנוע מילא (typography/last-line-fill.js) מיושרת כמו כל שורה; שורה שלא היה אפשר
