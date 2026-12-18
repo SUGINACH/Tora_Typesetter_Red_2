@@ -85,6 +85,23 @@ function toBareGematria(n) {
   return str;
 }
 
+/** **לשון נקייה (page-num-clean-language, אושר בידי מוטי 17.12.2026):** מספרים שאותיותיהם
+ *  יוצרות מילה שאינה נאה נכתבים בסדר אחר, באות אחרונה רגילה כמו שאר המספרים.
+ *  670, 672, 675 ו-704 (תרע, תרעב, תרעה, תשד) נשארים כמו שהם, לפי בקשתו. */
+const CLEAN_LANGUAGE = Object.freeze({ 270: 'ער', 272: 'ערב', 275: 'ערה', 298: 'רחצ', 304: 'דש', 344: 'שדמ', 698: 'תרחצ', 744: 'תשדמ' });
+
+/** המספר באותיות, בלשון נקייה. מספר שאינו בטבלה — כמו קודם בדיוק. */
+function cleanPageNumber(value, withGeresh) {
+  const n = parseInt(value, 10);
+  const clean = n > 0 && CLEAN_LANGUAGE[n % 1000];
+  if (!clean) return withGeresh ? toHebrewNumber(value) : toBareGematria(value);
+  const th = Math.floor(n / 1000);
+  if (!withGeresh) return (th ? toBareGematria(th) : '') + clean;
+  let t = th ? toHebrewNumber(th) : '';
+  if (t && !/[\u05F3\u05F4]$/.test(t)) t += '\u05F3';
+  return finish(t, clean);
+}
+
 /** **D-118 (30.11 — הכרעת משתמש #1: "מיספור עמודים\הערות עם\ללא גרשיים —
  *  2 אפשרויות לבחירה בלוח ההגדרות; ברירת מחדל = ללא גרשיים"):** ההגדרה
  *  gematria-geresh ('none'|'geresh', ברירת מחדל 'none') שולטת בפורמט הגימטריה
@@ -94,6 +111,10 @@ function toBareGematria(n) {
  *  D-37: א׳, כ״א, ה׳תש״ב) — הפורמט הישן של D-31/D-37 חוזר כבחירה מפורשת. */
 function formatPageNumber(value, settings) {
   const withGeresh = !!(settings && settings['gematria-geresh'] === 'geresh');
+  // לשון נקייה: רק כשההגדרה דלוקה במפורש (קורא שאינו מעביר אותה — כמו קודם)
+  const letters = settings && settings['page-num-clean-language'] === true
+    ? (v) => cleanPageNumber(v, withGeresh)
+    : (v) => (withGeresh ? toHebrewNumber(v) : toBareGematria(v));
   switch (settings['page-num-format']) {
     case 'decimal': return String(value);
     // **D-108:** מספר עמוד מוצג בגימטריה חשופה בלבד — הן הפורמט העברי
@@ -101,8 +122,8 @@ function formatPageNumber(value, settings) {
     // של daf-hebrew. אין גרש/גרשיים/מפריד בשום פוליו ובשום תווית TOC.
     // **D-118:** gematria-geresh='geresh' מוסיף את מוסכמת הגרש (D-37)
     // כבחירה מפורשת של המשתמש — ברירת המחדל נשארת חשופה בדיוק.
-    case 'daf-hebrew': return `דף ${withGeresh ? toHebrewNumber(value) : toBareGematria(value)}`;
-    default: return withGeresh ? toHebrewNumber(value) : toBareGematria(value);
+    case 'daf-hebrew': return `דף ${letters(value)}`;
+    default: return letters(value);
   }
 }
 
@@ -202,6 +223,6 @@ function assignNumbers(pages, settings, ordinalStart = 0) {
 }
 
 module.exports = {
-  toHebrewNumber, toBareGematria, formatPageNumber, frameNumber, tocPageLabel,
+  toHebrewNumber, toBareGematria, formatPageNumber, CLEAN_LANGUAGE, frameNumber, tocPageLabel,
   isCssFrame, assignNumbers,
 };

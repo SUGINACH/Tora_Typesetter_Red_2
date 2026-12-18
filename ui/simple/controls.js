@@ -40,11 +40,13 @@ const SECTIONS = [
     { key: 'column-divider-style', label: 'קו בין הטורים' },
     { key: 'page-num-position', label: 'מספר העמוד בתחתית', options: { 'bottom-center': 'באמצע', none: 'בלי מספר' } },
     { key: 'page-num-format', label: 'צורת המספר', when: hasPageNum, options: { hebrew: 'אותיות', decimal: 'ספרות', 'daf-hebrew': 'המילה «דף» ואות' } },
+    { key: 'page-num-clean-language', label: 'לשון נקייה (ער במקום רע)', when: hasPageNum },
     { key: 'page-num-frame', label: 'מסגרת למספר', when: hasPageNum }
   ] },
   { title: 'כותרת עליונה', more: 'HEADERS', controls: [
     { key: 'header-enabled', label: 'כותרת עליונה בכל עמוד' },
     { key: 'header-preset', label: 'מה כתוב בה', when: on('header-enabled'), options: { 'split-title': 'שם הספר בצדדים, הסימן באמצע', 'two-headings': 'החלק מימין, הסימן משמאל' } },
+    { key: 'header-long-title', label: 'שם ארוך מדי', when: on('header-enabled'), options: { full: 'כמו שהוא', dots: 'מקוצר, עם שלוש נקודות', vechu: 'מקוצר, עם «וכו׳»' } },
     { key: 'header-separator-line', label: 'קו מתחתיה', when: on('header-enabled'), options: { none: 'ללא', gray: 'אפור', black: 'שחור' } }
   ] },
   { title: 'כותרות וסימנים', more: 'HEADINGS', controls: [

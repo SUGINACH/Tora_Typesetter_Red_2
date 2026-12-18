@@ -193,6 +193,20 @@ const BINDINGS = [
     "note": "D-118: גרשיים במספור גימטריה — גיליון וסמני הערות כאחד; none = גימטריה חשופה (D-108, ברירת המחדל), geresh = א׳/כ״א/ה׳תש״ב"
   },
   {
+    "id": "page-num-clean-language",
+    "control": "chk-page-num-clean-language",
+    "panel": "רשת העמוד ומספור",
+    "panelKey": "GRID",
+    "labelHe": "לשון נקייה במספרי העמודים (ער במקום רע)",
+    "type": "bool",
+    "def": true,
+    "enum": null,
+    "min": null,
+    "max": null,
+    "step": null,
+    "note": "לשון נקייה במספרי העמודים (גיליון, תוכן העניינים, מפתחות והפניות): 270=ער, 272=ערב, 275=ערה, 298=רחצ, 304=דש, 344=שדמ, 698=תרחצ, 744=תשדמ. דלוקה כברירת מחדל (מוטי, 17.12.2026); ספר שנשמר לפניה נפתח כבוי (BEFORE_ADDED). CLEAN_LANGUAGE ב-decoration/folio.js"
+  },
+  {
     "id": "page-num-frame",
     "control": "sel-page-num-frame",
     "panel": "רשת העמוד ומספור",

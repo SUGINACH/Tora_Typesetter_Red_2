@@ -55,6 +55,7 @@ const registry = [
   K('gematria-geresh', 'enum', 'none', P.GRID, 'sel-gematria-geresh', ['decoration/folio', 'notes/markers'], 'fx:gematria-geresh', { enum: ['none', 'geresh'], note: 'D-118: גרשיים במספור גימטריה — גיליון וסמני הערות כאחד; none = גימטריה חשופה (D-108, ברירת המחדל), geresh = א׳/כ״א/ה׳תש״ב' }),
   // **S9 (D-61):** square/circle = מסגרות CSS (badge); parenthesis/squares = סוגריים טקסטואליים —
   // הפרדה נאמנה ל־V1 (page-num-frame-box/circle CSS) ול־Mapping פנייה 2 (parens/squares טקסט).
+  K('page-num-clean-language', 'bool', true, P.GRID, 'chk-page-num-clean-language', ['decoration/folio'], 'fx:page-num-clean-language', { note: 'לשון נקייה במספרי העמודים (גיליון, תוכן העניינים, מפתחות והפניות): 270=ער, 272=ערב, 275=ערה, 298=רחצ, 304=דש, 344=שדמ, 698=תרחצ, 744=תשדמ. דלוקה כברירת מחדל (מוטי, 17.12.2026); ספר שנשמר לפניה נפתח כבוי (BEFORE_ADDED). CLEAN_LANGUAGE ב-decoration/folio.js' }),
   K('page-num-frame', 'enum', 'none', P.GRID, 'sel-page-num-frame', ['decoration/folio'], 'fx:folio-frame', { enum: ['none', 'circle', 'square', 'parenthesis', 'squares', 'floral', 'diamond'] }),
   K('page-num-position', 'enum', 'bottom-center', P.GRID, 'sel-page-num-position', ['decoration/folio'], 'fx:folio-pos', { enum: ['bottom-center', 'outer-left', 'outer-right', 'outer', 'top', 'in-header', 'none'] }),
   K('page-num-initial-value', 'number', 1, P.GRID, 'inp-page-num-initial', ['decoration/folio'], 'fx:folio-initial', { note: 'שוחזר מ‑V1 (REQ-HDR-03)' }),

@@ -124,6 +124,16 @@ const HELP = {
    "body": "Per the Sephardic convention a gematria number ends with a geresh (א׳) and a multi-letter number with gershayim (קנ״א). “None” — bare letters, as some editions print."
   }
  },
+ "page-num-clean-language": {
+  "he": {
+   "what": "מספר עמוד שאותיותיו יוצרות מילה שאינה נאה נכתב בסדר אחר.",
+   "body": "270 נכתב ער (ולא רע), 272 ערב, 275 ערה, 298 רחצ, 304 דש, 344 שדמ, 698 תרחצ ו-744 תשדמ. חל על מספר העמוד, על תוכן העניינים, על המפתחות ועל ההפניות לעמודים. ספר שנשמר לפני שההגדרה נוספה נפתח בלעדיה, כמו שנשמר."
+  },
+  "en": {
+   "what": "A page number whose letters spell an unseemly word is written in another order.",
+   "body": "270 is written ער (not רע), 272 ערב, 275 ערה, 298 רחצ, 304 דש, 344 שדמ, 698 תרחצ and 744 תשדמ. Applies to the page number, the table of contents, the indexes and page references. A book saved before this setting was added opens without it, as saved."
+  }
+ },
  "page-num-frame": {
   "he": {
    "what": "מסגרת דקורטיבית סביב מספר העמוד.",
@@ -4430,6 +4440,7 @@ const EN_LABELS = {
  "column-divider-style": "Column divider style",
  "page-num-format": "Page numbering format",
  "gematria-geresh": "Geresh in gematria numbering (folio & note markers)",
+ "page-num-clean-language": "Clean language in page numbers (ער rather than רע)",
  "page-num-frame": "Page number frame",
  "page-num-position": "Page number position",
  "page-num-initial-value": "Numbering initial value",
