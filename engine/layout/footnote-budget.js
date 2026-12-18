@@ -26,7 +26,7 @@ const NOTE_FONT_FACTORS = NM.NOTE_FONT_FACTORS;
  * נגזרת שהתרחקה מחברותיה הזיזה את התקציב מול ההקרנה. */
 function noteMetrics(settings) {
   const sizePt = settings['body-font-size-pt'] * 0.8;
-  const lineHeightPx = Math.round(sizePt * (96 / 72) * 1.25);
+  const lineHeightPx = NM.footnoteLineH(settings); // לא פחות מהפיץ' של הגודל המצויר (הערות שהוגדלו)
   return { sizePt, lineHeightPx };
 }
 

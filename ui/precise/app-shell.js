@@ -82,6 +82,14 @@ function readSavedSplitPct() {
   } catch (e) { return null; }
 }
 
+/** הודעה על טעמים או ניקוד שהגופן אינו מכיל (result.missingMarks). */
+function missingMarksNotice(list) {
+  const parts = list.map((r) => i18n.tF('הגופן «{family}» אינו מכיל {what}: {n} מילים יודפסו בלי הסימן (למשל «{sample}»)', {
+    family: r.family, what: r.taamim ? i18n.t('טעמים') : i18n.t('חלק מסימני הניקוד'), n: r.words, sample: r.sample
+  }));
+  return parts.join('. ') + '. ' + i18n.t('כדאי לבחור גופן שמכיל אותם, למשל Guttman Rashi או Noto Serif Hebrew.');
+}
+
 function createApp(doc, opts = {}) {
   const store = createSettingsStore({
     defs: getSettingDefs(), initial: getDefaultSettings(),
@@ -1108,6 +1116,11 @@ function createApp(doc, opts = {}) {
           }
         }
       } catch (eFr) { /* תצוגה בלבד — אין הפלה */ }
+      // טעם או ניקוד שהגופן של המילה אינו מכיל: אזהרה בלבד, בלי החלפת גופן (הכרעת מוטי, 18.12.2026)
+      try {
+        const mm = Array.isArray(result.missingMarks) ? result.missingMarks : [];
+        if (mm.length) status.setNotice(missingMarksNotice(mm), 30000);
+      } catch (eMm) { /* תצוגה בלבד — אין הפלה */ }
       if (importNotice) { status.setNotice(importNotice, 30000); importNotice = null; } // סיכום הייבוא חשוב מהודעת הגופנים
       if (staleSummaries) status.setNotice(i18n.tF('{n} תקצירים בתוכן המורחב מחכים לבדיקה: הסימן שלהם השתנה. «תקצירים לתוכן» בעורך.', { n: staleSummaries }));
       const xr = result.crossRefs;

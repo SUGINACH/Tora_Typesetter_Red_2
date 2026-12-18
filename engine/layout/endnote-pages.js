@@ -106,6 +106,7 @@ function buildEndnotePages(endnotes, settings, measure, lineHeightPx, hooks = {}
     // החלק נרשמים כתפוסים לפני ההקצאה, כך שהמונה האוטומטי לעולם אינו
     // מתנגש איתם — גם כשהם מופיעים אחרי הערות אוטומטיות בסדר המסמך.
     const usedPart = usedSetOf(part);
+    let lastChapterTitle = null; // שם הפרק האחרון שהודפס ברשימה של החלק
     const explicitSeen = new Set();
     for (const n0 of notes) {
       if (n0.num != null) usedPart.add(markerFor(n0.num, style));
@@ -143,10 +144,19 @@ function buildEndnotePages(endnotes, settings, measure, lineHeightPx, hooks = {}
       // כלל את רוחב הסמן בשורה הראשונה בזמן ששני הרנדרים ציירו אותו.
       stampNote(n, settings, measure, NOTE_KINDS.ENDNOTE, { widthPx: colW });
       const h = n.heightPx;
+      // שם הפרק מעל ההערות שלו, כשהמספור מתחיל מחדש בכל פרק (chapterTitle מגיע רק אז).
+      // הכותרת נשארת עם ההערה הראשונה: אם שתיהן אינן נכנסות, עוברים לטור או לעמוד הבא.
+      let chapterHead = null;
+      if (n.chapterTitle && n.chapterTitle !== lastChapterTitle) {
+        chapterHead = { chapterHeading: true, text: n.chapterTitle, tokenId: null, part, lines: [] };
+        stampNote(chapterHead, settings, measure, NOTE_KINDS.ENDNOTE, { widthPx: colW });
+        lastChapterTitle = n.chapterTitle;
+      }
+      const hAll = h + (chapterHead ? chapterHead.heightPx : 0);
       // אין מקום בטור הנוכחי (והוא אינו ריק) — התקדמות לטור הבא / לעמוד הבא.
       // טור "ריק" (usedY === titleBandPx) מקבל את ההערה תמיד — התקדמות מובטחת
       // גם להערה גבוהה מהקיבולת (נותרת לבדה, לא נגנזת).
-      if (usedY > page.titleBandPx && usedY + h > cap) {
+      if (usedY > page.titleBandPx && usedY + hAll > cap) {
         if (colIdx < cols - 1) {
           colIdx++;
           usedY = page.titleBandPx; // גם הטור השני מתחיל מתחת לפס הכותרת
@@ -158,6 +168,11 @@ function buildEndnotePages(endnotes, settings, measure, lineHeightPx, hooks = {}
           colIdx = 0;
           usedY = titleBandPx;
         }
+      }
+      if (chapterHead) {
+        const head = { ...chapterHead, marker: null, colIdx };
+        page.columns[colIdx].push(head); // בטור בלבד: אינה הערה, ולכן אינה ב-page.notes
+        usedY += chapterHead.heightPx;
       }
       const note = { ...n, marker, heightPx: h, colIdx };
       page.notes.push(note);          // רשימה שטוחה בסדר קריאה (צרכנים: רנדר/חשבונאות)

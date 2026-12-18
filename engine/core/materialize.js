@@ -996,6 +996,16 @@ function projectEndnotePage(page, settings, measure, out, production) {
         sizePt: notePt, fontKey: 'fnbody',
         color: colorOfSetting(settings['f-note-body-color']), measure
       });
+      // שם פרק ברשימת ההערות (chapterHeading): בגופן ההערות (כמו שנמדד), ממורכז בטור
+      if (rec && n.chapterHeading) {
+        for (const line of rec.lines) {
+          const ws = line.words || [];
+          if (!ws.length) continue;
+          const lo = Math.min(...ws.map((wd) => wd.x)), hi = Math.max(...ws.map((wd) => wd.x + wd.w));
+          const dx = (col.x + col.w / 2) - (lo + hi) / 2;
+          for (const wd of ws) wd.x += dx;
+        }
+      }
       if (!rec) {
         pushStampDiagnostic(out, 'endnote-page', page, n); // §9.8 — לא מדידה חלופית שקטה
       } else {

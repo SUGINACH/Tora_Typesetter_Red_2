@@ -58,7 +58,7 @@ function modelToTokens(model) {
       const raw = rebuildCanonicalLine(blk);
       const text = blk.items.length && blk.items[0].kind === 'text' ? blk.items[0].payload.text : blk.payload.text;
       // סדר השדות זהה לטוקניזר (num?, text, raw) — זהות מלאה כולל סדר מפתחות.
-      const payload = blk.num != null ? { num: blk.num, text, raw, blockId: blk.id } : { text, raw, blockId: blk.id };
+      const payload = blk.num != null ? { num: blk.num, text, raw, blockId: blk.id } : blk.book === true ? { book: true, text, raw, blockId: blk.id } : { text, raw, blockId: blk.id };
       tokens.push(mkToken('endnote', payload));
       continue;
     }

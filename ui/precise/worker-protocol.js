@@ -103,6 +103,7 @@ function serializeTypesetResult(result) {
     crossRefs: result.crossRefs || null, // הפניות בתוך הספר: כמה, ומה לא נפתר
     contentHashIn: result.contentHashIn,
     contentPreserved: result.contentPreserved,
+    missingMarks: result.missingMarks || [], // טעם או ניקוד שהגופן אינו מכיל (אזהרה בלבד)
     geometryNeutralVerified: result.geometryNeutralVerified,
     deterministic: report.deterministic,
     metadata: result.metadata,

@@ -3414,6 +3414,16 @@ const HELP = {
    "body": "A numeric value — legal range 4–40. Values are clamped automatically; an emptied field cancels the change and keeps the previous value. Changes re-apply the layout per the change policy."
   }
  },
+ "shaar-dash-keep": {
+  "he": {
+   "what": "מקף שעומד לבדו בשער («חלק א - הלכות») אינו פותח שורה.",
+   "body": "כשטקסט בשער נשבר לשתי שורות במקום של מקף, המקף נשאר בסוף השורה הראשונה והמילה שלפניו יורדת איתו. כבוי: השבירה הקודמת, שבה המקף עלול לפתוח את השורה השנייה."
+  },
+  "en": {
+   "what": "A stand-alone dash on a title page (“Part 1 - Laws”) never starts a line.",
+   "body": "When title-page text breaks at a dash, the dash stays at the end of the first line and the word before it moves down with it. Off: the previous breaking, where the dash may start the second line."
+  }
+ },
  "shaar-sub-subtitle-size-pt": {
   "he": {
    "what": "«שער משנה — גודל שורת ההמשך (pt)» — ערכות הנושא — שערים, רקעים, עיצובים מוכנים מספריית IMUD וטקסטים קבועים.",
@@ -4515,6 +4525,7 @@ const EN_LABELS = {
  "last-line-fill-min-gap": "Last-line fill: narrowest space between words (%)",
  "last-line-fill-fallback": "Last-line fill: alignment of a line that cannot be filled",
  "no-break-phrases": "Phrases kept on one line (“Rabbi Akiva”, “Siman 37”)",
+ "shaar-dash-keep": "A dash on a title page never starts a line",
  "heading-0-mode": "Heading 0 — mode",
  "heading-0-font": "Heading 0 — font",
  "heading-0-color": "Heading 0 — color",

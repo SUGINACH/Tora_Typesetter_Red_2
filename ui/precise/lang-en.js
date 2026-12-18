@@ -427,6 +427,7 @@ const EN = {
   'מילוי שורה אחרונה: הרווח הקטן ביותר בין מילים (%)': 'Last-line fill: narrowest space between words (%)',
   'מילוי שורה אחרונה: יישור שורה שאי אפשר למלא': 'Last-line fill: alignment of a line that cannot be filled',
   'ביטויים שאינם נשברים בין שורות («רבי עקיבא», «סימן לז»)': 'Phrases kept on one line (“Rabbi Akiva”, “Siman 37”)',
+  'מקף בשער אינו פותח שורה': 'A dash on a title page never starts a line',
   'יש להזין שם לסט החדש כדי לשמור.': 'Enter a name for the new set to save it.',
   'כבדים — נדרש ⚡': 'Heavy — ⚡ required',
   'כבוי': 'off',
@@ -1327,6 +1328,10 @@ const EN = {
   'הרישיון של הגופן אוסר להטמיע אותו': "The font’s licence forbids embedding it",
   'הקובץ לא נקרא': "The file could not be read",
   'אין מקום לשמירה, והגופן זמין רק עד הסגירה': "There is no room to save it; the font is available only until the app closes",
+  'הגופן «{family}» אינו מכיל {what}: {n} מילים יודפסו בלי הסימן (למשל «{sample}»)': 'Font “{family}” has no {what}: {n} words will print without the mark (for example “{sample}”)',
+  'טעמים': 'cantillation marks',
+  'חלק מסימני הניקוד': 'some of the vowel points',
+  'כדאי לבחור גופן שמכיל אותם, למשל Guttman Rashi או Noto Serif Hebrew.': 'Choose a font that has them, for example Guttman Rashi or Noto Serif Hebrew.',
 };
 
 module.exports = EN;

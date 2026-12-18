@@ -5270,6 +5270,20 @@ const BINDINGS = [
     "note": "מקור: s-sh-sub=21"
   },
   {
+    "id": "shaar-dash-keep",
+    "control": "chk-shaar-dash-keep",
+    "panel": "ערכות נושא, שערים ורקעים",
+    "panelKey": "THEMES",
+    "labelHe": "מקף בשער אינו פותח שורה",
+    "type": "bool",
+    "def": true,
+    "enum": null,
+    "min": null,
+    "max": null,
+    "step": null,
+    "note": "מקף שעומד לבדו בשער אינו פותח שורה: עובר לשורה הבאה עם המילה שלפניו (d53, הכרעת מוטי 18.12.2026). כבוי = השבירה של RED. השער (gate.sh) מעביר false"
+  },
+  {
     "id": "shaar-sub-subtitle-size-pt",
     "control": "rng-shaar-sub-subtitle-size",
     "panel": "ערכות נושא, שערים ורקעים",

@@ -70,6 +70,18 @@ function scrubNoteText(s) {
  * @param {object} [opts] — { widthPx } (עקיפת רוחב לפריט עוגן מורחב), { sizePt }
  * @param {Function} [measure] — פונקציית המדידה (לזיהוי impl לצורך הפקטור)
  */
+/**
+ * פיץ' השורה של הערת שוליים: לפי 0.8× הגוף כמו תמיד, אבל לא פחות מהפיץ' של הגודל שבו
+ * ההערה מצוירת (footnote-body-size-pt בפרופיל IMUD). כך הערות שהוגדלו (14 בגוף 12) אינן
+ * צפופות, וספר בגודל ההערות הרגיל (9) יוצא זהה (הכרעת מוטי, 18.12.2026).
+ */
+function footnoteLineH(settings) {
+  const bodyPt = Number(settings['body-font-size-pt']) || 14;
+  const base = Math.round(bodyPt * 0.8 * (96 / 72) * 1.25);
+  const drawPt = isImudProfile(settings) ? Number(settings['footnote-body-size-pt']) : NaN;
+  return Number.isFinite(drawPt) && drawPt > 0 ? Math.max(base, Math.round(drawPt * (96 / 72) * 1.25)) : base;
+}
+
 function measureContextFor(kind, settings, opts = {}, measure = null) {
   const bodyPt = Number(settings['body-font-size-pt']) || 14;
   const implB = measure && (measure.impl === 'font-metrics' || measure.impl === 'shaped');
@@ -78,7 +90,7 @@ function measureContextFor(kind, settings, opts = {}, measure = null) {
     const sizePt = bodyPt * 0.8;
     return {
       kind, sizePt,
-      lineH: Math.round(sizePt * (96 / 72) * 1.25),
+      lineH: footnoteLineH(settings),
       widthPx: settings._fnColWidthPx || 200,
       fontName: opts.fontName || settings['f-note-body-font'],
       factor: implB ? 1 : (NOTE_FONT_FACTORS[opts.fontName || settings['f-note-body-font']] || 1)
@@ -586,6 +598,7 @@ module.exports = {
   SIDE_NOTE_FONT_FACTORS,
   scrubNoteText,
   measureContextFor,
+  footnoteLineH,
   wrapNoteWords,
   stampNote,
   stampIsValid,

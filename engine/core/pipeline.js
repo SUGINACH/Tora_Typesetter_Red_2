@@ -39,6 +39,7 @@ const { MeasureAPI, resolveMeasureImpl, itemCacheStats, clearItemMeasureCache } 
 const { createShapingProvider } = require('../typography/shaping-provider');
 const { applyDropWord } = require('../typography/dropword');
 const { lastLineFillOf } = require('../typography/last-line-fill');
+const { findMissingMarks } = require('../typography/missing-marks');
 // **שלב 4 מקטע ב׳ (הוראה §§9-10):** מסלול השורות הקנוני — הגשר המרכזי היחיד
 // (DocumentModel → LineItems → מדידה יחידה → LineModel → תצוגה נגזרת). ארבע
 // נקודות השבירה של ה-pipeline (כותרות/הערות-סיום בגוף/פסקאות-הערה מוסגנות/
@@ -598,12 +599,32 @@ function _typesetCore(rawText, settingsIn, env = {}) {
       // מודפסות (השער מציג את השם בעצמו), ושורה נוספת עלולה לדחוף את פתיחת החלק לעמוד רגיל.
       const hSettings = settings['no-break-phrases'] === true && headingGoesToGate(t.level, settings)
         ? { ...settings, 'no-break-phrases': false } : settings;
-      const hBuilt = layoutModelBlock(blockById.get(t.blockId), {
+      let hBuilt = layoutModelBlock(blockById.get(t.blockId), {
         settings: hSettings, kind: 'heading', level: t.level, widthPx: wLimit,
         lineHeightPx: headingLineHeightPx,
         compactLineModel: true,
         measureCtx: { assetResolver: docAssets, measure: api, shapingProvider }
       });
+      // כותרת חלק ששער החלק צורך: אם היא גבוהה מכדי להיכנס לעמוד הפתיחה עם שורות הליווי,
+      // היא נמדדת מחדש בגודל קטן יותר עד שתיכנס. אחרת המתכנן דוחף אותה לעמוד רגיל ושער
+      // החלק אובד (הכרעת מוטי, 18.12.2026). כותרת שנכנסת אינה משתנה.
+      if (t.level === 1 && headingGoesToGate(1, settings)) {
+        const openTpl = buildPageTemplate(PAGE_TYPES.PREFACE, settings, true);
+        const bodyLH = api.lineHeightPx(settings['body-font-size-pt']);
+        const limitPx = openTpl && openTpl.contentBox ? openTpl.contentBox.height - 4 * bodyLH : Infinity;
+        const heightOf = (b) => b.view.reduce((sum, ln) => sum + (Number(ln.heightPx) || 0), 0);
+        let fitSize = hSize;
+        while (heightOf(hBuilt) > limitPx && fitSize > 8) {
+          fitSize = Math.max(8, Math.round(fitSize * 0.9 * 10) / 10);
+          const fitLH = api.lineHeightPx(fitSize);
+          hBuilt = layoutModelBlock(blockById.get(t.blockId), {
+            settings: { ...hSettings, 'heading-1-size-pt': fitSize }, kind: 'heading', level: 1, widthPx: wLimit,
+            lineHeightPx: fitLH, compactLineModel: true,
+            measureCtx: { assetResolver: docAssets, measure: api, shapingProvider }
+          });
+        }
+        if (fitSize !== hSize) eventLog.emit('measure', 'gate-heading-shrunk', { token: t.id, fromPt: hSize, toPt: fitSize });
+      }
       const lines = hBuilt.view;
       for (const d of (hBuilt.diagnostics || [])) {
         ledger.create('line-engine', `heading:${t.id}`, null, d, 'measure');
@@ -656,7 +677,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
       // markerFor(num, style)); מצבים אחרים ⇒ בלוק פסקה בגוף (הטקסט בלבד;
       // המספר במקור הוא עוגן סמן — פריט קישור, לא תוכן — D-30).
       if (notesMode === 'endnotes') {
-        enSink.push({ tokenId: t.id, text: t.text, part: currentPart || 1, num: t.num != null ? t.num : null, lines: [] });
+        (t.book === true ? endnoteTokens : enSink).push({ tokenId: t.id, text: t.text, part: currentPart || 1, num: t.num != null ? t.num : null, lines: [] });
         continue;
       }
       const w = columnWidthFor({ kind: 'paragraph' }, settings);
@@ -1527,16 +1548,29 @@ function _typesetCore(rawText, settingsIn, env = {}) {
   settings._endnoteTitleByPart = endnoteTitleByPart;
   settings._endnoteColCapPx = regTpl.contentBox.height;
   const endnoteBlocks = [...endnoteTokens];
+  // מספור הערות שמתחיל מחדש בכל פרק, והערות בסוף הספר: לכל הערה נרשם שם הפרק שלה, ועמודי
+  // ההערות מדפיסים אותו מעל ההערות של הפרק (הכרעת מוטי, 18.12.2026). במצב אחר אין שינוי.
+  const enChapterTitles = notesMode === 'endnotes' && settings['footnote-reset-policy'] === 'chapter';
+  const chapterTitleOf = new Map(); // tokenId של פסקה או הערה גלויה → שם הפרק (כותרת 0–2 האחרונה לפניה)
+  if (enChapterTitles) {
+    let title = null;
+    for (const t of tokens) {
+      if (t.type === 'heading' && t.level <= 2) title = String(t.text || '').trim() || null;
+      else if (title) chapterTitleOf.set(t.id, title);
+    }
+    for (const e of endnoteBlocks) if (chapterTitleOf.has(e.tokenId)) e.chapterTitle = chapterTitleOf.get(e.tokenId);
+  }
   if (notesMode === 'endnotes' && !chapterNotes) {
     for (const b of blocks) {
       if (b.kind !== 'paragraph' || !b.notes || !b.notes.length) continue;
       for (const n of b.notes) {
-        endnoteBlocks.push({ tokenId: b.tokenId, noteIndex: n.noteIndex, text: n.text, part: b.part || 1, marker: n.marker, fromInline: true, noteId: n.noteId || null, lines: [] });
+        endnoteBlocks.push({ tokenId: b.tokenId, noteIndex: n.noteIndex, text: n.text, part: b.part || 1, marker: n.marker, fromInline: true, noteId: n.noteId || null, lines: [], ...(enChapterTitles && chapterTitleOf.has(b.tokenId) ? { chapterTitle: chapterTitleOf.get(b.tokenId) } : {}) });
       }
     }
   }
   let endnotePagesInfo = { count: 0, pages: [] };
-  if (notesMode === 'endnotes' && !chapterNotes && endnoteBlocks.length) {
+  // בהערות בסוף כל פרק endnoteTokens מכיל רק «הערת סיום ספר», ולכן עמודי ההערות נבנים רק כשיש כאלה
+  if (notesMode === 'endnotes' && endnoteBlocks.length) {
     const { buildEndnotePages } = require('../layout/endnote-pages');
     endnotePagesInfo = { count: 0, pages: buildEndnotePages(endnoteBlocks, settings, measureWithImpl, (s2) => api.lineHeightPx(s2), { ledger, eventLog }) };
     endnotePagesInfo.count = endnotePagesInfo.pages.length;
@@ -2319,6 +2353,8 @@ function _typesetCore(rawText, settingsIn, env = {}) {
     // את המודל המלא; הייצוא והבדיקות צורכים אותו ישירות מהתוצאה.
     pageModel: pageModelResult.model,
     pageModelValidation: pageModelResult.validation,
+    // טעם או ניקוד שהגופן של המילה אינו מכיל — דיווח בלבד, אינו משנה את העימוד
+    missingMarks: findMissingMarks(pageModelResult.model, settings),
     plannerTrace: plannerTrace.enabled ? plannerTrace.toJSON() : plannerTrace.stats()
   };
 }

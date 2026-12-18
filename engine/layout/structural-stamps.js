@@ -439,7 +439,8 @@ function stampShaarLayout(page, settings, measure, measureFor) {
   // **רוחבי המילים נצברים בהטבעה** — ההקרנה מקבלת מילים ממוקמות, לא טקסט למדידה.
   // **Iteration-003 (legacy parity):** פיץ' שורות שער = גודל×1.3 (כמו wrapGate
   // של המורשת) — לא 1.25.
-  const blocks = model.blocks.map(bl => {
+  const buildBlocks = (scale) => model.blocks.map(bl0 => {
+    const bl = scale === 1 || bl0.graphic ? bl0 : { ...bl0, sizePt: Math.round(bl0.sizePt * scale * 10) / 10 };
     // **Iteration-003 (היקף DP):** בלוק גרפי (כתר השער של פרופיל DP) — אין
     // טקסט למדידה; גובה קבוע כמו החוזה המקורי. ב-IMUD אין בלוקים גרפיים
     // (עיצוב השער בא מ-gate-design).
@@ -452,16 +453,27 @@ function stampShaarLayout(page, settings, measure, measureFor) {
     const spaceW = blMeasure.measureTextWidth(' ', bl.sizePt, 0);
     const lines = [];
     let cur = [], curW = 0;
+    // מקף שעומד לבדו («חלק א - הלכות») אינו פותח שורה: הוא עובר לשורה הבאה יחד עם
+    // המילה שלפניו (הכרעת מוטי, 18.12.2026). מילה שאינה מקף נשברת כמו קודם.
+    const DASH_RE = settings['shaar-dash-keep'] === false ? /(?!)/ : /^[-\u2013\u2014\u05BE]$/;
     for (const w of words) {
       const ww = blMeasure.measureTextWidth(w, bl.sizePt, 0);
       const add = cur.length ? spaceW + ww : ww;
-      if (cur.length && curW + add > boxW) { lines.push(cur); cur = [{ text: w, w: ww }]; curW = ww; }
-      else { cur.push({ text: w, w: ww }); curW += add; }
+      if (cur.length && curW + add > boxW) {
+        if (DASH_RE.test(w) && cur.length > 1) {
+          const prev = cur.pop();
+          lines.push(cur);
+          cur = [prev, { text: w, w: ww }]; curW = prev.w + spaceW + ww;
+        } else if (DASH_RE.test(w)) {
+          cur.push({ text: w, w: ww }); curW += add; // מילה אחת ומקף: נשארים יחד, גם אם חורגים
+        } else { lines.push(cur); cur = [{ text: w, w: ww }]; curW = ww; }
+      } else { cur.push({ text: w, w: ww }); curW += add; }
     }
     if (cur.length) lines.push(cur);
     const lh = Math.max(12, Math.round((bl.sizePt * (96 / 72)) * 1.3));
     return { ...bl, lines, spaceW, h: lines.length * lh, fontKey: shaarKeyOf(blFam), color: shaarColorOf(bl.cls), sizePt: bl.sizePt };
   });
+  const placeBlocks = (blocks) => {
   const placed = [];
   let y;
   if (model.mode === 'between') {
@@ -504,6 +516,17 @@ function stampShaarLayout(page, settings, measure, measureFor) {
       else shift = Math.max(shift, Math.min(0, 4 - minY));
       if (shift !== 0) for (const bl of placed) bl.yTop += shift;
     }
+  }
+  return placed;
+  };
+  // טקסט שגולש מתחת לתיבה (למשל שם חלק ארוך מאוד) מוקטן כולו באותו יחס עד שייכנס
+  // (הכרעת מוטי, 18.12.2026). שער שנכנס לתיבה אינו משתנה.
+  const bottomOf = (pl) => pl.reduce((m, bl) => Math.max(m, bl.yTop + bl.h), -Infinity);
+  let scale = 1;
+  let placed = placeBlocks(buildBlocks(scale));
+  while (placed.length && bottomOf(placed) > boxY + boxH + 0.5 && scale > 0.3) {
+    scale = Math.round(scale * 0.92 * 1000) / 1000;
+    placed = placeBlocks(buildBlocks(scale));
   }
   page.shaarLayout = { schema: 'shaar-layout-v1', box: { x: boxX, y: boxY, w: boxW, h: boxH }, blocks: placed };
   return true;

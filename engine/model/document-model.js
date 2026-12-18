@@ -399,6 +399,7 @@ function buildDocumentModel(rawText, opts = {}) {
         num: lineRec.num != null ? lineRec.num : null,
         payload: { text: null }
       });
+      if (lineRec.book === true) blk.book = true; // «הערת סיום ספר»: תמיד בסוף הספר
       blk.constraints = { participates: PARTICIPATION.BLOCK, splittable: SPLIT_POLICIES.LINE };
       const t0 = lineRec.spans.text.start;
       const t1 = lineRec.spans.text.end;

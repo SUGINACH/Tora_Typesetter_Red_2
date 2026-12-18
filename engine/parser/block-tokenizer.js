@@ -35,7 +35,7 @@ function neverClosed(line, joined, open, close) {
  * "סיום" מותר רק מקף או ספרה (מרחב/סוף לבדם אינם הוראה). צורות דומות בלי
  * מקף (`הקדמה לספר`, `חלק בגדול`, `כותרת 3 משהו`) אינן הוראות מבניות ואינן
  * מסומנות — מנע אבחוני שווא (בדיקות שלילה ב-s9c-tooling-parity). */
-const GLUE_STRUCTURAL_RE = /^(?:כותרת\s*[0-7](?:\s+מספר\s+\d+)?(?:\s*\([^)]*\))*\s*[-–—]|הער(?:ת|ות)\s*סיום(?=\s*(?:[-–—]|\d))|חלק\s+[א-ת]+\s*[-–—]|הקדמה\s*[-–—])/;
+const GLUE_STRUCTURAL_RE = /^(?:כותרת\s*[0-7](?:\s+מספר\s+\d+)?(?:\s*\([^)]*\))*\s*[-–—]|הער(?:ת|ות)\s*סיום(?=\s*(?:[-–—]|\d|ספר\s*[-–—]))|חלק\s+[א-ת]+\s*[-–—]|הקדמה\s*[-–—])/;
 
 const ATOMIC_SPACE = '\uE000'; // V3/V4 breakthrough: רווח אטומי בתוך הערה — למדידה בלבד
 
@@ -187,6 +187,15 @@ function tokenizeDetailed(bodyLines, opts = {}) {
     const esc = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*');
     return new RegExp('^' + esc + '\\s*[-–—]?\\s*([0-9]{1,4})\\s*[-–—]\\s*(.+)$');
   })();
+  // «הערת סיום ספר - טקסט»: הערת סיום שנדפסת תמיד בעמודי ההערות שבסוף הספר, גם כשההגדרה
+  // היא «בסוף כל פרק» (הכרעת מוטי, 18.12.2026). נבנית מאותה קידומת, עם המילה «ספר» לפני המקף.
+  const endnoteBookRe = (() => {
+    const p = String(opts.endnotePrefix != null ? opts.endnotePrefix : DEFAULT_ENDNOTE_PREFIX).trim() || DEFAULT_ENDNOTE_PREFIX;
+    const base = p.replace(/[-–—]\s*$/, '').trim();
+    if (!base) return null;
+    const esc = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*');
+    return new RegExp('^' + esc + '\\s+ספר\\s*[-–—]\\s*(.*)$');
+  })();
   const fnOpen = opts.fnOpen != null ? String(opts.fnOpen) : '[';
   const fnClose = opts.fnClose != null ? String(opts.fnClose) : ']';
   // S4.5: תוחם ריק/רווחים ⇒ הזיהוי מבוטל — scanBrackets מקבל את הערך הגולמי
@@ -282,6 +291,21 @@ function tokenizeDetailed(bodyLines, opts = {}) {
           bodyLineIndex: li, kind: 'endnote-numbered', num, stage1: s1,
           ...(glueParts ? { glueParts } : {}), // 9b.4
           spans: { match: { start: 0, end: mNum[0].length }, num: { start: 0, end: mNum[0].length - textVal.length }, text: { start: textStart, end: line.length } },
+          tokenId: tokens[tokens.length - 1].id
+        });
+        continue;
+      }
+    }
+    if (endnoteBookRe) {
+      const mBook = line.match(endnoteBookRe);
+      if (mBook && mBook[1] && mBook[1].trim()) {
+        const textVal = mBook[1].trim();
+        const textStart = mBook[0].length - mBook[1].length + (mBook[1].length - mBook[1].trimStart().length);
+        tokens.push(mkToken('endnote', { book: true, text: textVal, raw: line }));
+        lines.push({
+          bodyLineIndex: li, kind: 'endnote', book: true, stage1: s1,
+          ...(glueParts ? { glueParts } : {}),
+          spans: { match: { start: 0, end: mBook[0].length }, text: { start: textStart, end: line.length } },
           tokenId: tokens[tokens.length - 1].id
         });
         continue;
