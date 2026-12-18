@@ -30,6 +30,8 @@ const APP = path.resolve(process.argv[2] || '.'), R2 = process.argv[3];
   const book = run(END), byDefault = H.typeset(text, { ...H.settings, 'note-placement-mode': 'endnotes' }, H.env), chap = run(CHAP);
   ok(book.pageModel.pages.some((p) => p.type === 'endnotes'), 'בסוף הספר: עמודי הערות בסוף הספר');
   ok(H.R('core/settings-registry').getDefaultSettings()['endnote-scope'] === 'chapter', 'ברירת המחדל: בסוף כל פרק');
+  const io = H.R('output/project-io'), saved = { ...H.R('core/settings-registry').getDefaultSettings() }; delete saved['endnote-scope'];
+  ok(io.mergeWithDefaults(io.migrate(saved)).merged['endnote-scope'] === 'book', 'ספר שנשמר לפני ההגדרה נפתח עם ההערות בסוף הספר, כמו שנשמר');
   ok(byDefault.modelSha === chap.modelSha && !byDefault.pageModel.pages.some((p) => p.type === 'endnotes'), 'בלי בחירה: ההערות בסוף כל פרק');
   const foot = run({}), footChap = run({ 'endnote-scope': 'chapter' });
   ok(foot.modelSha === footChap.modelSha, 'בהערות שוליים ההגדרה אינה משפיעה');
