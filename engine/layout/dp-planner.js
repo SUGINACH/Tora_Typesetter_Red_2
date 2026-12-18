@@ -2440,7 +2440,7 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
         if ((blk.notes || []).length) reserveNotes(blk);
         const host = blocks.slice(bi + 1).find(b => b.kind === 'paragraph' && !(b.customStyle && (b.customStyle.layoutMode === 'side-note' || b.customStyle.layoutMode === 'info-box')));
         const recCS = {
-          text: blk.lines.map(l => (l.words || []).join(' ')).join(' ').trim(),
+          text: blk.lines.map(l => [...(l.windowWords || []), ...(l.words || [])].join(' ')).join(' ').trim(),
           anchorToken: host ? host.tokenId : blk.tokenId,
           ownToken: blk.tokenId, isCustomStyle: cs.id,
           counterMark: cs.counterMark || null,
