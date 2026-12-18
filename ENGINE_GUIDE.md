@@ -2319,6 +2319,12 @@ K('grid-block-gap-pct', 'number', 2, P.GRID, 'rng-block-gap', ['layout/candidate
 - **מפתח שמתחיל בקו תחתון** (`_tocSummaries` למשל) נשמר בקובץ הפרויקט רק אם הוא ברשימת KEEP ב-`engine/output/export-api.js`. אם הוא שייך לספר אחד, מוסיפים אותו גם ל-`BOOK_KEYS` ב-`ui/precise/app-shell.js`, כדי שלא יעבור לספר אחר.
 - **התווים U+E000, U+E101, U+E102 תפוסים** לשימוש פנימי. גופן העיטורים מתחיל ב-U+E200.
 - **אותו ערך בשתי הגדרות** (למשל `regular`) צריך תיאור לפי ההגדרה: `'regular@footnote-separator-rule'` ב-`tools/gen-ui-help.js`.
+- **`npm run gen` נכשל ב-Git Bash** («'node' is not recognized»): npm מריץ דרך cmd בלי node ב-PATH. מריצים ישירות `node tools/gen-ui-bindings.js && node tools/gen-ui-help.js`.
+- **פסקה סינתטית בגוף** (כמו הערות סוף פרק) נבנית ב-`layoutModelBlock` מפריט טקסט אחד במבנה של `runsToItems`. במדידה המעוצבת (`shaped`) המשפחה נלקחת מ-`runs[].fontFamily`, ולא מ-`baseStyle`: בלי זה הטקסט נמדד ומצויר בגופן הגוף, והבדיקות (`table`) לא יראו זאת. מזהה טוקן סינתטי (`tN~…`) לא נכנס ל-`tokens` עצמו (עימוד פרק יחיד והפניות סופרים אותו) אלא רק לרשימה שנמסרת ל-`buildPageModel`.
+- **שורה שאינה הפסקה עצמה בראש בלוק** (כותרת קטנה) מסמנים `window: true` בלי `windowW`: כך `rewrapParagraphPlusOneLine` שומר אותה כרישא, ו-`materialize` אינו מזיז אותה.
+- **שורה בודדת ככותרת של פסקאות** נשארת לבד בתחתית טור ונרשמת «שורה קצרה», כי keep-with-next קיים רק לבלוק מסוג `heading`. מצרפים אותה לבלוק שאחריה.
+- **צבע שחור על מילה** משנה את בייטי ה-PDF גם כשהמראה זהה. שדה צבע מוסיפים רק לצבע שאינו שחור, כדי שספר קיים יישאר זהה בית לבית.
+- **שתי שיחות במקביל**: שיחה שנייה עובדת בעותק נפרד (`git worktree add .work/wt/<שם> -b wip-<שם>` מ-main, ואחד כזה מ-docs). בסוף: `rebase` על main ועל docs, שער ובדיקות על העותק, ורק אז `merge --ff-only`. לכלי `same-output.js` מעבירים את העותק במקום התיקייה הראשית, אחרת הוא משווה מול שינויים לא מקומטים של השיחה האחרת.
 
 ### פגמים שתוקנו
 
