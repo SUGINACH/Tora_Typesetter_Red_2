@@ -45,11 +45,11 @@ const APP = path.resolve(process.argv[2] || '.'), R2 = process.argv[3];
   ok(same(a.model) === same(c.model), 'צבע אינו מזיז דבר');
 
   // הערות בסוף הספר
-  const e = printed({ 'note-placement-mode': 'endnotes' });
+  const e = printed({ 'note-placement-mode': 'endnotes', 'endnote-scope': 'book' });
   ok(e.model.pages.some((p) => p.type === 'endnotes'), 'יש עמודי הערות סיום');
   ok(!e.all.some((w) => /NaN|undefined/.test(w.line)), 'אין טקסט בלי מקום בעמוד: ' + e.all.filter((w) => /NaN|undefined/.test(w.line)).length);
   ok(e.all.filter((w) => w.note).length === notesOf(e.model), 'כל הערת סיום נדפסת פעם אחת');
-  const ec = printed({ 'note-placement-mode': 'endnotes', 'f-note-body-color': '#aa0000' }), red = ec.all.filter((w) => w.note);
+  const ec = printed({ 'note-placement-mode': 'endnotes', 'endnote-scope': 'book', 'f-note-body-color': '#aa0000' }), red = ec.all.filter((w) => w.note);
   ok(red.length === notesOf(ec.model) && red.every((w) => w.fill === '0.67 0 0'), `הצבע שנבחר להערות חל גם בסוף הספר: ${red.filter((w) => w.fill === '0.67 0 0').length} מתוך ${red.length}`);
   ok(same(e.model) === same(ec.model) && ec.all.every((w) => w.note || w.fill !== '0.67 0 0'), 'רק ההערות נצבעות, ודבר אינו זז');
 

@@ -35,10 +35,10 @@ const APP = path.resolve(process.argv[2] || '.'), R2 = process.argv[3];
   ok(b.folios.length > 10 && b.folios.every((c) => c === 'rgb(0, 170, 0)') && a.folios.every((c) => !c), 'צבע מספר העמוד: ' + [...new Set(b.folios)]);
   ok(b.all.some((w) => w.color === 'rgb(170, 85, 0)'), 'צבע שם הספר בשער');
 
-  const c = screen({ 'note-placement-mode': 'endnotes' });
+  const c = screen({ 'note-placement-mode': 'endnotes', 'endnote-scope': 'book' });
   ok(c.end.length > 5 && !c.notes.length, `הערות הסיום מוצגות פעם אחת: ${c.end.length} מילים, ועוד ${c.notes.length} כפולות`);
   ok(all(c.end.filter((w) => !w.el.closest('.endnote-title')), 'font', c.s['f-note-body-font']), 'הערות סיום בגופן ההערות');
-  const d = screen({ 'note-placement-mode': 'endnotes', 'f-note-body-color': '#aa0000' });
+  const d = screen({ 'note-placement-mode': 'endnotes', 'endnote-scope': 'book', 'f-note-body-color': '#aa0000' });
   ok(all(d.end, 'color', 'rgb(170, 0, 0)') && all(c.end, 'color', ''), 'הצבע שנבחר להערות חל גם בסוף הספר: ' + [...new Set(d.end.map((w) => w.color))]);
   const e = screen({ 'note-placement-mode': 'endnotes', 'endnote-scope': 'chapter', 'f-note-body-color': '#aa0000' }), red = e.all.filter((w) => w.color === 'rgb(170, 0, 0)');
   ok(!e.end.length && all(red, 'font', e.s['f-note-body-font']), `הערות בסוף כל פרק: בגוף, בגופן ההערות ובצבע שנבחר: ${red.length} מילים, ${[...new Set(red.map((w) => w.font))]}`);

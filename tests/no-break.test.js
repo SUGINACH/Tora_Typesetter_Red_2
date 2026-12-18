@@ -98,7 +98,7 @@ for (const [a, b] of no) assert(!tie(a, b), `אינו אמור להיצמד: «$
       }
       return c;
     };
-    const sgo = (s) => H.typeset(sideText.join('\n'), { ...H.settings, 'note-placement-mode': 'endnotes', ...s }, H.env);
+    const sgo = (s) => H.typeset(sideText.join('\n'), { ...H.settings, 'note-placement-mode': 'endnotes', 'endnote-scope': 'book', ...s }, H.env);
     const s0 = sgo({}), s1 = sgo({ 'no-break-phrases': true }), M0 = margins(s0), M1 = margins(s1);
     ok(s0.contentPreserved && s1.contentPreserved, impl + ': התוכן של כותרות הצד והערות הסיום נשמר');
     ok(M0['side-note'] >= 5 && M0['endnote-note'] >= 1, `${impl}: בלי ההגדרה ביטויים נשברים בכותרות צד (${M0['side-note']}) ובהערות סיום (${M0['endnote-note']})`);

@@ -17,7 +17,7 @@ const APP = path.resolve(process.argv[2] || '.'), R2 = process.argv[3];
   const text = 'כותרת 1 - חלק ראשון\n' + CH.map((c) => (c.part ? c.part + '\n' : '') + c.head + '\n' + c.paras.map(para).join('\n') + '\n' + (c.visible ? 'הערת סיום - ' + c.visible + '\n' : '')).join('');
   const ids = CH.map((c) => [...c.paras.flat(), ...(c.visible ? [c.visible.split(' ')[0]] : [])]);
 
-  const END = { 'note-placement-mode': 'endnotes' }, CHAP = { ...END, 'endnote-scope': 'chapter' };
+  const END = { 'note-placement-mode': 'endnotes', 'endnote-scope': 'book' }, CHAP = { ...END, 'endnote-scope': 'chapter' };
   const run = (set) => H.typeset(text, { ...H.settings, ...set }, H.env);
   /** שורות הגוף של הספר בסדר הקריאה */
   const flow = (r) => r.pageModel.pages.flatMap((p) => p.lines.filter((l) => (l.area === 'column' || l.area === 'spanning') && l.words.length)
@@ -26,9 +26,11 @@ const APP = path.resolve(process.argv[2] || '.'), R2 = process.argv[3];
   const count = (lines, word) => lines.reduce((s, l) => s + l.words.filter((w) => String(w.text).includes(word)).length, 0);
 
   // ── בלי האפשרות דבר אינו משתנה ──
-  const book = run(END), bookAgain = run({ ...END, 'endnote-scope': 'book' });
-  ok(book.pageModel.pages.some((p) => p.type === 'endnotes'), 'ברירת המחדל: עמודי הערות בסוף הספר');
-  ok(book.modelSha === bookAgain.modelSha && book.layoutHash === bookAgain.layoutHash, 'endnote-scope = book זהה לברירת המחדל');
+  // ברירת המחדל: בסוף כל פרק (הכרעת מוטי, 18.12.2026). «בסוף הספר» — כמו קודם
+  const book = run(END), byDefault = H.typeset(text, { ...H.settings, 'note-placement-mode': 'endnotes' }, H.env), chap = run(CHAP);
+  ok(book.pageModel.pages.some((p) => p.type === 'endnotes'), 'בסוף הספר: עמודי הערות בסוף הספר');
+  ok(H.R('core/settings-registry').getDefaultSettings()['endnote-scope'] === 'chapter', 'ברירת המחדל: בסוף כל פרק');
+  ok(byDefault.modelSha === chap.modelSha && !byDefault.pageModel.pages.some((p) => p.type === 'endnotes'), 'בלי בחירה: ההערות בסוף כל פרק');
   const foot = run({}), footChap = run({ 'endnote-scope': 'chapter' });
   ok(foot.modelSha === footChap.modelSha, 'בהערות שוליים ההגדרה אינה משפיעה');
   const inl = run({ 'note-placement-mode': 'inline' }), inlChap = run({ 'note-placement-mode': 'inline', 'endnote-scope': 'chapter' });
