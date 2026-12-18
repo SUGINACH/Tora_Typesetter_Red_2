@@ -150,7 +150,7 @@ const registry = [
   // **D-09 (H-2, G-5):** «סימן» — הפעלה, איפוס, גופן וגודל נפרדים. עד כאן נקראו
   // מ-_imudRaw בלבד (h2-auto-siman, h2-reset-siman, f-siman, s-siman); ברירות המחדל
   // = ערכי המקור ⇒ זהה-פלט. צרכן יחיד: stampSimanBands (layout/structural-stamps).
-  K('siman-enabled', 'bool', true, P.HEADINGS, 'chk-siman-enabled', ['layout/structural-stamps'], 'fx:siman-enabled', { note: 'D-09 / H-2: «סימן» אוטומטי בגימטריה מעל כל H2; כבוי = בלי פס סימן (h2-auto-siman של המקור)' }),
+  K('siman-enabled', 'bool', false, P.HEADINGS, 'chk-siman-enabled', ['layout/structural-stamps'], 'fx:siman-enabled', { note: 'ברירת המחדל כבויה מ-d55 (בקשת מוטי 18.12.2026); ספר שמור נושא את הערך שלו. D-09 / H-2: «סימן» אוטומטי בגימטריה מעל כל H2; כבוי = בלי פס סימן (h2-auto-siman של המקור)' }),
   K('siman-reset-on-part', 'bool', true, P.HEADINGS, 'chk-siman-reset', ['layout/structural-stamps'], 'fx:siman-reset', { note: 'D-09 / H-2: מונה הסימנים מתאפס בכל שער משנה של חלק (h2-reset-siman של המקור)' }),
   K('siman-font', 'font', 'AlphaBlack', P.HEADINGS, 'sel-siman-font', ['layout/structural-stamps'], 'fx:siman-font', { note: "D-09 / H-2: גופן נפרד ל«סימן» — f-siman של המקור ('AlphaBlack', 'David Libre', serif)" }),
   // **D-152:** עיטור נפרד ל«סימן» — סוג (ברירת מחדל: ללא) ומיקום. «מעל ומתחת» מוריד את

@@ -1470,12 +1470,12 @@ const BINDINGS = [
     "panelKey": "HEADINGS",
     "labelHe": "«סימן» אוטומטי מעל כל H2",
     "type": "bool",
-    "def": true,
+    "def": false,
     "enum": null,
     "min": null,
     "max": null,
     "step": null,
-    "note": "D-09 / H-2: «סימן» אוטומטי בגימטריה מעל כל H2; כבוי = בלי פס סימן (h2-auto-siman של המקור)"
+    "note": "ברירת המחדל כבויה מ-d55 (בקשת מוטי 18.12.2026); ספר שמור נושא את הערך שלו. D-09 / H-2: «סימן» אוטומטי בגימטריה מעל כל H2; כבוי = בלי פס סימן (h2-auto-siman של המקור)"
   },
   {
     "id": "siman-reset-on-part",
