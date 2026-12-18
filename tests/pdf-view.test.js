@@ -53,6 +53,15 @@ const APP = path.resolve(process.argv[2] || '.'), R2 = process.argv[3];
   ok(red.length === notesOf(ec.model) && red.every((w) => w.fill === '0.67 0 0'), `הצבע שנבחר להערות חל גם בסוף הספר: ${red.filter((w) => w.fill === '0.67 0 0').length} מתוך ${red.length}`);
   ok(same(e.model) === same(ec.model) && ec.all.every((w) => w.note || w.fill !== '0.67 0 0'), 'רק ההערות נצבעות, ודבר אינו זז');
 
+  // הערות בסוף כל פרק (endnote-scope = chapter): בגוף, בגופן ההערות לפי שמו, בצבע שנבחר
+  const CH = { 'note-placement-mode': 'endnotes', 'endnote-scope': 'chapter', 'f-note-body-color': '#aa0000' };
+  const ch = printed(CH), chWords = wordsOf(ch.model.pages.flatMap((p) => p.lines.filter((l) => l.chapterNote === 'note')));
+  ok(!ch.model.pages.some((p) => p.type === 'endnotes') && chWords > 50, `ההערות בסוף כל פרק, בלי עמודי הערות: ${chWords} מילים`);
+  ok(!ch.all.some((w) => /NaN|undefined/.test(w.line)), 'הערות הפרק: אין טקסט בלי מקום בעמוד');
+  ok(ch.of('0.67 0 0').length === chWords, `כל מילה של הערות הפרק נדפסת פעם אחת, בצבע שנבחר: ${ch.of('0.67 0 0').length} מתוך ${chWords}`);
+  const chFonts = new Set(ch.of('0.67 0 0').map((w) => (/\/(F\d+) /.exec(w.line) || [])[1]));
+  ok(chFonts.size === 1 && !ch.all.some((w) => w.fill !== '0.67 0 0' && chFonts.has((/\/(F\d+) /.exec(w.line) || [])[1]) && !w.note), 'הערות הפרק בגופן אחד, שאינו משמש את הגוף: ' + [...chFonts]);
+
   // פרנק־ריהל לכל רכיב, ולהערות גופן אחר
   const F = 'Frank Ruhl Libre', roles = ['page-num-font', 'toc-title-font', 'toc-number-font', 'siman-font', 'heading-7-font', 'header-recto-center-font', 'heading-2-font'];
   for (const k of roles) {

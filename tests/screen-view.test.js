@@ -40,6 +40,8 @@ const APP = path.resolve(process.argv[2] || '.'), R2 = process.argv[3];
   ok(all(c.end.filter((w) => !w.el.closest('.endnote-title')), 'font', c.s['f-note-body-font']), 'הערות סיום בגופן ההערות');
   const d = screen({ 'note-placement-mode': 'endnotes', 'f-note-body-color': '#aa0000' });
   ok(all(d.end, 'color', 'rgb(170, 0, 0)') && all(c.end, 'color', ''), 'הצבע שנבחר להערות חל גם בסוף הספר: ' + [...new Set(d.end.map((w) => w.color))]);
+  const e = screen({ 'note-placement-mode': 'endnotes', 'endnote-scope': 'chapter', 'f-note-body-color': '#aa0000' }), red = e.all.filter((w) => w.color === 'rgb(170, 0, 0)');
+  ok(!e.end.length && all(red, 'font', e.s['f-note-body-font']), `הערות בסוף כל פרק: בגוף, בגופן ההערות ובצבע שנבחר: ${red.length} מילים, ${[...new Set(red.map((w) => w.font))]}`);
 
   console.log(`עבר: ${n} בדיקות, ${a.notes.length} מילים בהערות`);
 })().catch((e) => { console.error(e.stack.slice(0, 600)); process.exit(1); });

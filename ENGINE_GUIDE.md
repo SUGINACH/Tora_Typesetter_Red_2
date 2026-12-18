@@ -169,7 +169,7 @@
 | `note-placement-mode` | `footnotes` | תחתית העמוד, סוף הספר (`endnotes`) או בגוף (`inline`) |
 | `footnotes-enabled` | `true` | `false` במצב `footnotes` מציג את ההערות בגוף |
 | `footnote-marker-style` | `hebrew` | `hebrew`, `hebrew-geresh`, `parenthesis`, `asterisk`, `decimal` |
-| `footnote-reset-policy` | `section` | מתי המספור חוזר ל-1. ‏`section` ו-`part` זהים: בכל כותרת 1 |
+| `footnote-reset-policy` | `section` | מתי המספור חוזר ל-1. ‏`section` ו-`part` זהים: בכל כותרת 1. ‏`chapter`: בכל כותרת ברמה 0–2 (מספר הפרק עובר למונה כ-`ctx.chapter`, ונשמר ב-`chapterStates` לעימוד פרק יחיד) |
 | `gematria-geresh` | `none` | גרש בסמנים ובמספרי העמודים |
 | `dh-auto-detect` | `false` | זיהוי דיבור המתחיל עד נקודה או מקף. פועל ב-`core/pipeline.js:753` |
 
@@ -1292,8 +1292,8 @@ if (settings['page-frame-style'] === 'line') {
 | מפתח | ברירת מחדל | השפעה |
 | --- | --- | --- |
 | `page-size` | A4 | רק A4 ו-17x24 פועלים ב-PDF; ראו «מלכודות» |
-| `pdf-crop-marks` | false | סימני חיתוך |
-| `export-bleed-mm` | 3 | מגדיל את BleedBox ו-MediaBox, 0 עד 6 |
+| `pdf-crop-marks` | false | «סימני חיתוך ב-PDF»: קווים קצרים בפינות, מחוץ לשטח הדף, שמראים לבית הדפוס היכן לחתוך |
+| `export-bleed-mm` | 3 | «גלישה מעבר לקו החיתוך»: מגדיל את BleedBox ו-MediaBox, 0 עד 6 |
 | `pdf-note-links` | true | קישורים בין סמן להערה |
 | `export-html-page-rules` | true | כללי `@page` ב-HTML |
 | `offline-guard` | true | חוסם HTML שפונה לרשת |
@@ -2154,6 +2154,7 @@ K('grid-block-gap-pct', 'number', 2, P.GRID, 'rng-block-gap', ['layout/candidate
 | ביטוי שאינו נשבר בין שורות («רבי עקיבא», «סימן לז», «כ״ב ע״א») | `no-break-phrases` | `engine/line/breaks.js` (`noBreakAfter`) | `no-break.test.js` |
 | כותרת עליונה ארוכה מתקצרת, עם «...» או «וכו׳» | `header-long-title` | `engine/layout/structural-stamps.js` (`shortenLongHeaderTitles`), `engine/layout/furniture-geometry.js` (`headerSlotX`) | `header-short.test.js` |
 | לשון נקייה במספרי העמודים (ער במקום רע), דלוקה כברירת מחדל | `page-num-clean-language` | `engine/decoration/folio.js` (`CLEAN_LANGUAGE`, `cleanPageNumber`) | `clean-language.test.js` |
+| הערות סיום בסוף כל פרק | `note-placement-mode` = `endnotes` ו-`endnote-scope` = `chapter`; מספור לפי פרק: `footnote-reset-policy` = `chapter` | `engine/notes/chapter-notes.js` | `chapter-notes.test.js`, `pdf-view.test.js`, `screen-view.test.js` |
 
 כל הבדיקות יחד: `tests/run-all.sh <תוכנה> <R2> <פלט>`. השער הרשמי נפרד: `tests/gate.sh`.
 
@@ -2230,6 +2231,21 @@ K('grid-block-gap-pct', 'number', 2, P.GRID, 'rng-block-gap', ['layout/candidate
 4. כשאין מקום לשתיהן, `placingOrder` מציבה קודם את המערכת הקצרה בעמוד, והארוכה מתפצלת לעמוד הבא.
 
 כדי להוסיף מערכת שלישית מרחיבים את `series.js`: ערך `series` נוסף, קידומת משלו, וקבוצה נוספת ב-`seriesGroups`. התקציב והציור כבר עוברים על רשימת קבוצות; `placingOrder` ו-`finalizeBodyFirstNotes` ב-`dp-planner.js` כתובים לשתיים.
+
+### הערות סיום בסוף כל פרק: איך זה עובד
+
+במצב `endnote-scope` = `chapter` ההערות של כל פרק נדפסות בגוף, מיד אחרי הטקסט שלו ולפני הכותרת הבאה ברמה 0–2: שורת «הערות» ממורכזת ואחריה פסקה לכל הערה, בגופן, בגודל (0.8 מהגוף) ובצבע של ההערות. עמודי ההערות שבסוף הספר אינם נבנים. ברירת המחדל `book` לא השתנתה, וספר קיים יוצא זהה בית לבית.
+
+1. **איסוף.** ב-`pipeline.js` יש רשימה אחת, `pendingChapterNotes`, שמתמלאת לפי סדר המסמך משלושה מקורות: הערה מתוך פסקה (אחרי `makeNoteRecord`), שורת «הערת סיום - …», ופסקה בסגנון שמצבו «הערת סיום» עם ההערות שבתוכה (`enSink` במקום `endnoteTokens`).
+2. **שפיכה.** בעימוד פרק יחיד הכותרת של החלק נלקחת מ-`chapterStates` (`noteTitle`), כי ההוראה יכולה להיות בפרק אחר. `flushChapterNotes` רצה בתחילת כל כותרת ברמה 0–2, לפני `currentPart++`, ושוב אחרי הלולאה. היא קוראת ל-`buildChapterNoteBlocks` ומוסיפה את הבלוקים ל-`blocks`. בהקדמה (כותרת 0) ההערות ברוחב ההקדמה. כותרת הרשימה: הוראת «הערות סיום - כותרת» של החלק (נסרקת מראש, כדי שתחול גם על פרק שקדם לה), אחרת `endnote-title-text`, אחרת «הערות».
+3. **בלוק.** כל הערה היא בלוק פסקה רגיל שנשבר ב-`layoutModelBlock`, עם פריט טקסט אחד שהמשפחה שלו על הריצה (במדידה המעוצבת המשפחה נלקחת מהריצה ולא מ-`baseStyle`). האות נדפסת דרך `csCounterMark` (כמו מונה של סגנון), ברוחב `csCounterMarkW` שנמדד בגופן ההערה, והמקום שלה שמור בחלון של השורה הראשונה. היישור `right`, כמו בעמודי ההערות.
+4. **הכותרת היא השורה הראשונה של בלוק ההערה הראשונה**, ולא בלוק משלה. בלוק נפרד בן שורה אחת נשאר לבד בתחתית טור (אין keep-with-next לפסקה) ונרשם כ«שורה קצרה». השורה מסומנת `window` כדי ש-`rewrapParagraphPlusOneLine` לא יבלע אותה, `isLast: false`, ו-`lineAlignOf` ממרכז אותה לפי `chapterNote === 'title'`.
+5. **מזהים.** לכל הערה מזהה משלה: `tN~nK` (הערה K מתוך פסקה tN) או `tN~n` (שורה גלויה או פסקת סגנון). שום מספר טוקן אמיתי אינו מודפס רחוק ממקומו, ולכן מפת העמודים בעורך (`chapter-map.js`) אינה קופצת. המזהים נמסרים ל-`buildPageModel` ברשימה נפרדת (`tokens.concat(chapterNoteTokens)`); `result.tokens` לא משתנה, כי עימוד פרק יחיד והפניות סופרים אותו.
+6. **שימור התוכן.** טקסט ההערה נספר בשורות הגוף; שורת הכותרת מדולגת (אין לה מקור, כמו כותרת עמודי ההערות). הטוקן שכל תוכנו עבר להערות (שורה גלויה, פסקת סגנון) נחשב מיוצג דרך `host`. בדיקת הסמנים קוראת את `chapterNoteMarker` מהשורות שהוצבו בפועל, רק להערות מתוך פסקה רגילה.
+7. **אות.** להערה שיש לה סימן בגוף, ולפסקה בסגנון «הערת סיום» שלסגנון שלה יש מונה (המונה שלה, כמו בעמודי ההערות). הערה ריקה (`[]`) נדפסת כאות לבדה. בדיקת הסמנים רואה רק את הסמנים שבגוף. שורה גלויה נדפסת בלי אות, כמו שהן נדפסות היום בעמודי ההערות (שם הסמן מוקצה אחרי שההערה נמדדה, ולכן `markerW` שלהן 0 — פגם קיים במצב `book`, לא תוקן).
+8. **מודל העמוד.** שורה של הערות פרק נושאת `chapterNote` (`title` או `note`), והאות נושאת `label`. השדות נוספים רק לשורות האלה.
+
+**מגבלות ידועות:** (1) `footnote-reset-policy` = `chapter` יחד עם הערות בסוף הספר נותן רשימה אחת לכל חלק שבה המספור חוזר על עצמו (א, ב, א, ב), כי עמודי ההערות מקובצים לפי חלק; המספור לפי פרק מיועד להערות שוליים ולהערות בסוף כל פרק. (2) כשאיזון הטורים מזיז את הגבול, הערה שירדה מראש טור לאמצעו נשארת בלי הפער שלפניה (`normalizeColumnGaps` מוחק פער ואינו מחזיר). זו חולשה קיימת של המתכנן, שבולטת כאן כי ההערות קצרות; תיקון שלה משנה את המתכנן ודורש אישור.
 
 ### הערה בעמוד של הסמן: איך זה עובד
 
