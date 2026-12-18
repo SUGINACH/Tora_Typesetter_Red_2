@@ -2137,6 +2137,7 @@ K('grid-block-gap-pct', 'number', 2, P.GRID, 'rng-block-gap', ['layout/candidate
 | אזהרה על טעם או ניקוד שהגופן אינו מכיל (d53) | תמיד; הודעה בפס המצב אחרי עימוד | `engine/typography/missing-marks.js`, `result.missingMarks` | `missing-marks.test.js` |
 | «הערת סיום ספר - …»: תמיד בעמודי ההערות שבסוף הספר (d53) | כותבים את הקידומת בשורה | `block-tokenizer.js` (`endnoteBookRe`), `pipeline.js` | `book-endnotes.test.js` |
 | שם הפרק מעל ההערות שלו בסוף הספר (d53) | `footnote-reset-policy` = `chapter` עם `endnote-scope` = `book` | `endnote-pages.js` (`chapterHeading`), `materialize.js` | `book-endnotes.test.js` |
+| גרשיים נדפסים כגרשיים (d54) | `keep-gershayim` = `true` (כבוי; יודלק אחרי שמוטי יראה דוגמה) | `normalizeStage` ב-`block-tokenizer.js`, דרך `parseOpts.keepGershayim` ב-`pipeline.js`, `cross-refs.js`, `live-chapter.js` | `keep-gershayim.test.js` |
 | ציורי השערים מהספרייה | `imud-shaar-main` ודומיו, או ערכת שערים | `engine/decoration/shaar-art.js` | `shaar-art.test.js` |
 | שתי מערכות הערות | `fn2-enabled`; בטקסט `[מקור: שבת לא ע"א]` | `engine/notes/series.js` | `two-series.test.js` |
 | הפניות בתוך הספר | `{{לקמן סימן: שם הכותרת}}`, ועוגן `{{עוגן: שם}}` | `engine/core/cross-refs.js` | `cross-refs.test.js` |
@@ -2370,7 +2371,9 @@ K('grid-block-gap-pct', 'number', 2, P.GRID, 'rng-block-gap', ['layout/candidate
 
 - הערה בתוך כותרת אינה נתמכת: היא נדפסת בסוגריים בכותרת, בשני התכנים ובכותרת העליונה.
 - **העתקת טקסט מה-PDF** (נבדק ב-18.12.2026 ב-pdftotext וב-pymupdf): בניקוד סדר הסימנים משתבש (אֱֹלהִים, בָּרוְּך), ואנגלית בתוך עברית מועתקת בסדר מילים הפוך. אין ActualText בכתב. עברית בלי ניקוד וסוגריים מועתקים נכון.
-- **גרשיים נדפסים כגרש:** `normalizeText` ב-`block-tokenizer.js` מחליף ״ ב-׳ (מכוון ב-RED). מוטי ביקש להדפיס גרשיים; ממתין לדוגמה בסבב הצילומים.
+  - **למה שינוי סדר הכתיבה לא עוזר:** HarfBuzz כבר פולט בריצת RTL את הסימנים לפני האות. pdftotext ממיין את התווים לפי המיקום בעמוד, והסימן (dx של כ-150 יחידות) יושב מימין לראשית האות, ולכן הוא יוצא לפניה. ניסוי שהפך את הסדר בתוך האשכול לא שינה את התוצאה, או הגדיל את השיבוש (21 ל-28 מילים שגויות מתוך 64).
+  - **הכיוון לתיקון:** קוד תו נפרד (CID) לכל צירוף של אות וסימנים, דרך `/CIDToGIDMap`, כך שהאות ממופה ב-ToUnicode לאשכול כולו והסימנים לכלום. כך הבעיה של C-01 (קמץ משותף שנדרס) לא חוזרת. ActualText על מילה עברית נפסל ב-C-01, כי Poppler הופך אותה שוב.
+- **גרשיים נדפסים כגרש** כש-`keep-gershayim` כבוי (ברירת המחדל עד שמוטי יאשר דוגמה). כל הגופנים הרשומים מכילים את ״ (U+05F4).
 - **גופן TrueType במתאר CFF** (למשל Frank-Re-Regular.ttf) נכשל בייצוא: `subset:no-glyf-loca`.
 - שם סימן ארוך בכותרת העליונה נוגע בשם הספר כשההגדרה `header-long-title` על `full` (ברירת המחדל). עם `dots` או `vechu` הוא מתקצר. אין שבירה לשתי שורות ואין שם קצר שהמשתמש כותב בעצמו.
 - בספר הגדול, בלי מילוי השורה האחרונה, נשארת במקום אחד שורה ראשונה של פסקה לבדה בתחתית הטור (t5614). זה קורה גם בלי הרווח שמעל ההערות.
