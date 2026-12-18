@@ -33,7 +33,7 @@ function splitSubtitleSize(s) {
  * הגדרות שנוספו עם ברירת מחדל שמשנה את העמוד, והערך שמראה את מה שהיה לפניהן. קובץ שנשמר בתוכנה מכיל
  * את כל ההגדרות שהיו אז, ולכן הגדרה שחסרה בו נוספה אחריו, והספר נפתח כפי שנשמר.
  */
-const BEFORE_ADDED = { 'footnote-last-line': 'right', 'footnote-rule-gap-px': 0, 'band-balance': false, 'image-text-gap-px': 0, 'toc-layout': 'stair', 'toc-number-color': '', 'page-num-clean-language': false };
+const BEFORE_ADDED = { 'endnote-scope': 'book', 'footnote-last-line': 'right', 'footnote-rule-gap-px': 0, 'band-balance': false, 'image-text-gap-px': 0, 'toc-layout': 'stair', 'toc-number-color': '', 'page-num-clean-language': false };
 const keepSavedLook = (s) => ('footnote-run-on' in s ? { ...BEFORE_ADDED, ...s } : s);
 
 function migrate(raw) {
