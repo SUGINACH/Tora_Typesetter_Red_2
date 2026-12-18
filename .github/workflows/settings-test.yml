@@ -33,6 +33,13 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install pymupdf pillow
+      # הגופנים שהמנוע בוחר כערך החלופי בבדיקה (David Libre, Frank Ruhl Libre) אינם מותקנים במכונה של GitHub,
+      # ולכן לא הופיעו ברשימת הגופנים שבמסך. מעתיקים אותם מ-R2 לתיקיית הגופנים של המשתמש, כמו במחשב של מוטי.
+      - name: Fonts for the interface
+        run: |
+          d="$LOCALAPPDATA/Microsoft/Windows/Fonts"; mkdir -p "$d"
+          cp .work/deps/R2/red-build/ui/assets/imud/fonts/DavidLibre-*.ttf .work/deps/R2/red-build/ui/assets/imud/fonts/FrankRuhlLibre-*.ttf .work/deps/R2/red-build/ui/assets/imud/fonts/Frank-Ruhl-Libre-*.ttf "$d"/
+          ls "$d"
       - name: Build the interface
         run: node tools/build-worker-bundle.js
       - name: Settings test
