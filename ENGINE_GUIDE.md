@@ -120,6 +120,7 @@
 | `הקדמה - טקסט` | כותרת ברמה 0 |
 | `טקסט [הערה] המשך` | פסקה עם הערה |
 | `הערת סיום - טקסט` | הערת סיום. אפשר גם עם מספר: `הערת סיום 3 - טקסט` |
+| `הערת סיום ספר - טקסט` | הערת סיום שנדפסת תמיד בעמודי ההערות שבסוף הספר, גם כש-`endnote-scope` = `chapter` (d53). נבנית מ-`en-line-prefix` עם המילה «ספר» לפני המקף |
 | `הערות סיום - טקסט` (ברבים) | הכותרת של עמודי ההערות, לא הערה |
 | `##טקסט##` | הערת עורך. נמחקת מהפלט |
 | `#images/a.png.c50#` | תמונה. `l` שמאל, `c` מרכז, `r` ימין, `b` טקסט משני הצדדים. המספר הוא אחוז הרוחב |
@@ -2133,6 +2134,9 @@ K('grid-block-gap-pct', 'number', 2, P.GRID, 'rng-block-gap', ['layout/candidate
 | הערה בעמוד של הסמן | `fn-placement-mode` = `same-page` | `engine/layout/dp-planner.js` | `note-page.test.js` |
 | מילוי השורה האחרונה | `body-last-line-align` = `fill` | `engine/typography/last-line-fill.js` | `last-line-fill.test.js` |
 | כותרת צד מול ראש, אמצע או סוף הפסקה | `side-note-anchor`, `side-note-offset-mm` | `engine/layout/side-notes.js` | `side-note-anchor.test.js` |
+| אזהרה על טעם או ניקוד שהגופן אינו מכיל (d53) | תמיד; הודעה בפס המצב אחרי עימוד | `engine/typography/missing-marks.js`, `result.missingMarks` | `missing-marks.test.js` |
+| «הערת סיום ספר - …»: תמיד בעמודי ההערות שבסוף הספר (d53) | כותבים את הקידומת בשורה | `block-tokenizer.js` (`endnoteBookRe`), `pipeline.js` | `book-endnotes.test.js` |
+| שם הפרק מעל ההערות שלו בסוף הספר (d53) | `footnote-reset-policy` = `chapter` עם `endnote-scope` = `book` | `endnote-pages.js` (`chapterHeading`), `materialize.js` | `book-endnotes.test.js` |
 | ציורי השערים מהספרייה | `imud-shaar-main` ודומיו, או ערכת שערים | `engine/decoration/shaar-art.js` | `shaar-art.test.js` |
 | שתי מערכות הערות | `fn2-enabled`; בטקסט `[מקור: שבת לא ע"א]` | `engine/notes/series.js` | `two-series.test.js` |
 | הפניות בתוך הספר | `{{לקמן סימן: שם הכותרת}}`, ועוגן `{{עוגן: שם}}` | `engine/core/cross-refs.js` | `cross-refs.test.js` |
@@ -2330,6 +2334,9 @@ K('grid-block-gap-pct', 'number', 2, P.GRID, 'rng-block-gap', ['layout/candidate
 
 | פגם | מה היה | התיקון |
 | --- | --- | --- |
+| שורה בשער נפתחה במקף (d53) | «הוצאה / - רשויות»: השבירה החמדנית הורידה מקף שעומד לבדו לראש השורה (במדידת HarfBuzz) | `DASH_RE` ב-`stampShaarLayout` (`structural-stamps.js`): המקף עובר לשורה הבאה עם המילה שלפניו. ההגדרה `shaar-dash-keep` (דלוקה; `false` = השבירה של RED, ו-`gate.sh` מעביר אותה). משנה רק שער שזה קרה בו: שער החלק ב-no_long וב-very_long |
+| הערות שוליים שהוגדלו יצאו צפופות (d53) | הפיץ' חושב לפי 0.8 מהגוף (16px), גם כשההערה מצוירת ב-14 | `footnoteLineH` ב-`notes-model.js`, ו-`noteMetrics` משתמשת בה: לא פחות מהפיץ' של `footnote-body-size-pt`. בגודל 9 (ברירת המחדל) זהה. בדיקה: `note-pitch.test.js` |
+| שם חלק ארוך או גדול איבד את שער החלק (d53) | כותרת 1 שלא נכנסה לעמוד הפתיחה נדחפה לעמוד רגיל; השער נעלם והתוכן לא נשמר | `pipeline.js`: כותרת 1 ששער החלק צורך נמדדת מחדש בגודל קטן ב-10% בכל צעד עד שהיא נכנסת (אירוע `gate-heading-shrunk`). בשער עצמו `stampShaarLayout` מקטין את כל הטקסט באותו יחס כשהוא גולש מתחת לתיבה. בדיקה: `gate-title-fit.test.js` |
 | איפוס הערות לפי עמוד | כמה הערות באותה פסקה קיבלו אותו מספר, כי הזיהוי היה לפי הפסקה | `renumberPageScopedMarkers` מזהה לפי הסמן המקורי של כל הערה |
 | חץ קטן ב-PDF | תו כיוון בלתי נראה (בדרך כלל מהדבקה מ-Word) נכתב בגופן ההערות כחץ | `pdf-writer.js` אינו כותב תווי כיוון; העימוד לא השתנה |
 | עיטורים ב-PDF | חורים התמלאו, ו-300 עיטורי צד יצאו פי 10 מגודלם | `ornament-ink.js` ממלא את כל חלקי הצורה יחד, ומחשב את כל הקבוצות שהיא בתוכן |
@@ -2362,6 +2369,9 @@ K('grid-block-gap-pct', 'number', 2, P.GRID, 'rng-block-gap', ['layout/candidate
 ### פגמים ידועים שלא תוקנו
 
 - הערה בתוך כותרת אינה נתמכת: היא נדפסת בסוגריים בכותרת, בשני התכנים ובכותרת העליונה.
+- **העתקת טקסט מה-PDF** (נבדק ב-18.12.2026 ב-pdftotext וב-pymupdf): בניקוד סדר הסימנים משתבש (אֱֹלהִים, בָּרוְּך), ואנגלית בתוך עברית מועתקת בסדר מילים הפוך. אין ActualText בכתב. עברית בלי ניקוד וסוגריים מועתקים נכון.
+- **גרשיים נדפסים כגרש:** `normalizeText` ב-`block-tokenizer.js` מחליף ״ ב-׳ (מכוון ב-RED). מוטי ביקש להדפיס גרשיים; ממתין לדוגמה בסבב הצילומים.
+- **גופן TrueType במתאר CFF** (למשל Frank-Re-Regular.ttf) נכשל בייצוא: `subset:no-glyf-loca`.
 - שם סימן ארוך בכותרת העליונה נוגע בשם הספר כשההגדרה `header-long-title` על `full` (ברירת המחדל). עם `dots` או `vechu` הוא מתקצר. אין שבירה לשתי שורות ואין שם קצר שהמשתמש כותב בעצמו.
 - בספר הגדול, בלי מילוי השורה האחרונה, נשארת במקום אחד שורה ראשונה של פסקה לבדה בתחתית הטור (t5614). זה קורה גם בלי הרווח שמעל ההערות.
 - שורה של סגנון «רוחב מלא» פותחת עמוד חדש, גם באמצע פרק.
