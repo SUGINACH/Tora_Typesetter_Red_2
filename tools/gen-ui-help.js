@@ -135,6 +135,7 @@ const EN_LABELS = {
   'header-preset': 'Running heads preset',
   'split-book-title': 'Split book title across pages (half on each side)',
   'header-separator-line': 'Separator line under the running head',
+  'header-long-title': 'Long title in the running head',
   'header-opening-dedicated': 'Dedicated head for opening pages',
   'header-opening-right-source': 'Opening pages — right slot source',
   'header-opening-center-source': 'Opening pages — center slot source',
@@ -535,6 +536,9 @@ const OPT_HELP = {
   'split-title': { he: 'תבנית פיצול — שם הספר מפוצל בין צידי הספר, ופרק במרכז.', en: 'Split preset — the book title split across sides, chapter in the center.' },
   'custom': { he: 'מותאם אישית — מקורות הסלוטים נקבעים ידנית להלן.', en: 'Custom — slot sources are set manually below.' },
   // header-separator-line
+  'full@header-long-title': { he: 'כמו שהיא — השם המלא, גם כשהוא נוגע בשם הספר.', en: 'As is — the full title, even when it touches the book name.' },
+  'dots@header-long-title': { he: 'מקוצרת, עם שלוש נקודות — «בענין הזכרת שבת...».', en: 'Shortened, with three dots — “Concerning the mention of Shabbat...”.' },
+  'vechu@header-long-title': { he: 'מקוצרת, עם «וכו׳» — «בענין הזכרת שבת וכו׳».', en: 'Shortened, with “etc.” — “Concerning the mention of Shabbat etc.”.' },
   'gray': { he: 'קו אפור עדין מתחת לכותרת.', en: 'A subtle gray line under the head.' },
   'black': { he: 'קו שחור מלא מתחת לכותרת.', en: 'A solid black line under the head.' },
   // note-placement-mode
@@ -915,6 +919,10 @@ const ID_HELP = {
   'header-separator-line': {
     he: { what: 'קו הפרדה מתחת לכותרת העליונה.', body: 'קו עדין (אפור) או מלא (שחור) מפריד בין הכותרת לגוף העמוד; «ללא» — הפרדה על בסיס ריווח בלבד.' },
     en: { what: 'A separator line under the running head.', body: 'A subtle (gray) or solid (black) rule separates the head from the body; “None” — separation by spacing alone.' }
+  },
+  'header-long-title': {
+    he: { what: 'מה עושים בשם פרק או סימן ארוך מדי לכותרת העליונה.', body: 'שם ארוך עלול לגעת בשם הספר שבצדדים או לצאת משטח הטקסט. «מקוצרת» — השם מתקצר מילה אחר מילה, רק בעמודים שבהם הוא ארוך מדי, ומסתיים בשלוש נקודות או ב«וכו׳». אין חותכים בתוך ביטוי («רבינו תם», «סימן לז»), אחרי מילת יחס או בתוך סוגריים. הכותרת בגוף הספר ובתוכן העניינים אינה משתנה.' },
+    en: { what: 'What to do with a chapter or siman title too long for the running head.', body: 'A long title may touch the book name on the sides or run outside the text area. “Shortened” — the title is cut word by word, only on pages where it is too long, and ends with three dots or with “vechu’” (etc.). It is never cut inside a phrase, after a preposition or inside brackets. The heading in the body and in the table of contents does not change.' }
   },
   'header-opening-dedicated': {
     he: { what: 'כותרת ייעודית לעמודי פתיחה של פרקים.', body: 'בעמוד פתיחת פרק מקובל לשנות את הכותרת (למשל שם הפרק החדש בלבד, או השמטתה). הגדרות מקורות הפתיחה מופיעות רק כשהאפשרות פעילה.' },

@@ -13,6 +13,8 @@
  * מפורש (top/lineHeight) לצד ה-class הקיים שנשאר אחראי לעור (מסגרת/צבע).
  */
 
+const { HDR_SIDE_SLOT_CENTER_OFFSET_PX } = require('../core/imud-geometry');
+
 /** תחתית תיבת הגיליון מה-CSS החי (styles.css: .folio{bottom:25px}) — קבוע המקור. */
 const FOLIO_BOTTOM_PX = 25;
 /** ראש תיבת גיליון במצב top (styles.css: .folio--top{top:4px}). */
@@ -72,7 +74,46 @@ function headerGeometry(page) {
   return { y: Math.max(0, tpl.headerTop) };
 }
 
+/**
+ * ה-x של חלק בכותרת העליונה (שפת הטקסט השמאלית), לפי המקום, היישור והרוחב שלו.
+ * מקור יחיד: ההקרנה למסך ול-PDF (materialize) וקיצור כותרת ארוכה (structural-stamps).
+ *
+ * **D-120 (4 מצבי יישור):** center (ברירת המחדל) — בפרופיל IMUD חלקי הצד ממורכזים על
+ * עוגני הייחוס (מרכז העמוד ±HDR_SIDE_SLOT_CENTER_OFFSET_PX, RC-F1) והמרכז על מרכז העמוד;
+ * בפרופיל DP — קצוות העמוד ומרכזו. right/left (וגם mirror, שמפוענח לפי הצד) נקבעים
+ * בתוך תיבת החלק: העוגן ± חצי header-{side}-{pos}-width-pct.
+ * @param {{pos:string, align:string, w:number}} s
+ */
+function headerSlotX(s, tplWidth, imudHdr, widthPct) {
+  const align = s.align === 'mirror'
+    ? (s.pos === 'right' ? 'left' : s.pos === 'left' ? 'right' : 'center')
+    : (s.align === 'right' || s.align === 'left' ? s.align : 'center');
+  if (align === 'center') {
+    if (imudHdr && s.pos !== 'center') {
+      const c = tplWidth / 2 + (s.pos === 'right' ? HDR_SIDE_SLOT_CENTER_OFFSET_PX : -HDR_SIDE_SLOT_CENTER_OFFSET_PX);
+      return Math.round(c - s.w / 2);
+    }
+    if (s.pos === 'center') return Math.round((tplWidth - s.w) / 2);
+    return s.pos === 'right' ? tplWidth - 60 - s.w : 60;
+  }
+  const pctRaw = Number(widthPct);
+  const pct = Number.isFinite(pctRaw) && pctRaw >= 5 && pctRaw <= 90 ? pctRaw : 33;
+  const zoneW = Math.max((pct / 100) * tplWidth, s.w || 0);
+  let anchor;
+  if (imudHdr && s.pos !== 'center') {
+    anchor = tplWidth / 2 + (s.pos === 'right' ? HDR_SIDE_SLOT_CENTER_OFFSET_PX : -HDR_SIDE_SLOT_CENTER_OFFSET_PX);
+  } else if (s.pos === 'center') {
+    anchor = tplWidth / 2;
+  } else if (s.pos === 'right') {
+    anchor = tplWidth - 60 - s.w / 2; // מרכז המיקום הקיים (פרופיל DP)
+  } else {
+    anchor = 60 + s.w / 2;
+  }
+  const zoneL = anchor - zoneW / 2, zoneR = anchor + zoneW / 2;
+  return align === 'right' ? zoneR - s.w : zoneL;
+}
+
 module.exports = {
   FOLIO_BOTTOM_PX, FOLIO_TOP_PX, FOLIO_IN_HEADER_PX, RUNNING_HEAD_TOP_INSET_PX,
-  folioGeometry, headerGeometry
+  folioGeometry, headerGeometry, headerSlotX
 };

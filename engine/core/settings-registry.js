@@ -179,6 +179,7 @@ const registry = [
   // סלוטים שמקורם book-name/book-name-rest מציגים את החצי לפי הצד הפיזי בלבד,
   // וירושת verso-same-as-recto אינה חלה עליהם (הפיצול נשמר גם בעמודי verso).
   K('split-book-title', 'bool', false, P.HEADERS, 'chk-split-title', ['decoration/headers-builder'], 'fx:split-title', { note: 'SRS §12.2: חציו הראשון של שם הספר ב-Recto, שניו ב-Verso; דורס מקורות שם-ספר סותרים' }),
+  K('header-long-title', 'enum', 'full', P.HEADERS, 'sel-header-long-title', ['layout/structural-stamps'], 'fx:header-long-title', { enum: ['full', 'dots', 'vechu'], note: 'כותרת (H1/H2) בכותרת העליונה שנוגעת בחלק אחר או יוצאת משטח הטקסט מתקצרת מילה אחר מילה, עם «...» או «וכו׳». full = כמו שהיא (כמו קודם). shortenLongHeaderTitles ב-layout/structural-stamps.js' }),
   K('header-separator-line', 'enum', 'gray', P.HEADERS, 'sel-header-sep', ['decoration/headers-builder'], 'fx:header-sep', { enum: ['none', 'gray', 'black'] }),
   // **S9 (REQ-HDR-02):** כותרת ייעודית לעמודים הפותחים בכותרת H2/H3 — סלוטי מקור נפרדים
   // (יישור/רוחב/גופן/גודל יורשים מהצד הפיזי של העמוד — D-61).

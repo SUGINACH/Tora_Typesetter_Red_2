@@ -30,7 +30,8 @@ const {
   TOC_STREAM_PITCH,
   TOC_STREAM_TITLE_PITCH, TOC_STREAM_PIPE_PT
 } = require('../core/imud-geometry'); // **G3/RC-3 (i004):** H2_SIMAN_Y* — עוגן דואלי, מקור יחיד
-const { folioGeometry, headerGeometry } = require('../layout/furniture-geometry');
+const { folioGeometry, headerGeometry, headerSlotX } = require('../layout/furniture-geometry');
+const { noBreakAfter } = require('../line/breaks');
 const { assignFootnoteLanes } = require('../layout/footnote-lanes');
 const { seriesGroups } = require('../notes/series');
 // **שלב 8 ביקורת §3.1:** המיפוי משפחה→מפתח גופן — מקור יחיד משותף (היה כפול
@@ -508,6 +509,56 @@ function stampShaarLayout(page, settings, measure, measureFor) {
   return true;
 }
 
+/** הרווח הקטן ביותר בין שני חלקים של הכותרת העליונה כשכותרת ארוכה מתקצרת, ביחס לגודל האות הקטן שבהם. */
+const HEADER_MIN_GAP_EM = 1;
+/** הסיומת של כותרת עליונה שקוצרה, לפי header-long-title. */
+const HEADER_SHORT_TAIL = { dots: '...', vechu: ' וכו\u05F3' };
+/** מילה שאינה יכולה לסיים כותרת שקוצרה («…של וכו׳»). */
+const HEADER_WEAK_END = /^ו?(?:של|את|על|אל|עם|או|כי|אם|מן|בין|כל|לפי|אצל|גם|ש?לא|בלא|בלי|אשר|כמו)$/;
+const openBracket = (t) => (t.match(/[(\[{]/g) || []).length > (t.match(/[)\]}]/g) || []).length;
+
+/**
+ * **header-long-title:** כותרת (h1/h2) בכותרת העליונה שנוגעת בחלק אחר, או שיוצאת משטח
+ * הטקסט, מתקצרת מילה אחר מילה ומקבלת סיומת. בכל צעד מתקצרת הרחבה ביותר מבין החריגות.
+ * הגבול של חלק הוא שטח הטקסט, חוץ מקצה שאינו זז כשהחלק מתקצר (חלק שמוצמד לקצה העמוד).
+ * אין חותכים בתוך ביטוי (noBreakAfter), אחרי מילת יחס או בתוך סוגריים, ונשארת לפחות
+ * מילה אחת. שם הספר, מספר העמוד וטווחים אינם מתקצרים. הרוחב החדש נמדד באותה מדידה
+ * של החלק, וה-x נגזר ממנו ב-materialize כרגיל.
+ */
+function shortenLongHeaderTitles(stamped, slots, measures, page, imudHdr, tail) {
+  const tplW = page.template.width;
+  const cols = page.template.columns || [];
+  const areaL = cols.length ? Math.min(...cols.map((c) => c.x)) : 0;
+  const areaR = cols.length ? Math.max(...cols.map((c) => c.x + c.w)) : tplW;
+  const pctOf = (pos) => page.header.slots[pos] && page.header.slots[pos].widthPct;
+  const span = (s, w = s.w) => { const x = headerSlotX({ ...s, w }, tplW, imudHdr, pctOf(s.pos)); return [x, x + w]; };
+  const limit = stamped.map((s) => { const [a, b] = span(s, 1); return [Math.min(areaL, a) - 1, Math.max(areaR, b) + 1]; });
+  const words = stamped.map((s) => s.text.split(/\s+/).filter(Boolean));
+  const kept = words.map((w) => w.length);
+  const isTitle = (i) => slots[i].source === 'h1' || slots[i].source === 'h2';
+  for (;;) {
+    let pick = -1;
+    const want = (i) => { if (isTitle(i) && kept[i] > 1 && (pick < 0 || stamped[i].w > stamped[pick].w)) pick = i; };
+    for (let i = 0; i < stamped.length; i++) {
+      const a = span(stamped[i]);
+      if (a[0] < limit[i][0] || a[1] > limit[i][1]) want(i);
+      for (let j = i + 1; j < stamped.length; j++) {
+        const b = span(stamped[j]);
+        const gap = Math.max(a[0], b[0]) - Math.min(a[1], b[1]); // שלילי = חפיפה
+        if (gap < HEADER_MIN_GAP_EM * Math.min(stamped[i].sizePt, stamped[j].sizePt) * (96 / 72)) { want(i); want(j); }
+      }
+    }
+    if (pick < 0) return;
+    const w = words[pick];
+    let n = kept[pick] - 1;
+    while (n > 1 && (noBreakAfter(w[n - 1], w[n]) || HEADER_WEAK_END.test(w[n - 1].replace(/[.,;:]+$/, '')) || openBracket(w.slice(0, n).join(' ')))) n--;
+    kept[pick] = n;
+    const text = w.slice(0, n).join(' ').replace(/[\s.,;:!?\-\u05BE\u2013\u2014(\[{]+$/, '') + tail;
+    stamped[pick].text = text;
+    stamped[pick].w = Math.max(1, Math.round(measures[pick].measureTextWidth(text, stamped[pick].sizePt)));
+  }
+}
+
 /**
  * הטבעת רוחבי סלוטי הכותרת העליונה — מדידה אחת ב-9pt בגופן הסלוט; ה-x נגזר
  * מה-pos (טהור). נשמר ב-page.headerSlotGeo.
@@ -527,11 +578,13 @@ function stampHeaderSlots(page, settings, measure, measureFor) {
     const { GEO } = require('../core/imud-geometry');
     hdrAnchor = GEO.HEADER_BASELINE;
   }
+  const slotMeasures = [];
   const stamped = slots.map(s => {
     const t = scrubPUAText(String(s.text || ''));
     const sKey = familyFontKeyOf(s.font);
     const sMeasure = (sKey && sKey !== 'heading' && sKey !== 'fnbody' && sKey !== 'margin' && sKey !== 'window')
       ? measureOfFamily(measure, s.font, settings, measureFor) : measure;
+    slotMeasures.push(sMeasure);
     // **Iteration-003 (legacy parity):** מדידה ורישום בגודל האמיתי של הסלוט
     // מההגדרות (15pt צדדים / 11pt מרכז — כמו הייחוס) — עד כאן 9pt קבוע
     // גם לרינדור, והכותרת הודפסה זעירה.
@@ -568,6 +621,8 @@ function stampHeaderSlots(page, settings, measure, measureFor) {
   // מעל קו המפריד ב-82.67px, כמו הייחוס) — גם פר-סלוט (מקור יחיד ל-DOM ול-PDF)
   // וגם ברמת ה-header (לנפילת materialize/pdf-writer — כמו שהיה טרום RC-HDR).
   // בפרופיל DP אין עוגן — הנוסחאות הגנריות נשארות נפילה בלבד (התנהגות טרום-RC-HDR).
+  const shortTail = HEADER_SHORT_TAIL[settings['header-long-title']];
+  if (shortTail) shortenLongHeaderTitles(stamped, slots, slotMeasures, page, imudHdr, shortTail);
   page.headerSlotGeo = { schema: 'header-slots-v1', y: geo.y,
     ...(hdrAnchor != null ? { baselineY: hdrAnchor } : {}), slots: stamped };
   return true;

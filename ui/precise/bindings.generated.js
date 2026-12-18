@@ -1770,6 +1770,24 @@ const BINDINGS = [
     "note": "SRS §12.2: חציו הראשון של שם הספר ב-Recto, שניו ב-Verso; דורס מקורות שם-ספר סותרים"
   },
   {
+    "id": "header-long-title",
+    "control": "sel-header-long-title",
+    "panel": "כותרות עליונות",
+    "panelKey": "HEADERS",
+    "labelHe": "כותרת ארוכה בכותרת העליונה",
+    "type": "enum",
+    "def": "full",
+    "enum": [
+      "full",
+      "dots",
+      "vechu"
+    ],
+    "min": null,
+    "max": null,
+    "step": null,
+    "note": "כותרת (H1/H2) בכותרת העליונה שנוגעת בחלק אחר או יוצאת משטח הטקסט מתקצרת מילה אחר מילה, עם «...» או «וכו׳». full = כמו שהיא (כמו קודם). shortenLongHeaderTitles ב-layout/structural-stamps.js"
+  },
+  {
     "id": "header-separator-line",
     "control": "sel-header-sep",
     "panel": "כותרות עליונות",

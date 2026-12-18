@@ -734,6 +734,7 @@ const EN = {
   'קו דק': 'Thin stroke',
   'קו דקיק': 'Hairline',
   'קו הפרדה בכותרת עליונה': 'Separator line under the running head',
+  'כותרת ארוכה בכותרת העליונה': 'Long title in the running head',
   'קו הפרדה של סרגל הערות': 'Footnote bar separator rule',
   'קו מפריד בשער משנה': 'Sub title page divider line',
   'קו מפריד בשער ראשי': 'Main title page divider line',

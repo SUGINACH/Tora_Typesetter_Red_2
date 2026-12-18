@@ -19,7 +19,7 @@ const { isImudProfile } = require('../layout/page-templates'); // **C-09 / D-131
 const { scrubPUAText } = require('./pua-text'); // **ביקורת §3.1:** מודול ניטרלי — הליבה אינה מייבאת מהרנדרר עוד
 const { MeasureAPI } = require('../typography/measure-api'); // פרופיל גופן (ascent/descent) — לא מדידת טקסט ב-production
 const { familyFontKeyOf, literalFamilyKeyOf, windowFontKeyOf } = require('../typography/font-keys'); // **ביקורת §3.1 + C-02:** מקור יחיד למיפוי משפחה→מפתח (כולל משפחה מילולית לטווחי inline)
-const { folioGeometry: folioGeoOf, headerGeometry: headerGeoOf } = require('../layout/furniture-geometry'); // **שלב 6:** גיאומטריית ריהוט — מקור יחיד ל-DOM ול-PDF
+const { folioGeometry: folioGeoOf, headerGeometry: headerGeoOf, headerSlotX } = require('../layout/furniture-geometry'); // **שלב 6:** גיאומטריית ריהוט — מקור יחיד ל-DOM ול-PDF
 const NM = require('../layout/notes-model'); // **שלב 6 פרוסה 2 (§9):** חותמות ההערות — המקרינים צורכים ואינם מודדים
 const { markerForSettings } = require('../notes/markers');
 // **TYP-SHAPING-01 שלב E:** סדר חזותי משותף (UAX#9 L2) — להרכבת ריצות ה-glyph של מילה מרובה מתוך רשומות המודל.
@@ -459,40 +459,8 @@ function projectPage(page, settings, apiOrOpts) {
           // תחילתו בקצה השמאלי. ה-DOM וה-PDF קוראים את אותו x — תצוגה=ייצוא.
           // היישור האפקטיבי: החותמת כבר פענחה 'mirror' (alignEffective) וכתבה
           // אותו בשדה align; כאן הגנה בלבד למקרה של ערך גולמי ('mirror'/לא-חוקי).
-          const align = s.align === 'mirror'
-            ? (s.pos === 'right' ? 'left' : s.pos === 'left' ? 'right' : 'center')
-            : (s.align === 'right' || s.align === 'left' ? s.align : 'center');
-          let x;
-          if (align === 'center') {
-            // ברירת המחדל — הנוסחאות הקודמות בדיוק (פרופיל IMUD = עוגני RC-F1;
-            // פרופיל DP = קצוות/מרכז העמוד)
-            if (imudHdr && s.pos !== 'center') {
-              const { HDR_SIDE_SLOT_CENTER_OFFSET_PX } = require('../core/imud-geometry');
-              const c = tpl.width / 2 + (s.pos === 'right' ? HDR_SIDE_SLOT_CENTER_OFFSET_PX : -HDR_SIDE_SLOT_CENTER_OFFSET_PX);
-              x = Math.round(c - s.w / 2);
-            } else if (s.pos === 'center') {
-              x = Math.round((tpl.width - s.w) / 2);
-            } else {
-              x = s.pos === 'right' ? tpl.width - 60 - s.w : 60;
-            }
-          } else {
-            const pctRaw = Number(page.header.slots[s.pos] && page.header.slots[s.pos].widthPct);
-            const pct = Number.isFinite(pctRaw) && pctRaw >= 5 && pctRaw <= 90 ? pctRaw : 33;
-            const zoneW = Math.max((pct / 100) * tpl.width, s.w || 0);
-            let anchor;
-            if (imudHdr && s.pos !== 'center') {
-              const { HDR_SIDE_SLOT_CENTER_OFFSET_PX } = require('../core/imud-geometry');
-              anchor = tpl.width / 2 + (s.pos === 'right' ? HDR_SIDE_SLOT_CENTER_OFFSET_PX : -HDR_SIDE_SLOT_CENTER_OFFSET_PX);
-            } else if (s.pos === 'center') {
-              anchor = tpl.width / 2;
-            } else if (s.pos === 'right') {
-              anchor = tpl.width - 60 - s.w / 2; // מרכז המיקום הקיים (פרופיל DP)
-            } else {
-              anchor = 60 + s.w / 2;
-            }
-            const zoneL = anchor - zoneW / 2, zoneR = anchor + zoneW / 2;
-            x = align === 'right' ? zoneR - s.w : zoneL;
-          }
+          // הנוסחה עצמה: headerSlotX ב-furniture-geometry (מקור יחיד, גם לקיצור כותרת ארוכה).
+          const x = headerSlotX(s, tpl.width, imudHdr, page.header.slots[s.pos] && page.header.slots[s.pos].widthPct);
           return { ...s, x };
         })
       };
