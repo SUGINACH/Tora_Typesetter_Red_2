@@ -56,6 +56,14 @@ const { finalizePagePlans } = require('../layout/plan-model');
 const { createTraceRecorder } = require('../layout/decision-trace');
 const { assignNumbers } = require('../decoration/folio');
 const { buildHeader } = require('../decoration/headers-builder');
+
+/** האם כותרת ברמה הזאת נצרכת לשער (שער חלק או שער משנה) בפרופיל IMUD — מקור יחיד לבדיקת התוכן ולמדידה. */
+function headingGoesToGate(level, settings) {
+  if (!isImudProfile(settings)) return false;
+  const lvl = Number(level);
+  const { subShaarActive } = require('../decoration/shaar-pages');
+  return lvl === 1 ? (subShaarActive(settings) || settings['heading-1-mode'] === 'sub-shaar') : settings[`heading-${lvl}-mode`] === 'sub-shaar';
+}
 const { autoQualityPass, applyChapterEndMode, alignColumnBottoms } = require('../layout/balancing');
 const { applyHeadingModes } = require('../layout/headings-escort');
 // **S5.2 (תיקון 11):** splitPlaceholder הוסר מ-markers — קוד מת מלכודתי
@@ -555,8 +563,12 @@ function _typesetCore(rawText, settingsIn, env = {}) {
       // This matches the legacy engine and the mathematical audit expectations.
       const headingLineHeightPx = (t.level >= 4) ? hSize * (96 / 72) * 1.45
         : (isH3 ? h3LineHeightPx(hSize) : api.lineHeightPx(hSize));
+      // no-break-phrases: כותרת ששער החלק צורך נמדדת בלי ביטויים צמודים. השורות שלה אינן
+      // מודפסות (השער מציג את השם בעצמו), ושורה נוספת עלולה לדחוף את פתיחת החלק לעמוד רגיל.
+      const hSettings = settings['no-break-phrases'] === true && headingGoesToGate(t.level, settings)
+        ? { ...settings, 'no-break-phrases': false } : settings;
       const hBuilt = layoutModelBlock(blockById.get(t.blockId), {
-        settings, kind: 'heading', level: t.level, widthPx: wLimit,
+        settings: hSettings, kind: 'heading', level: t.level, widthPx: wLimit,
         lineHeightPx: headingLineHeightPx,
         compactLineModel: true,
         measureCtx: { assetResolver: docAssets, measure: api, shapingProvider }
@@ -1764,12 +1776,7 @@ function _typesetCore(rawText, settingsIn, env = {}) {
       // **D-07:** אותה טרנספורמציה לכל כותרת שנצרכת לשער משנה — H1 כשהשער מוצג, וכל
       // רמה במצב sub-shaar. H1 שאינו נצרך (שער כבוי) זורם עם המקף — בלי פיצול (עד כאן
       // פוצל תמיד, ולכן כיבוי שער המשנה דיווח בטעות על אובדן תוכן).
-      const imudSrc = isImudProfile(settings);
-      const lvlSrc = Number(t.level);
-      const { subShaarActive } = require('../decoration/shaar-pages');
-      const consumedToGate = imudSrc && t.type === 'heading' && (lvlSrc === 1
-        ? (subShaarActive(settings) || settings['heading-1-mode'] === 'sub-shaar')
-        : settings[`heading-${lvlSrc}-mode`] === 'sub-shaar');
+      const consumedToGate = t.type === 'heading' && headingGoesToGate(t.level, settings);
       if (consumedToGate) {
         const parts = String(t.text || '').split(/[-–—]/).map(x => x.trim()).filter(Boolean);
         if (parts.length >= 2) return wordSeq(parts[0] + ' ' + parts.slice(1).join(' - '));

@@ -144,23 +144,25 @@ const isAbbreviationWord = (word) => ABBREVIATIONS.includes(String(word || ''));
 const NB_POINTS = /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g; // ניקוד וטעמים
 const NB_M = '["\'`\\u05F3\\u05F4\\u2018\\u2019\\u201C\\u201D]';              // גרש, גרשיים ומרכאות, בכל צורה
 const NB_MARK = new RegExp(NB_M, 'g');
+const NB_M2 = `(?:''|${NB_M})`;                                            // גם שני גרשים במקום גרשיים: ס''ק, ע''א
 const NB_OPEN = /^[(\[{"'\u05F3\u05F4\u2018\u2019\u201C\u201D]+/;          // סוגר או מרכאות שלפני המילה
 const NB_CLOSE = /[)\]}.,:;!?\u05C3]+$/;                                      // פיסוק וסוגר שאחריה
 const NB_PREFIX = '[ושלכבמהד]{0,3}';                                          // «ובסימן», «שהרב», «דרבי»
 const NB_TITLE = new RegExp(`^${NB_PREFIX}(?:רבי|רב|רבן|רבינו|רבנו|מרן)$`);
-const NB_TITLE_SHORT = new RegExp(`^${NB_PREFIX}ר${NB_M}$`);                  // ר׳
+const NB_TITLE_SHORT = new RegExp(`^${NB_PREFIX}ר${NB_M2}$`);                  // ר׳
 const NB_REF = new RegExp(`^${NB_PREFIX}(?:סימן|סעיף|דף|עמוד|פרק|אות|הלכה|משנה|פסוק|חלק|כרך|שער|כלל)$`);
 const NB_REF_LOOSE = new RegExp(`^${NB_PREFIX}(?:אות|הלכה|משנה|פסוק|חלק|כרך|שער|כלל)$`); // מילים שכיחות גם שלא כמראה מקום: «בכלל לא», «חלק לו»
 const NB_COMMON = new Set(['לא', 'לו', 'לה', 'מה', 'של', 'שלא', 'שלו', 'שלה']);            // מילים שכיחות שהן גם מספר
-const NB_REF_SHORT = new RegExp(`^${NB_PREFIX}(?:(?:סי|סע|עמ|הל)${NB_M}|ס${NB_M}ק)$`); // סי׳, סע׳, עמ׳, הל׳, ס״ק
+const NB_REF_SHORT = new RegExp(`^${NB_PREFIX}(?:(?:סי|סע|עמ|הל)${NB_M2}|ס${NB_M2}ק)$`); // סי׳, סע׳, עמ׳, הל׳, ס״ק
 const NB_NUMERAL = /^(?:ת{1,2}[קרש]?|[קרש])?(?:ט[וז]|[יכלמנסעפצ]?[א-ט]?)$/;    // קכג, לז, טו
+const NB_FINAL = /^(?:ת{1,2}[קרש]?|[קרש])[ךםןףץ]$/;                          // ק״ן, ש״ך, ת״ץ (רק עם גרשיים)
 const NB_CLEAN = new Set(['ער', 'ערב', 'ערה', 'רחצ', 'דש', 'שדמ', 'שדם']);     // מספרים בלשון נקייה
-const NB_AMUD = new RegExp(`^ע${NB_M}[אבגד]$`);                               // ע״א, ע״ב
+const NB_AMUD = new RegExp(`^ע${NB_M2}[אבגד]$`);                               // ע״א, ע״ב
 
 /** מספר באותיות (גם בלשון נקייה) או בספרות. טווח כמו «לז-לח» נבדק לפי תחילתו. */
-function isNumeralText(bare) {
+function isNumeralText(bare, marked) {
   const t = bare.split(/[-\u05BE\u2013\u2014]/)[0];
-  return t !== '' && (/^\d+$/.test(t) || NB_NUMERAL.test(t) || NB_CLEAN.has(t));
+  return t !== '' && (/^\d+$/.test(t) || NB_NUMERAL.test(t) || NB_CLEAN.has(t) || (marked === true && NB_FINAL.test(t)));
 }
 
 /**
@@ -178,8 +180,8 @@ function noBreakAfter(left, right) {
   if (!a0 || !b0) return false;
   const short = a0 !== a; // קיצור: יש בו גרש או גרשיים, ולכן הוא נבדק בצורתו המדויקת («ר׳», ולא «ושו״ר»)
   if (short ? NB_TITLE_SHORT.test(a) : NB_TITLE.test(a)) return /^[א-ת]/.test(b0);
-  if (short ? NB_REF_SHORT.test(a) : NB_REF.test(a)) return isNumeralText(b0) && !(b0 === b && NB_COMMON.has(b0) && NB_REF_LOOSE.test(a));
-  return NB_AMUD.test(b) && isNumeralText(a0);
+  if (short ? NB_REF_SHORT.test(a) : NB_REF.test(a)) return isNumeralText(b0, b0 !== b) && !(b0 === b && NB_COMMON.has(b0) && NB_REF_LOOSE.test(a));
+  return NB_AMUD.test(b) && isNumeralText(a0, a0 !== a);
 }
 
 module.exports = {
