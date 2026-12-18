@@ -221,7 +221,7 @@ function linkPlan(placed, lineOf, opts) {
   });
 }
 
-const optsOf = (s) => ({ endnotePrefix: s['en-line-prefix'], fnOpen: s['fn-delim-open'], fnClose: s['fn-delim-close'] });
+const optsOf = (s) => ({ endnotePrefix: s['en-line-prefix'], fnOpen: s['fn-delim-open'], fnClose: s['fn-delim-close'], keepGershayim: s['keep-gershayim'] === true });
 
 /** עימוד של טקסט שיש בו סימוני הפניה. run = המנוע עצמו. */
 function typesetWithRefs(run, text, settings, env = {}) {

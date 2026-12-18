@@ -36,7 +36,7 @@ function createLiveChapters(o) {
   let settled = '';  // הטקסט האחרון שטופל
   let gen = 0, timer = null, shiftTimer = null, running = false;
 
-  const fnOpts = (s) => ({ endnotePrefix: s['en-line-prefix'], fnOpen: s['fn-delim-open'], fnClose: s['fn-delim-close'] });
+  const fnOpts = (s) => ({ endnotePrefix: s['en-line-prefix'], fnOpen: s['fn-delim-open'], fnClose: s['fn-delim-close'], keepGershayim: s['keep-gershayim'] === true });
 
   function startsOf(chText, pages, tokenBase) {
     return pageStarts(chText, pages, tokenBase, base.fn);

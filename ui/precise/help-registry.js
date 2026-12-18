@@ -644,6 +644,16 @@ const HELP = {
    "body": "In a short paragraph, or when few words are left, the line cannot be filled without excessive spaces. It then stays centered or right-aligned."
   }
  },
+ "keep-gershayim": {
+  "he": {
+   "what": "גרשיים בטקסט («ס״ק», «כ״ב») נדפסים כמו שנכתבו.",
+   "body": "כבוי: כל גרשיים מוחלפים בגרש אחד (ס׳ק), כמו בעימוד הקודם. דלוק: הגרשיים נשמרים. הגופן צריך להכיל את התו ״; אם אינו מכיל, התו נדפס מגופן אחר."
+  },
+  "en": {
+   "what": "Gershayim in the text (“ס״ק”) are printed as written.",
+   "body": "Off: every gershayim is replaced with a single geresh, as before. On: gershayim are kept. The font needs the ״ character; if it lacks it, the character is printed from another font."
+  }
+ },
  "no-break-phrases": {
   "he": {
    "what": "שתי מילים שהן ביטוי אחד אינן נפרדות בסוף שורה.",
@@ -4526,6 +4536,7 @@ const EN_LABELS = {
  "last-line-fill-fallback": "Last-line fill: alignment of a line that cannot be filled",
  "no-break-phrases": "Phrases kept on one line (“Rabbi Akiva”, “Siman 37”)",
  "shaar-dash-keep": "A dash on a title page never starts a line",
+ "keep-gershayim": "Print gershayim (״), not a geresh (׳)",
  "heading-0-mode": "Heading 0 — mode",
  "heading-0-font": "Heading 0 — font",
  "heading-0-color": "Heading 0 — color",

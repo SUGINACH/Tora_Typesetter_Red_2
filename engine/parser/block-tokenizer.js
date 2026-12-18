@@ -59,7 +59,7 @@ function mkToken(type, payload) {
  * השורה — trim + נרמול 1:1 (משמר אורך). רשומות הנרמול מאפשרות היפוך מדויק.
  * זהה חישובית ל-normalizeText(raw.trim()) — ההתנהגות לא השתנתה; נוסף מיפוי.
  */
-function normalizeStage(rawLine) {
+function normalizeStage(rawLine, keepGershayim = false) {
   const rawLead = rawLine.length - rawLine.trimStart().length;
   const rawTrail = rawLine.length - rawLine.trimEnd().length;
   const trimmed = rawLine.trim();
@@ -67,7 +67,7 @@ function normalizeStage(rawLine) {
   let pre = '';
   for (let i = 0; i < trimmed.length; i++) {
     const ch = trimmed[i];
-    if (ch === '\u05F4') { pre += '\u05F3'; normalizations.push({ offset: i, original: ch, normalized: '\u05F3', code: 'gershayim-to-geresh' }); }
+    if (ch === '\u05F4' && !keepGershayim) { pre += '\u05F3'; normalizations.push({ offset: i, original: ch, normalized: '\u05F3', code: 'gershayim-to-geresh' }); }
     else if (ch === '\u2018' || ch === '\u2019') { pre += '"'; normalizations.push({ offset: i, original: ch, normalized: '"', code: 'quote-to-straight' }); }
     else pre += ch;
   }
@@ -209,7 +209,7 @@ function tokenizeDetailed(bodyLines, opts = {}) {
   for (let li = 0; li < bodyLines.length; li++) {
     if (gluedInto.has(li)) continue;
     const rawOfLine = bodyLines[li];
-    const s1 = normalizeStage(rawOfLine);
+    const s1 = normalizeStage(rawOfLine, opts.keepGershayim === true);
     let line = s1.pre;
     if (!line) {
       lines.push({ bodyLineIndex: li, kind: 'blank', stage1: s1 });
@@ -229,7 +229,7 @@ function tokenizeDetailed(bodyLines, opts = {}) {
       let acc = line;
       let j = li + 1;
       while (hasUnclosedNote(acc, fnOpen, fnClose) && j < bodyLines.length) {
-        const s1n = normalizeStage(bodyLines[j]);
+        const s1n = normalizeStage(bodyLines[j], opts.keepGershayim === true);
         if (!s1n.pre) break; // שורה ריקה עוצרת (המורשת: if (!next) break)
         acc = acc + ' ' + s1n.pre;
         parts.push({ bodyLineIndex: j, preLength: s1n.pre.length, stage1: s1n, structural: GLUE_STRUCTURAL_RE.test(s1n.pre) });

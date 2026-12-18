@@ -87,6 +87,7 @@ const EN_LABELS = {
   'last-line-fill-fallback': 'Last-line fill: alignment of a line that cannot be filled',
   'no-break-phrases': 'Phrases kept on one line (“Rabbi Akiva”, “Siman 37”)',
   'shaar-dash-keep': 'A dash on a title page never starts a line',
+  'keep-gershayim': 'Print gershayim (״), not a geresh (׳)',
   // ---- HEADINGS: כותרות 0–7 ----
   'heading-0-mode': 'Heading 0 — mode',
   'heading-0-font': 'Heading 0 — font',
@@ -884,6 +885,10 @@ const ID_HELP = {
   'no-break-phrases': {
     he: { what: 'שתי מילים שהן ביטוי אחד אינן נפרדות בסוף שורה.', body: 'חל על תואר ושם («רבי עקיבא», «רב אשי», «מרן הב״י»), על מראה מקום ומספרו («סימן לז», «סעיף ג», «ס״ק ה», «דף כ״ב», «פרק ד», «עמוד קכ״ג») ועל דף ועמוד («כ״ב ע״א»), בגוף הספר, בכותרות ובהערות. הרווח שבתוך הביטוי נשאר רווח רגיל. העימוד משתנה מעט: שורות נשברות במקום אחר, ולעיתים פסקה מתארכת בשורה.' },
     en: { what: 'Two words that form one phrase are not separated at the end of a line.', body: 'Applies to a title and a name (“Rabbi Akiva”), to a reference and its number (“Siman 37”, “Se’if 3”, “Daf 22”, “Perek 4”) and to a daf and its side (“22a”), in the body, the headings and the notes. The space inside the phrase stays a normal space. The layout changes slightly: lines break elsewhere, and a paragraph may gain a line.' }
+  },
+  'keep-gershayim': {
+    he: { what: 'גרשיים בטקסט («ס״ק», «כ״ב») נדפסים כמו שנכתבו.', body: 'כבוי: כל גרשיים מוחלפים בגרש אחד (ס׳ק), כמו בעימוד הקודם. דלוק: הגרשיים נשמרים. הגופן צריך להכיל את התו ״; אם אינו מכיל, התו נדפס מגופן אחר.' },
+    en: { what: 'Gershayim in the text (“ס״ק”) are printed as written.', body: 'Off: every gershayim is replaced with a single geresh, as before. On: gershayim are kept. The font needs the ״ character; if it lacks it, the character is printed from another font.' }
   },
   'shaar-dash-keep': {
     he: { what: 'מקף שעומד לבדו בשער («חלק א - הלכות») אינו פותח שורה.', body: 'כשטקסט בשער נשבר לשתי שורות במקום של מקף, המקף נשאר בסוף השורה הראשונה והמילה שלפניו יורדת איתו. כבוי: השבירה הקודמת, שבה המקף עלול לפתוח את השורה השנייה.' },

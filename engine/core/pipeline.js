@@ -279,7 +279,8 @@ function _typesetCore(rawText, settingsIn, env = {}) {
   const parseOpts = {
     endnotePrefix: settings['en-line-prefix'],
     fnOpen: settings['fn-delim-open'],
-    fnClose: settings['fn-delim-close']
+    fnClose: settings['fn-delim-close'],
+    keepGershayim: settings['keep-gershayim'] === true // גרשיים נדפסים כגרשיים (״), לא כגרש
   };
   // **שלב 2 — פענוח דרך המודל הקנוני:** lexer+tokenizer (הפרסר הקיים, לא חדש)
   // → buildDocumentModel (מבנה + זהות + מקור) → modelToTokens (תחזית נגזרת).

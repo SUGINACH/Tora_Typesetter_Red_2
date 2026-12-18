@@ -428,6 +428,7 @@ const EN = {
   'מילוי שורה אחרונה: יישור שורה שאי אפשר למלא': 'Last-line fill: alignment of a line that cannot be filled',
   'ביטויים שאינם נשברים בין שורות («רבי עקיבא», «סימן לז»)': 'Phrases kept on one line (“Rabbi Akiva”, “Siman 37”)',
   'מקף בשער אינו פותח שורה': 'A dash on a title page never starts a line',
+  'להדפיס גרשיים (״) ולא גרש (׳)': 'Print gershayim (״), not a geresh (׳)',
   'יש להזין שם לסט החדש כדי לשמור.': 'Enter a name for the new set to save it.',
   'כבדים — נדרש ⚡': 'Heavy — ⚡ required',
   'כבוי': 'off',

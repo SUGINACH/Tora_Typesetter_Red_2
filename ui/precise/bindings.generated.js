@@ -954,6 +954,20 @@ const BINDINGS = [
     "note": "היישור של שורה אחרונה שלא היה אפשר למלא"
   },
   {
+    "id": "keep-gershayim",
+    "control": "chk-keep-gershayim",
+    "panel": "טיפוגרפיה וגוף הטקסט",
+    "panelKey": "TYPO",
+    "labelHe": "להדפיס גרשיים (״) ולא גרש (׳)",
+    "type": "bool",
+    "def": false,
+    "enum": null,
+    "min": null,
+    "max": null,
+    "step": null,
+    "note": "גרשיים (״) נדפסים כמו שנכתבו. כבוי = RED מחליף אותם בגרש (׳). הכרעת מוטי 18.12.2026: להדליק אחרי שיראה דוגמה"
+  },
+  {
     "id": "no-break-phrases",
     "control": "chk-no-break-phrases",
     "panel": "טיפוגרפיה וגוף הטקסט",
