@@ -1,0 +1,30 @@
+// default-profile.test.js <APP> — «שמירה כברירת מחדל»: פרופיל ברירת המחדל נשמר, נקבע, נטען, ומתבטל (d57)
+'use strict';
+const path = require('path');
+const APP = process.argv[2];
+const { createSettingsStore } = require(path.join(APP, 'ui/store/settings-store'));
+const { createProfiles, createProfileStorage, MY_DEFAULT_ID } = require(path.join(APP, 'ui/store/profiles'));
+const { getSettingDefs, getDefaultSettings } = require(path.join(APP, 'engine/core/settings-registry'));
+let fail = 0;
+const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fail++; };
+const mem = new Map(), raw = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) };
+const mk = () => { const store = createSettingsStore({ defs: getSettingDefs(), initial: getDefaultSettings() }); return { store, profiles: createProfiles({ store, base: getDefaultSettings(), storage: createProfileStorage(raw) }) }; };
+let { store, profiles } = mk();
+ok(profiles.defaultId() === null, 'בלי שמירה: אין ברירת מחדל של המשתמש');
+ok(profiles.active().id === 'red', 'בלי שמירה: הפרופיל הפעיל הוא ברירת המחדל של התוכנה');
+store.set('body-font-size-pt', 14);
+profiles.saveAsDefault('ברירת המחדל שלי');
+ok(profiles.defaultId() === MY_DEFAULT_ID, 'אחרי «שמירה כברירת מחדל»: הפרופיל נקבע כברירת מחדל');
+({ store, profiles } = mk()); // הפעלה חדשה של התוכנה, ספר חדש
+ok(store.get('body-font-size-pt') !== 14, 'הפעלה חדשה: ההגדרות עוד לא הוחלו');
+profiles.apply(profiles.defaultId());
+ok(store.get('body-font-size-pt') === 14, 'ספר חדש נפתח בהגדרות שנשמרו כברירת מחדל');
+ok(profiles.changes().length === 0, 'ואין «הגדרות ששונו» מול הפרופיל');
+store.set('body-font-size-pt', 16);
+profiles.saveAsDefault('ברירת המחדל שלי');
+ok(profiles.list().filter((p) => p.id === MY_DEFAULT_ID).length === 1, 'שמירה שנייה מעדכנת את אותו פרופיל ולא יוצרת עוד אחד');
+profiles.apply('red');
+ok(profiles.active().id === 'red', 'בחירה מפורשת בברירת המחדל של התוכנה נשמרת גם כשיש ברירת מחדל של המשתמש');
+profiles.setDefault(null);
+ok(profiles.defaultId() === null, 'ביטול ברירת המחדל');
+process.exit(fail ? 1 : 0);

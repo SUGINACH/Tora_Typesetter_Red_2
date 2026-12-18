@@ -18,5 +18,5 @@ for n in book-index chapter-end page-sync paragraph-indent tension chapter-types
 t no-break "$APP" "$R2" "$C/mid_long_test_text.txt"
 t header-short "$APP" "$R2" "$C/very_long_test_text.txt"
 t clean-language "$APP" "$R2" "$C/very_long_test_text.txt"
-t missing-marks "$APP" "$R2"; t shaar-dash "$APP" "$R2"; t note-pitch "$APP" "$R2"; t gate-title-fit "$APP" "$R2"; t book-endnotes "$APP" "$R2"; t keep-gershayim "$APP" "$R2"; t siman-default "$APP" "$R2"; t infobox-window "$APP" "$R2"
+t missing-marks "$APP" "$R2"; t shaar-dash "$APP" "$R2"; t note-pitch "$APP" "$R2"; t gate-title-fit "$APP" "$R2"; t book-endnotes "$APP" "$R2"; t keep-gershayim "$APP" "$R2"; t siman-default "$APP" "$R2"; t infobox-window "$APP" "$R2"; t default-profile "$APP" "$R2"
 exit $fail
