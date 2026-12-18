@@ -964,7 +964,7 @@ if (blk.level === 2 && follower.kind === 'heading' && follower.fullWidth) {
 
 | מפתח | ברירת מחדל | השפעה |
 | --- | --- | --- |
-| `siman-enabled`, `siman-reset-on-part` | true | קיום ואיפוס |
+| `siman-enabled`, `siman-reset-on-part` | false, true | קיום ואיפוס. `siman-enabled` כבוי כברירת מחדל מ-d55 (בקשת מוטי 18.12.2026). ספר שנשמר לפני כן נפתח עם הסימן דלוק (`BEFORE_ADDED` ב-`output/project-io.js`). בלי סימן, הפניה «לקמן סימן» מודפסת ?? |
 | `siman-font`, `siman-size-pt` | AlphaBlack, 20 | מראה |
 | `siman-orn-kind`, `siman-orn-position` | none, above | עיטור לסימן |
 | `h2-orn-top/bottom/side`, `h2-orn-scope` | none, both | עיטורי H2 |
@@ -2319,6 +2319,7 @@ K('grid-block-gap-pct', 'number', 2, P.GRID, 'rng-block-gap', ['layout/candidate
 
 ### כללים שהתבררו בעבודה
 
+- **בדיקת לוח ההגדרות** בידי סוכן אחר: הפרומפט ב-`settings-test/PROMPT_HE.md`. ריצות משולבות של הגדרות מתחומים שאינם משפיעים זה על זה, זוגות לצירופים התלויים, ואימות מהממשק.
 - **מדריך המשתמש** (`user-guide/dist`, ענף docs) נבנה מהתוכנה עצמה: רשימת ההגדרות מהמסך, ההסברים מ-`help-registry.js`, ותמונה לפני ואחרי לכל הגדרה מעימוד של פרק הדוגמה. אחרי שינוי בהגדרות בונים אותו מחדש לפי `tools/user-guide/README.md`.
 
 - **שדה חדש בהערה או בעיטור** לא יגיע לפלט עד שמוסיפים אותו לרשימה ב-`engine/core/page-model.js`.

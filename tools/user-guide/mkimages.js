@@ -1,10 +1,11 @@
-// mkimages.js <outDir> — תמונות הדוגמה: כל תמונה כתוב בה מה היא
+// mkimages.js <outDir> — תמונות הדוגמה: כל תמונה כתוב בה מה היא. אחר כך ממירים ל-JPEG (PIL), כי בייצוא ב-Node התמונות נכנסות כ-JPEG
 'use strict';
 const path = require('path');
 const OUT = process.argv[2];
 const items = [
   ['center.png', 'תמונה ממורכזת בתוך הטקסט', 900, 360, '#dbe7f3'],
   ['right.png', 'תמונה בצד ימין, הטקסט זורם לצידה', 600, 480, '#e8f0dc'],
+  ['left.png', 'תמונה בצד שמאל, הטקסט זורם לצידה', 600, 480, '#e3dcf0'],
   ['band.png', 'תמונה באמצע הטור, הטקסט משני צדדיה', 600, 480, '#f3e3d3']
 ];
 (async () => {

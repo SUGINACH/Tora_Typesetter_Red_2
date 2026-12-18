@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path');
 const UG = path.join(__dirname, '..', '..', 'user-guide');
 
 async function setup(APP, R2) {
-  const H = await require(path.join(APP, '.work/docs/tests/engine-harness'))(APP, R2, { 'measure-impl': 'shaped' });
+  const H = await require(path.join(__dirname, '..', '..', 'tests', 'engine-harness'))(APP, R2, { 'measure-impl': 'shaped' });
   const { AssetResolver } = H.R('assets/asset-resolver');
   const { exportPdfFromModel } = H.R('output/export-api');
   const A = path.resolve(APP, 'ui/public/assets/imud'), J = (f) => JSON.parse(fs.readFileSync(path.join(A, f), 'utf8'));
@@ -21,7 +21,13 @@ async function setup(APP, R2) {
     for (const f of imgs) a.addBytes('images/' + f, new Uint8Array(fs.readFileSync(path.join(UG, 'images', f))));
     return a;
   };
-  const base = { ...H.settings, 'measure-impl': 'shaped', _customStyles: ext.styles, _customPages: ext.pages };
+  // ברירות המחדל של התוכנה (מה שספר חדש מקבל), ולא ההגדרות של הפרויקט המקורי שהשער בודק מולן
+  const appDefaults = H.R('core/settings-registry').getDefaultSettings();
+  const fr = H.R('typography/font-resolver');
+  for (const v of new Set(Object.values(appDefaults))) {
+    if (typeof v === 'string' && cat.has(v)) { const f = path.join(FD, cat.get(v)); if (/\.ttf$/i.test(f) && fs.existsSync(f)) fr.registerFont(v, new Uint8Array(fs.readFileSync(f)), { source: 'manual' }); }
+  }
+  const base = { ...appDefaults, 'measure-impl': 'shaped', _customStyles: ext.styles, _customPages: ext.pages };
   return {
     H, text, base,
     typeset(patch = {}, src = text) { return H.typeset(src, { ...base, ...patch }, { ...H.env, assets: mkAssets() }); },
