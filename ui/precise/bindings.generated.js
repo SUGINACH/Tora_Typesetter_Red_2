@@ -2873,7 +2873,7 @@ const BINDINGS = [
     "panelKey": "NOTES",
     "labelHe": "מקום הערות הסיום",
     "type": "enum",
-    "def": "book",
+    "def": "chapter",
     "enum": [
       "book",
       "chapter"
@@ -2881,7 +2881,7 @@ const BINDINGS = [
     "min": null,
     "max": null,
     "step": null,
-    "note": "היכן נדפסות הערות הסיום. book: עמודי הערות בסוף הספר, כמו תמיד. chapter: ההערות של כל פרק נדפסות בגוף, מיד אחרי הטקסט שלו ולפני הכותרת הבאה ברמה 0–2. פועל רק כש-note-placement-mode = endnotes"
+    "note": "היכן נדפסות הערות הסיום. ברירת המחדל chapter (הכרעת מוטי, 18.12.2026). book: עמודי הערות בסוף הספר, כמו תמיד. chapter: ההערות של כל פרק נדפסות בגוף, מיד אחרי הטקסט שלו ולפני הכותרת הבאה ברמה 0–2. פועל רק כש-note-placement-mode = endnotes"
   },
   {
     "id": "f-note-body-font",

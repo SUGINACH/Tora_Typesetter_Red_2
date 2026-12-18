@@ -1797,11 +1797,11 @@ const HELP = {
  "endnote-scope": {
   "he": {
    "what": "היכן נדפסות הערות הסיום: בסוף הספר או בסוף כל פרק.",
-   "body": "«בסוף הספר» — כל ההערות נדפסות בעמודי הערות נפרדים, אחרי הטקסט כולו. «בסוף כל פרק» — ההערות של כל פרק נדפסות מיד אחרי הטקסט שלו, באותה זרימה של העמוד, ולפני הפרק הבא. פרק הוא כל מה שתחת כותרת 2 (וכן כותרת 1 או הקדמה). ההגדרה פועלת רק כשאופן הצבת ההערות הוא «הערות סיום»."
+   "body": "«בסוף הספר» — כל ההערות נדפסות בעמודי הערות נפרדים, אחרי הטקסט כולו. «בסוף כל פרק» — ההערות של כל פרק נדפסות מיד אחרי הטקסט שלו, באותה זרימה של העמוד, ולפני הפרק הבא. פרק הוא כל מה שתחת כותרת 2 (וכן כותרת 1 או הקדמה). ברירת המחדל — בסוף כל פרק. ההגדרה פועלת רק כשאופן הצבת ההערות הוא «הערות סיום»."
   },
   "en": {
    "what": "Where end notes are printed: at the end of the book or at the end of each chapter.",
-   "body": "“End of the book” — all notes are printed on separate note pages, after the whole text. “End of each chapter” — each chapter’s notes are printed right after its text, in the same page flow, before the next chapter. A chapter is everything under a heading 2 (also a heading 1 or an introduction). This setting applies only when note placement is “Endnotes”."
+   "body": "“End of the book” — all notes are printed on separate note pages, after the whole text. “End of each chapter” — each chapter’s notes are printed right after its text, in the same page flow, before the next chapter. A chapter is everything under a heading 2 (also a heading 1 or an introduction). The default is the end of each chapter. This setting applies only when note placement is “Endnotes”."
   }
  },
  "f-note-body-font": {
