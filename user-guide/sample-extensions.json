@@ -1,0 +1,13 @@
+{
+  "format": "tora-typesetter-extensions",
+  "format_version": 1,
+  "styles": [
+    { "id": "inline-mark", "name": "סגנון מותאם בתוך השורה", "trigger": { "inlineMarker": { "open": "~", "close": "~" } }, "layoutMode": "regular", "style": { "bold": true, "color": "#8b1a1a" } },
+    { "id": "info-box", "name": "תיבת מידע", "trigger": { "linePrefix": "תיבת מידע:" }, "layoutMode": "info-box", "style": { "background": "#f3efe4", "border": "thin" } }
+  ],
+  "pages": [
+    { "id": "dedication", "name": "עמוד מותאם: הקדשה", "position": "after-shaar-main", "counted": false,
+      "boxes": [ { "text": "עמוד מותאם (הקדשה): עמוד שמוגדר בהרחבות המסמך, עם תיבות טקסט במקום קבוע", "x": 30, "y": 90, "w": 150, "h": 40, "sizePt": 18 } ] }
+  ],
+  "images": []
+}
