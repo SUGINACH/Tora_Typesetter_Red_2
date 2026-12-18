@@ -37,7 +37,7 @@ test('כל פקד: שינוי בממשק הפשוט נראה במדויק, ול�
     if (keys.length === 1) { const b = pick(S()[key]); change($(precise(key)), def.type === 'number' ? String(b) : b); eq(S()[key], val(b), key); eq(shown(simple(), scale), c.percent ? Math.round(b * 100) / 100 : val(b), `${key} בממשק הפשוט`); }
     both++;
   }
-  eq(both, 51);
+  eq(both, 53);
 });
 test('הגופן של כל הכותרות: שונים זה מזה, ואחרי בחירה אחת זהים', () => {
   const { $, S, reset } = open(), el = $('smp-heading-0-font'), was = [0, 1, 2, 3, 4, 5, 6].map((i) => S()[`heading-${i}-font`]);

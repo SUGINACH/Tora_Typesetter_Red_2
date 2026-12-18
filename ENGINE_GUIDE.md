@@ -936,6 +936,7 @@ if (blk.level === 2 && follower.kind === 'heading' && follower.fullWidth) {
 | --- | --- | --- |
 | `page-num-format` | hebrew | hebrew, decimal, daf-hebrew, gematria |
 | `gematria-geresh` | none | גרש וגרשיים, גם בסמני הערות |
+| `page-num-clean-language` | **true** | לשון נקייה: 270=ער, 272=ערב, 275=ערה, 298=רחצ, 304=דש, 344=שדמ, 698=תרחצ, 744=תשדמ. 670, 672, 675 ו-704 נשארים. ספר שנשמר לפני ההגדרה נפתח כבוי (`BEFORE_ADDED`) |
 | `page-num-frame`, `page-num-position` | none, bottom-center | מסגרת ומקום |
 | `page-num-initial-value`, `page-num-start-idx` | 1, 1 | מספר ראשון; ממתי מציגים |
 | `count-*-pages` | שער חלק וריק: true; השאר false | מי נספר |
@@ -1069,6 +1070,7 @@ case 'daf-amud': return toBareGematria(Math.ceil(value / 2)) + (value % 2 ? '.' 
 ```
 
 - **שיטת גימטריה**: `toBareGematria` (69) היא ברירת המחדל ומשמשת גם לסימן. `toHebrewNumber` (17) פועלת כשיש גרש. לא משנים את הפונקציות עצמן, כי `core/gematria.js` וסמני ההערות נשענים על אותה מוסכמה; מוסיפים פונקציה וערך enum.
+- **לשון נקייה** (`page-num-clean-language`, דלוקה כברירת מחדל לפי בקשת מוטי, 17.12.2026): הטבלה `CLEAN_LANGUAGE` ב-`folio.js` לפי שלוש הספרות האחרונות, באות אחרונה רגילה (ער, שדמ), ו-`cleanPageNumber` מוסיפה גרשיים או אלפים כמו `toHebrewNumber`. `formatPageNumber` משתמשת בה רק כשהמפתח `true` במפורש, ולכן קורא שאינו מעביר את ההגדרות המלאות מקבל את המספר הישן. חל על הגיליון, על תוויות התוכן, על המפתחות ועל ההפניות לעמוד (כולם דרך `formatPageNumber`). לא חל על מספרי סימנים («סימן רע»), על סמני הערות ועל `toBareGematria`. הערך הקודם נמצא ב-`REF` של `gate.sh` וב-`BEFORE_ADDED`. הבדיקה: `clean-language.test.js`.
 - **מסגרת**: `frameNumber` (116) לתווים. `circle`, `square` ו-`floral` מצוירים גם ב-`output/pdf-writer.js:740-829`, ובתצוגה ב-CSS (`html-export.js:94-96`). מסגרת מצוירת חדשה דורשת שלושה מקומות.
 - **גובה המספר**: `structural-stamps.js:545-550` כופה `FOLIO_BASELINE` (1054.5). לכן `page-num-position` בערכים `top` ו-`in-header` לא מעלה את המספר. כדי שיפעלו, מדלגים על הכפייה כשהערך הוא אחד מהם. זה שינוי התנהגות למי שכבר בחר בהם.
 
@@ -1996,7 +1998,7 @@ if (msg.type === 'my-thing') { post({ type: 'my-thing-result', jobId: msg.jobId,
 
 ### במילים פשוטות
 
-כל דבר שהמשתמש יכול לשנות הוא «מפתח» עם שם וערך. כל המפתחות רשומים בקובץ אחד, `core/settings-registry.js`, ויש בו 399 מפתחות, ו-380 מהם מופיעים בלוח ההגדרות (18.12.2026). מהקובץ הזה נבנים ברירות המחדל, לוח ההגדרות והבדיקות. מפתח שלא רשום בו לא קיים עבור התוכנה.
+כל דבר שהמשתמש יכול לשנות הוא «מפתח» עם שם וערך. כל המפתחות רשומים בקובץ אחד, `core/settings-registry.js`, ויש בו 400 מפתחות, ו-381 מהם מופיעים בלוח ההגדרות (18.12.2026). מהקובץ הזה נבנים ברירות המחדל, לוח ההגדרות והבדיקות. מפתח שלא רשום בו לא קיים עבור התוכנה.
 
 שורה אחת ברישום נראית כך:
 
@@ -2148,6 +2150,7 @@ K('grid-block-gap-pct', 'number', 2, P.GRID, 'rng-block-gap', ['layout/candidate
 | גופני Windows בלי כפתור | אוטומטי בתוכנה המותקנת | `ui/precise/desktop-fonts.js` | `shell-ui.test.js` |
 | ביטוי שאינו נשבר בין שורות («רבי עקיבא», «סימן לז», «כ״ב ע״א») | `no-break-phrases` | `engine/line/breaks.js` (`noBreakAfter`) | `no-break.test.js` |
 | כותרת עליונה ארוכה מתקצרת, עם «...» או «וכו׳» | `header-long-title` | `engine/layout/structural-stamps.js` (`shortenLongHeaderTitles`), `engine/layout/furniture-geometry.js` (`headerSlotX`) | `header-short.test.js` |
+| לשון נקייה במספרי העמודים (ער במקום רע), דלוקה כברירת מחדל | `page-num-clean-language` | `engine/decoration/folio.js` (`CLEAN_LANGUAGE`, `cleanPageNumber`) | `clean-language.test.js` |
 
 כל הבדיקות יחד: `tests/run-all.sh <תוכנה> <R2> <פלט>`. השער הרשמי נפרד: `tests/gate.sh`.
 

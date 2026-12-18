@@ -43,7 +43,9 @@ const DOC = ['כותרת 0 - הקדמה', P.repeat(3), ...['ראשון', 'שני
           : def.type === 'font' ? ['Livorna', 'FrankReal'] : ['טקסט לבדיקה'];
     for (const v of tries) assert(isLegal(def, v), `${name}=${v} חוקי`);
     // בספר הבדיקה הקצר ההערות הרציפות נכנסות תמיד בעמוד של הסמן, ולכן המקום נבדק כשכל הערה בשורה משלה
-    const extra = name === 'index-subjects-enabled' ? { 'index-subjects-headings': 'h2' } : name === 'fn-placement-mode' ? { 'footnote-run-on': false, 'footnote-rule-gap-px': 0 } : {};
+    // לשון נקייה ניכרת רק במספר 270 ומעלה, וכותרת עליונה מתקצרת רק כשהיא ארוכה מדי
+    const extra = name === 'index-subjects-enabled' ? { 'index-subjects-headings': 'h2' } : name === 'fn-placement-mode' ? { 'footnote-run-on': false, 'footnote-rule-gap-px': 0 }
+      : name === 'page-num-clean-language' ? { 'page-num-initial-value': 270 } : name === 'header-long-title' ? { 'header-recto-center-size-pt': 28, 'header-verso-center-size-pt': 28, 'imud-book-title': 'שם הספר הארוך מאוד - ובו ביאורים רבים' } : {};
     const at = (v) => book({ ...ctx, ...extra, ...Object.fromEntries(keys.map((k) => [k, v])) });
     const shown = tries.map(at);
     values += tries.length;
