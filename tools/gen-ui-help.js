@@ -87,6 +87,7 @@ const EN_LABELS = {
   'last-line-fill-fallback': 'Last-line fill: alignment of a line that cannot be filled',
   'no-break-phrases': 'Phrases kept on one line (“Rabbi Akiva”, “Siman 37”)',
   'shaar-dash-keep': 'A dash on a title page never starts a line',
+  'part-intro-align': 'Alignment of the part-opening text',
   'keep-gershayim': 'Print gershayim (״), not a geresh (׳)',
   // ---- HEADINGS: כותרות 0–7 ----
   'heading-0-mode': 'Heading 0 — mode',
@@ -464,6 +465,9 @@ const OPT_HELP = {
   'loosen-only': { he: 'רק דחיפת שורות מהעמוד הקודם (מתיחה עד המקסימום).', en: 'Push lines from the previous page only (stretching up to the maximum).' },
   'tighten-only': { he: 'רק הידוק העמוד הקודם (עד שיעור ההידוק).', en: 'Tighten the previous page only (down to the tighten ratio).' },
   'balance-only': { he: 'רק איזון השארית בין הטורים, בלי לגעת בעמוד הקודם.', en: 'Balance the residual across columns only, without touching the previous page.' },
+  'justify@part-intro-align': { he: 'יישור לשני הצדדים — כמו עד היום. בפסקה קצרה הרווחים בין המילים גדולים.', en: 'Justified — as before. In a short paragraph the gaps between words are large.' },
+  'center@part-intro-align': { he: 'ממורכז — כל שורה באמצע העמוד, ברווחים רגילים.', en: 'Centered — every line in the middle of the page, with normal spaces.' },
+  'right@part-intro-align': { he: 'צמוד לימין — השורות מתחילות מימין, ברווחים רגילים.', en: 'Right-aligned — lines start at the right, with normal spaces.' },
   'off@residual-balance-mode': { he: 'כבוי — הידוק ואז דחיפה, בלי איזון ובלי אבחון.', en: 'Off — tighten then push, without the new balance and diagnostic.' },
   // page-size
   'A4': { he: '210×297 מ״מ — התקן; ברירת המחדל של הפרויקט.', en: '210×297 mm — the standard; the project default.' },
@@ -885,6 +889,10 @@ const ID_HELP = {
   'no-break-phrases': {
     he: { what: 'שתי מילים שהן ביטוי אחד אינן נפרדות בסוף שורה.', body: 'חל על תואר ושם («רבי עקיבא», «רב אשי», «מרן הב״י»), על מראה מקום ומספרו («סימן לז», «סעיף ג», «ס״ק ה», «דף כ״ב», «פרק ד», «עמוד קכ״ג») ועל דף ועמוד («כ״ב ע״א»), בגוף הספר, בכותרות ובהערות. הרווח שבתוך הביטוי נשאר רווח רגיל. העימוד משתנה מעט: שורות נשברות במקום אחר, ולעיתים פסקה מתארכת בשורה.' },
     en: { what: 'Two words that form one phrase are not separated at the end of a line.', body: 'Applies to a title and a name (“Rabbi Akiva”), to a reference and its number (“Siman 37”, “Se’if 3”, “Daf 22”, “Perek 4”) and to a daf and its side (“22a”), in the body, the headings and the notes. The space inside the phrase stays a normal space. The layout changes slightly: lines break elsewhere, and a paragraph may gain a line.' }
+  },
+  'part-intro-align': {
+    he: { what: 'יישור הטקסט שבא אחרי כותרת 1 ולפני כותרת 2 הראשונה.', body: 'הטקסט הזה עומד בעמוד פתיחת החלק, בטור אחד רחב. ביישור לשני הצדדים, פסקה קצרה נפרשת על כל הרוחב עם רווחים גדולים בין המילים. ממורכז או צמוד לימין שומרים על רווחים רגילים. לא חל על ההקדמה שאחרי כותרת 0.' },
+    en: { what: 'Alignment of the text after Heading 1 and before the first Heading 2.', body: 'This text stands on the part-opening page, in one wide column. Justified, a short paragraph spreads across the full width with large gaps. Centered or right-aligned keep normal spaces. Does not apply to the preface after Heading 0.' }
   },
   'keep-gershayim': {
     he: { what: 'גרשיים בטקסט («ס״ק», «כ״ב») נדפסים כמו שנכתבו.', body: 'כבוי: כל גרשיים מוחלפים בגרש אחד (ס׳ק), כמו בעימוד הקודם. דלוק: הגרשיים נשמרים. הגופן צריך להכיל את התו ״; אם אינו מכיל, התו נדפס מגופן אחר.' },

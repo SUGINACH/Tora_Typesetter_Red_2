@@ -2367,6 +2367,7 @@ function planPages(blocks, settings, eventLog, ledger = new Ledger(), env = {}) 
       resolveChapterEndResidual('h' + blk.level); // **C-05 / D-133**
       if (cur.columns.some(c => c.length)) { flushPage(); cur = newPage(PAGE_TYPES.REGULAR); }
       cur.chapterOpening = true;
+      cur.openingLevel = blk.level; // יישור טקסט פתיחת החלק (part-intro-align) — רק אחרי H1
       cur.type = PAGE_TYPES.PREFACE;
       cur.template = buildPageTemplate(PAGE_TYPES.PREFACE, settings, cur.isRecto !== false);
       reAlignColumns(cur);

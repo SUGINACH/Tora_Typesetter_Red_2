@@ -35,6 +35,10 @@ function buildProfileBar(doc, o) {
   sel.addEventListener('change', () => o.onApply(sel.value));
   pick.appendChild(label); pick.appendChild(sel);
   const rename = button(pick, i18n.t('שינוי שם הפרופיל'), () => askName('rename', profiles.active().name), 'editor');
+  const undef = button(pick, i18n.t('ביטול ברירת המחדל: ספר חדש ייפתח בברירת המחדל של התוכנה'), () => {
+    o.onEdit(() => profiles.setDefault(null), i18n.t('ספר חדש ייפתח בברירת המחדל של התוכנה.'));
+    refresh();
+  }, 'reset');
   const remove = button(pick, i18n.t('מחיקת הפרופיל'), () => {
     const p = profiles.active();
     if (o.confirmAction && !o.confirmAction(i18n.tF('למחוק את הפרופיל «{name}»? העיצוב של הספר הפתוח לא ישתנה.', { name: p.name }))) return;
@@ -92,12 +96,13 @@ function buildProfileBar(doc, o) {
     const p = profiles.active(), n = profiles.changes().length, all = profiles.list();
     sel.innerHTML = '';
     for (const x of p.known ? all : [p, ...all]) {
-      const opt = el('option', '', i18n.t(x.name));
+      const opt = el('option', '', i18n.t(x.name) + (profiles.defaultId && x.id === profiles.defaultId() ? ' ' + i18n.t('(ברירת המחדל)') : ''));
       opt.value = x.id;
       sel.appendChild(opt);
     }
     sel.value = p.id;
     rename.hidden = remove.hidden = !p.known || !!p.builtin;
+    undef.hidden = !(profiles.defaultId && profiles.defaultId());
     note.textContent = p.known ? i18n.t(p.description || '') : i18n.tF('הספר עוצב בפרופיל «{name}», שאינו שמור במחשב הזה. העיצוב עצמו שמור בספר.', { name: p.name });
     note.hidden = !note.textContent;
     changed.hidden = !n;

@@ -389,7 +389,7 @@ function createApp(doc, opts = {}) {
     if (userOpenedProject) return { restored: 0, skipped: [], reason: 'project-already-opened' };
     if (!persist) return { restored: 0, skipped: [] };
     const diff = persist.load();
-    if (!diff) return { restored: 0, skipped: [] };
+    if (!diff) return { restored: 0, skipped: [], defaultProfile: applyDefaultProfileAtStart() };
     const { rejected } = store.setMany(splitSubtitleSize(diff), 'restore');
     const invalid = rejected.filter((r) => r.reason !== 'unregistered').map((r) => r.key);
     const skipped = rejected.map((r) => (r.reason === 'unregistered' ? r.key : r.key + ':invalid-value'));
@@ -522,6 +522,7 @@ function createApp(doc, opts = {}) {
     onSettingChanged,
     onResetField,
     onSaveTemplate: () => opts.onSaveTemplate && opts.onSaveTemplate(saveTemplateJson()),
+    onSaveAsDefault: () => saveCurrentAsDefault(),
     onLoadTemplate: () => opts.onLoadTemplate && opts.onLoadTemplate(),
     onOpenBuilder: () => opts.onOpenBuilder && opts.onOpenBuilder(),
     // **D-05:** ממשק הגופנים המקומיים לחלק הניהול בלוח (קליטה/רשימה/הסרה)
@@ -1320,6 +1321,25 @@ function createApp(doc, opts = {}) {
     if (!lib || typeof lib.ensureThemeSet !== 'function') return;
     try { profiles.setBase({ ...defaults, ...(await lib.ensureThemeSet(n)) }); } catch (e) { return; /* בלי ספריית השערים הבסיס הוא הרישום לבדו */ }
     simple.refresh();
+  }
+
+  /** ספר חדש (אין הגדרות שמורות מהפעם הקודמת ואין ספר פתוח) נפתח בפרופיל שהמשתמש שמר כברירת מחדל. */
+  function applyDefaultProfileAtStart() {
+    const id = profiles.defaultId();
+    if (!id || userOpenedProject) return null;
+    const { keys } = profiles.apply(id);
+    const design = keys.filter((k) => k !== '_profile');
+    if (design.length) { loadAssetsForCurrentSettings().catch(() => { /* fallback מערכת */ }); if (result) markHeavyDirty(); }
+    simple.refresh();
+    return { id, keys: design.length };
+  }
+
+  /** «שמירה כברירת מחדל»: ההגדרות הנוכחיות נשמרות בפרופיל «ברירת המחדל שלי», וספר חדש ייפתח בהן. */
+  function saveCurrentAsDefault() {
+    const name = i18n.t('ברירת המחדל שלי');
+    const ok = editProfiles(() => profiles.saveAsDefault(name), i18n.t('ההגדרות הנוכחיות נשמרו כברירת המחדל. ספר חדש ייפתח בהן.'));
+    simple.refresh();
+    return ok;
   }
 
   /** טעינת פרופיל. שינויים שלא נשמרו בפרופיל מוצהרים לפני שהם מוחלפים (F-07). */

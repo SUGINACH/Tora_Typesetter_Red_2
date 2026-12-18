@@ -890,6 +890,24 @@ const BINDINGS = [
     "note": "S6.3: גופן כותרת עמודי הערות"
   },
   {
+    "id": "part-intro-align",
+    "control": "sel-part-intro-align",
+    "panel": "טיפוגרפיה וגוף הטקסט",
+    "panelKey": "TYPO",
+    "labelHe": "יישור הטקסט בעמוד פתיחת החלק",
+    "type": "enum",
+    "def": "justify",
+    "enum": [
+      "justify",
+      "center",
+      "right"
+    ],
+    "min": null,
+    "max": null,
+    "step": null,
+    "note": "יישור הטקסט שאחרי כותרת 1 ולפני כותרת 2 הראשונה (עמוד פתיחת החלק). justify = כמו עד היום, יישור לשני הצדדים"
+  },
+  {
     "id": "body-last-line-align",
     "control": "sel-last-line-align",
     "panel": "טיפוגרפיה וגוף הטקסט",

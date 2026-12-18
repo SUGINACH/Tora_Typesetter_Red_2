@@ -344,7 +344,7 @@ function projectPage(page, settings, apiOrOpts) {
         const fReduceW = fBox && fBox.side !== 'band' ? fBox.imgW : 0;
         // **RTL:** השפה הימנית של תיבת השורה זזה שמאלה מעבר לחלון (כמו
         // right=windowW ב-DOM) — השפה השמאלית נשארת בשפת הטור.
-        const lnProj = projectLine(ln, col.x + fShiftX, y, col.w - winShift - fReduceW, settings, measure, lineAlignOf(ln, settings), production, releaseTransient);
+        const lnProj = projectLine(ln, col.x + fShiftX, y, col.w - winShift - fReduceW, settings, measure, partIntroAlignOf(page, ln, settings) || lineAlignOf(ln, settings), production, releaseTransient);
         // **Iteration-006 (RC-W1 — דגלי חלון בהקרנה):** הפרופיל המאוחד מצר את
         // שתי השורות הראשונות של פסקת-חלון וממקם את מילת-החלון מחוץ לתיבה —
         // אך הדגלים (window/windowW/windowWords) נשארו על שורת התוכנית ולא
@@ -1219,6 +1219,13 @@ function pushRuleDecoration(out, tpl, spec) {
  * למורשת שממרכזת אותן. שני המסלולים מנותבים כעת דרך פונקציה זו — החלטה אחת.
  * (מיזוג 21.11: תיקון העמית c45467a — כותרות ממורכזות בנתיב הטור, שינוי השם
  * ‏lastAlignOf→lineAlignOf — מאומץ כאן; ההשלמה: ניתוב הפס החוצה-טורים.) */
+/** יישור הטקסט בעמוד פתיחת החלק (אחרי כותרת 1): part-intro-align. justify (ברירת המחדל) = null, וההחלטה הרגילה חלה. */
+function partIntroAlignOf(page, ln, settings) {
+  const a = settings && settings['part-intro-align'];
+  if (a !== 'center' && a !== 'right') return null;
+  if (!page || page.type !== 'preface' || page.openingLevel !== 1 || !ln || ln.kind === 'heading') return null;
+  return a;
+}
 function lineAlignOf(ln, settings) {
   if (ln && ln.kind === 'heading') return 'center';
   if (ln && ln.chapterNote === 'title') return 'center'; // כותרת «הערות» בסוף פרק (notes/chapter-notes.js): שורה בראש בלוק, לא שורה אחרונה

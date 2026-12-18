@@ -55,6 +55,7 @@ const L = {
   'last-line-fill-fallback': 'מילוי שורה אחרונה: יישור שורה שאי אפשר למלא',
   'no-break-phrases': 'ביטויים שאינם נשברים בין שורות («רבי עקיבא», «סימן לז»)',
   'shaar-dash-keep': 'מקף בשער אינו פותח שורה',
+  'part-intro-align': 'יישור הטקסט בעמוד פתיחת החלק',
   'keep-gershayim': 'להדפיס גרשיים (״) ולא גרש (׳)',
   // HEADINGS (משפחות מיוצרות להלן) + hdr-h1-title-mode
   'hdr-h1-title-mode': 'אופן כותרת H1 בכותרת עליונה',

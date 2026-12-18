@@ -604,6 +604,16 @@ const HELP = {
    "body": "Pick a font family from the embedded library (439 families) and the extended catalog, or from locally imported fonts (marked “local”). The font is truly measured before layout and embedded in the PDF — preview and output always match. The “— inherit (empty) —” option inherits from the body or the parent level."
   }
  },
+ "part-intro-align": {
+  "he": {
+   "what": "יישור הטקסט שבא אחרי כותרת 1 ולפני כותרת 2 הראשונה.",
+   "body": "הטקסט הזה עומד בעמוד פתיחת החלק, בטור אחד רחב. ביישור לשני הצדדים, פסקה קצרה נפרשת על כל הרוחב עם רווחים גדולים בין המילים. ממורכז או צמוד לימין שומרים על רווחים רגילים. לא חל על ההקדמה שאחרי כותרת 0."
+  },
+  "en": {
+   "what": "Alignment of the text after Heading 1 and before the first Heading 2.",
+   "body": "This text stands on the part-opening page, in one wide column. Justified, a short paragraph spreads across the full width with large gaps. Centered or right-aligned keep normal spaces. Does not apply to the preface after Heading 0."
+  }
+ },
  "body-last-line-align": {
   "he": {
    "what": "יישור השורה האחרונה בפסקה.",
@@ -3887,6 +3897,18 @@ const OPT_HELP = {
   "he": "רק איזון השארית בין הטורים, בלי לגעת בעמוד הקודם.",
   "en": "Balance the residual across columns only, without touching the previous page."
  },
+ "justify@part-intro-align": {
+  "he": "יישור לשני הצדדים — כמו עד היום. בפסקה קצרה הרווחים בין המילים גדולים.",
+  "en": "Justified — as before. In a short paragraph the gaps between words are large."
+ },
+ "center@part-intro-align": {
+  "he": "ממורכז — כל שורה באמצע העמוד, ברווחים רגילים.",
+  "en": "Centered — every line in the middle of the page, with normal spaces."
+ },
+ "right@part-intro-align": {
+  "he": "צמוד לימין — השורות מתחילות מימין, ברווחים רגילים.",
+  "en": "Right-aligned — lines start at the right, with normal spaces."
+ },
  "off@residual-balance-mode": {
   "he": "כבוי — הידוק ואז דחיפה, בלי איזון ובלי אבחון.",
   "en": "Off — tighten then push, without the new balance and diagnostic."
@@ -4536,6 +4558,7 @@ const EN_LABELS = {
  "last-line-fill-fallback": "Last-line fill: alignment of a line that cannot be filled",
  "no-break-phrases": "Phrases kept on one line (“Rabbi Akiva”, “Siman 37”)",
  "shaar-dash-keep": "A dash on a title page never starts a line",
+ "part-intro-align": "Alignment of the part-opening text",
  "keep-gershayim": "Print gershayim (״), not a geresh (׳)",
  "heading-0-mode": "Heading 0 — mode",
  "heading-0-font": "Heading 0 — font",

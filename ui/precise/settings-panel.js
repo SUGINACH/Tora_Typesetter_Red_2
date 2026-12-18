@@ -269,7 +269,12 @@ function buildSettingsTab(doc, opts) {
   loadBtn.title = i18n.t('טען תבנית — פתיחת קובץ JSON של הגדרות שיוצא בעבר');
   loadBtn.setAttribute('aria-label', i18n.t('טען תבנית הגדרות'));
   loadBtn.addEventListener('click', () => opts.onLoadTemplate && opts.onLoadTemplate());
-  bar.appendChild(search); bar.appendChild(saveBtn); bar.appendChild(loadBtn);
+  const defBtn = doc.createElement('button');
+  defBtn.type = 'button'; defBtn.className = 'btn btn--ghost btn--icon'; defBtn.appendChild(createUiIcon(doc, 'check', 15));
+  defBtn.title = i18n.t('שמירה כברירת מחדל — ספר חדש ייפתח בהגדרות הנוכחיות');
+  defBtn.setAttribute('aria-label', i18n.t('שמירת ההגדרות הנוכחיות כברירת מחדל'));
+  defBtn.addEventListener('click', () => opts.onSaveAsDefault && opts.onSaveAsDefault());
+  bar.appendChild(search); bar.appendChild(saveBtn); bar.appendChild(loadBtn); if (opts.onSaveAsDefault) bar.appendChild(defBtn);
   root.appendChild(bar);
 
   // ---- **D-05 (U-9): גופנים מקומיים** — קובץ מהדיסק / גופני מערכת (queryLocalFonts),
